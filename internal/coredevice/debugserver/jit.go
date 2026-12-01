@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/swipt-automation/swipt/internal/coredevice"
@@ -31,7 +32,10 @@ const (
 	registerX16 = 16
 	registerPC  = 32
 
-	signalTrap = 5
+	signalTrap       = 5
+	darwinNSIG       = 32
+	excSoftwareHex   = "5"
+	excBreakpointHex = "6"
 )
 
 type JIT struct {
@@ -61,16 +65,22 @@ func (j *JIT) Serve(ctx context.Context) error {
 	defer stopClosing()
 	stop, err := j.conn.Continue("c")
 	for err == nil {
-		packet := fmt.Sprintf("C%02x", stop.Signal)
-		if stop.Signal == signalTrap {
+		if stop.Signal == signalTrap && stop.Values["metype"] != excSoftwareHex {
 			var answered, detached bool
 			answered, detached, err = j.answer(stop)
 			if err != nil || detached {
 				break
 			}
 			if answered {
-				packet = "c"
+				stop.Signal = 0
+			} else if stop.Values["metype"] == excBreakpointHex || stop.Values["reason"] == "watchpoint" {
+				return E.New("debugserver: unhandled breakpoint on thread ", stop.Thread)
 			}
+		}
+		var packet string
+		packet, err = j.conn.resumeSignalPacket(stop)
+		if err != nil {
+			break
 		}
 		stop, err = j.conn.Continue(packet)
 	}
@@ -78,6 +88,33 @@ func (j *JIT) Serve(ctx context.Context) error {
 		return nil
 	}
 	return E.Errors(ctx.Err(), err)
+}
+
+func (c *Conn) resumeSignalPacket(stop Stop) (string, error) {
+	if stop.Signal == 0 {
+		return "c", nil
+	}
+	if stop.Signal >= darwinNSIG {
+		return "", E.New("debugserver: cannot deliver Mach exception stop ", fmt.Sprintf("%02x", stop.Signal), " as a signal")
+	}
+	thread := stop.Thread
+	if thread == "" {
+		reply, err := c.Query("qC")
+		if err != nil {
+			return "", err
+		}
+		var ok bool
+		thread, ok = strings.CutPrefix(reply, "QC")
+		if !ok {
+			return "", E.New("debugserver: qC: ", reply)
+		}
+	}
+	tid, err := strconv.ParseUint(thread, 16, 64)
+	if err != nil || tid == 0 {
+		return "", E.New("debugserver: invalid stopped thread ID ", strconv.Quote(thread))
+	}
+	// A bare C packet sends a new process-wide signal and can stop the app again.
+	return fmt.Sprintf("vCont;C%02x:%x;c", stop.Signal, tid), nil
 }
 
 func (j *JIT) answer(stop Stop) (answered, detached bool, err error) {
