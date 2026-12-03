@@ -9,7 +9,7 @@
 ## Requirements
 
 - iOS 27 (First-tier support)
-- iOS 17.4–26 (I do not have actual devices for testing)
+- iOS 17–26 (I do not have actual devices for testing)
 - Android 14 or later on arm64, with Shizuku or root
 
 ## Architecture
