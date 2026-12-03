@@ -51,7 +51,7 @@ export const driverAvailable = () => {
   return file !== undefined && fs.existsSync(file);
 };
 
-const diskImage = () =>
+export const diskImage = () =>
   path.dirname(require.resolve("@swipt/developer-disk-image/package.json"));
 
 const usbmuxdHint =

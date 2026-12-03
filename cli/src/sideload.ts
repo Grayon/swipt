@@ -44,6 +44,7 @@ import {
   type Device,
   apps,
   configureVirtual,
+  diskImage,
   driverAvailable,
   failures,
   installApp,
@@ -81,6 +82,7 @@ import {
 } from "./passcode";
 import { LogLevel, type ScriptError } from "./proto/common_pb";
 import type { ConsoleOutput } from "./proto/repl_pb";
+import { extractRemoteZip } from "./remote-zip";
 import {
   type SwiptApp,
   bundleId,
@@ -133,6 +135,8 @@ interface GitHubAsset {
   id: number;
   name: string;
   url: string;
+  browser_download_url: string;
+  size: number;
 }
 
 interface GitHubRelease {
@@ -238,15 +242,21 @@ function headers(accept: string) {
   };
 }
 
-async function github(url: string, accept: string, signal: AbortSignal) {
+async function github(
+  url: string,
+  accept: string,
+  signal: AbortSignal,
+  range?: string,
+) {
+  const rangeHeader = range === undefined ? {} : { Range: range };
   let response = await fetch(url, {
-    headers: headers(accept),
+    headers: { ...headers(accept), ...rangeHeader },
     signal,
     redirect: "manual",
   });
   const location = response.headers.get("location");
   if (response.status >= 300 && response.status < 400 && location !== null) {
-    response = await fetch(location, { signal });
+    response = await fetch(location, { headers: rangeHeader, signal });
   }
   if (!response.ok) {
     let message = `GitHub answered ${response.status} for ${url}`;
@@ -310,18 +320,13 @@ async function download(
     );
   }
   const total = Number(response.headers.get("content-length"));
-  const megabytes = (bytes: number) => (bytes / 1_000_000).toFixed(1);
   let received = 0;
   await pipeline(
     Readable.fromWeb(response.body),
     async function* (source: AsyncIterable<Uint8Array>) {
       for await (const chunk of source) {
         received += chunk.length;
-        update(
-          total > 0
-            ? `${megabytes(received)} / ${megabytes(total)} MB  ${Math.floor((received / total) * 100)}%`
-            : `${megabytes(received)} MB`,
-        );
+        update(progressText(received, total));
         yield chunk;
       }
     },
@@ -330,9 +335,52 @@ async function download(
   );
 }
 
-async function unpack(ipa: string, directory: string) {
-  await exec("ditto", ["-x", "-k", ipa, directory]);
+function progressText(received: number, total: number) {
+  const megabytes = (bytes: number) => (bytes / 1_000_000).toFixed(1);
+  return total > 0
+    ? `${megabytes(received)} / ${megabytes(total)} MB  ${Math.floor((received / total) * 100)}%`
+    : `${megabytes(received)} MB`;
+}
+
+async function downloadRange(
+  url: string,
+  start: number,
+  end: number,
+  signal: AbortSignal,
+  received: (bytes: number) => void,
+) {
+  const response = await github(
+    url,
+    "application/octet-stream",
+    signal,
+    `bytes=${start}-${end - 1}`,
+  );
+  if (response.status !== 206 || response.body === null) {
+    throw new Error(
+      `GitHub answered ${response.status} to a range request for ${url}`,
+    );
+  }
+  const data = new Uint8Array(end - start);
+  let length = 0;
+  for await (const chunk of Readable.fromWeb(response.body)) {
+    data.set(chunk, length);
+    length += chunk.length;
+    received(chunk.length);
+  }
+  if (length !== data.length) {
+    throw new Error(
+      `GitHub answered ${length} of ${data.length} bytes for ${url}`,
+    );
+  }
+  return data;
+}
+
+function unpack(cached: string, directory: string) {
   const payload = path.join(directory, "Payload");
+  fs.cpSync(path.join(cached, "Payload"), payload, {
+    recursive: true,
+    mode: fs.constants.COPYFILE_FICLONE,
+  });
   const app = fs.readdirSync(payload).find((name) => name.endsWith(".app"));
   if (app === undefined) {
     throw new Error("the IPA has no app in Payload");
@@ -1246,12 +1294,57 @@ async function findInstalled(context: PromptContext, checkSupport = true) {
   return { device, team, current };
 }
 
-async function downloadReleaseAsset(
-  context: Pick<Context, "signal">,
-  release: Release,
-  extension: "ipa" | "apk",
-) {
-  const name = `Swipt-${release.asset.id}.${extension}`;
+async function downloadApp(context: Pick<Context, "signal">, release: Release) {
+  const name = `Swipt-${release.asset.id}`;
+  const target = path.join(downloads, name);
+  if (fs.existsSync(target)) {
+    return target;
+  }
+  fs.mkdirSync(downloads, { recursive: true });
+  const previous = fs
+    .readdirSync(downloads)
+    .filter((it) => /^Swipt-\d+$/.test(it))
+    .map((it) => path.join(downloads, it));
+  const partial = `${target}.download`;
+  fs.rmSync(partial, { recursive: true, force: true });
+  const url = release.asset.browser_download_url;
+  await step(
+    t("sideload.downloading", {
+      version: release.version,
+      build: release.build,
+      release: release.tag,
+    }),
+    (update) =>
+      extractRemoteZip(
+        {
+          size: release.asset.size,
+          read: (start, end, received) =>
+            downloadRange(url, start, end, context.signal, received),
+        },
+        partial,
+        (entry) => {
+          const match = /^Payload\/[^/]+\.app\/DeveloperDiskImage\/(.+)$/.exec(
+            entry,
+          );
+          return [
+            ...(match === null ? [] : [path.join(diskImage(), match[1])]),
+            ...previous.map((it) => path.join(it, entry)),
+          ];
+        },
+        (received, total) => update(progressText(received, total)),
+      ),
+  );
+  fs.renameSync(partial, target);
+  for (const entry of fs.readdirSync(downloads)) {
+    if (entry !== name && /^Swipt-\d+(\.ipa|\.download)?$/.test(entry)) {
+      fs.rmSync(path.join(downloads, entry), { recursive: true, force: true });
+    }
+  }
+  return target;
+}
+
+async function downloadAPK(context: Pick<Context, "signal">, release: Release) {
+  const name = `Swipt-${release.asset.id}.apk`;
   const target = path.join(downloads, name);
   if (fs.existsSync(target)) {
     return target;
@@ -1268,7 +1361,7 @@ async function downloadReleaseAsset(
   );
   fs.renameSync(partial, target);
   for (const entry of fs.readdirSync(downloads)) {
-    if (entry !== name && entry.endsWith(`.${extension}`)) {
+    if (entry !== name && entry.endsWith(".apk")) {
       fs.rmSync(path.join(downloads, entry), { force: true });
     }
   }
@@ -1388,7 +1481,7 @@ async function deployAndroid(
       return;
     }
   }
-  const apk = await downloadReleaseAsset(context, release, "apk");
+  const apk = await downloadAPK(context, release);
   await installAndOpen(
     context,
     { device, id: bundleId, current },
@@ -1488,12 +1581,12 @@ async function deployIOS(
             }),
             (update) => provision(work, id, team, device, update),
           );
-    const ipa = await downloadReleaseAsset(context, release, "ipa");
+    const cached = await downloadApp(context, release);
     const app =
       signing === undefined
-        ? await unpack(ipa, work)
+        ? unpack(cached, work)
         : await step(t("sideload.resigning"), async (update) => {
-            const unpacked = await unpack(ipa, work);
+            const unpacked = unpack(cached, work);
             await resign(unpacked, id, signing, update);
             return unpacked;
           });
