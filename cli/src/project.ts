@@ -9,12 +9,29 @@ import { transformAsync } from "@babel/core";
 import { build, type BuildFailure, type Metafile, type Plugin } from "esbuild";
 import { type Zippable, zipSync } from "fflate";
 
-import { AvailabilityChecker } from "./availability";
+import {
+  AvailabilityChecker,
+  both,
+  type Clause,
+  type ClauseSet,
+  clausesOfPlatform,
+  either,
+  emptySet,
+  type Range,
+  subtract,
+} from "./availability";
 import { t } from "./i18n";
 import { materialIcons } from "./material-icons";
 import { loadEnvironment, metro } from "./metro";
-import { isOS, type OS, type Platform, systems } from "./platform";
-import { parseVersion, versionAtLeast } from "./version";
+import {
+  type AndroidCondition,
+  type IOSCondition,
+  isOS,
+  type OS,
+  type Platform,
+  systems,
+} from "./platform";
+import { compareVersion, parseVersion, versionAtLeast } from "./version";
 
 const require = createRequire(import.meta.url);
 
@@ -80,6 +97,7 @@ const extensionModules: ModuleTable = {
 };
 
 const platformsAPILevel = 4;
+const conditionsAPILevel = 5;
 
 export const idPattern = /^[a-z0-9][a-z0-9._-]{0,127}$/;
 
@@ -237,56 +255,143 @@ export function loadProject(root: string) {
     throw new Error(t("project.invalidPlatforms"));
   }
   const platforms: Platform[] = [];
+  let usesExtendedPlatform = false;
   if (declared.ios !== undefined) {
-    if (
-      !isRecord(declared.ios) ||
-      !Object.keys(declared.ios).every((key) => key === "minimumVersion")
-    ) {
+    const entries = Array.isArray(declared.ios) ? declared.ios : [declared.ios];
+    if (Array.isArray(declared.ios)) {
+      usesExtendedPlatform = true;
+    }
+    const oldest = parseVersion(api.minimumIOSVersion);
+    if (entries.length === 0 || oldest === undefined) {
       throw new Error(t("project.invalidPlatforms"));
     }
-    const raw = declared.ios.minimumVersion;
-    const version =
-      typeof raw === "number" || typeof raw === "string"
-        ? parseVersion(raw)
-        : undefined;
-    const oldest = parseVersion(api.minimumIOSVersion);
-    if (
-      version === undefined ||
-      oldest === undefined ||
-      !versionAtLeast(version, oldest)
-    ) {
-      throw new Error(
-        t("project.invalidMinimumIOSVersion", {
-          version: api.minimumIOSVersion,
-        }),
-      );
-    }
-    platforms.push({
-      os: "ios",
-      minimumVersion: version,
+    const iosKeys = new Set(["minimumVersion", "belowVersion", "jailbroken"]);
+    const conditions: IOSCondition[] = entries.map((entry) => {
+      if (
+        !isRecord(entry) ||
+        Object.keys(entry).length === 0 ||
+        !Object.keys(entry).every((key) => iosKeys.has(key))
+      ) {
+        throw new Error(t("project.invalidPlatforms"));
+      }
+      if (entry.jailbroken !== undefined && entry.jailbroken !== true) {
+        throw new Error(
+          t("project.invalidMinimumIOSVersion", {
+            version: api.minimumIOSVersion,
+          }),
+        );
+      }
+      if (entry.jailbroken === true) {
+        usesExtendedPlatform = true;
+      }
+      let minimumVersion = oldest;
+      if (entry.minimumVersion !== undefined) {
+        const raw = entry.minimumVersion;
+        const parsed =
+          typeof raw === "number" || typeof raw === "string"
+            ? parseVersion(raw)
+            : undefined;
+        if (parsed === undefined || !versionAtLeast(parsed, oldest)) {
+          throw new Error(
+            t("project.invalidMinimumIOSVersion", {
+              version: api.minimumIOSVersion,
+            }),
+          );
+        }
+        minimumVersion = parsed;
+      } else {
+        usesExtendedPlatform = true;
+      }
+      let belowVersion: number[] | undefined;
+      if (entry.belowVersion !== undefined) {
+        usesExtendedPlatform = true;
+        const raw = entry.belowVersion;
+        const parsed =
+          typeof raw === "number" || typeof raw === "string"
+            ? parseVersion(raw)
+            : undefined;
+        if (parsed === undefined || versionAtLeast(minimumVersion, parsed)) {
+          throw new Error(
+            t("project.invalidMinimumIOSVersion", {
+              version: api.minimumIOSVersion,
+            }),
+          );
+        }
+        belowVersion = parsed;
+      }
+      return {
+        minimumVersion,
+        ...(belowVersion !== undefined ? { belowVersion } : {}),
+        ...(entry.jailbroken === true ? { jailbroken: true } : {}),
+      };
     });
+    platforms.push({ os: "ios", conditions });
   }
   if (declared.android !== undefined) {
-    if (
-      !isRecord(declared.android) ||
-      !Object.keys(declared.android).every((key) => key === "minimumSDK")
-    ) {
+    const entries = Array.isArray(declared.android)
+      ? declared.android
+      : [declared.android];
+    if (Array.isArray(declared.android)) {
+      usesExtendedPlatform = true;
+    }
+    if (entries.length === 0) {
       throw new Error(t("project.invalidPlatforms"));
     }
-    const sdk = declared.android.minimumSDK;
-    if (
-      typeof sdk !== "number" ||
-      !Number.isInteger(sdk) ||
-      sdk < api.minimumAndroidSDK
-    ) {
-      throw new Error(
-        t("project.invalidMinimumAndroidSDK", { sdk: api.minimumAndroidSDK }),
-      );
-    }
-    platforms.push({
-      os: "android",
-      minimumSDK: sdk,
+    const androidKeys = new Set(["minimumSDK", "belowSDK"]);
+    const conditions: AndroidCondition[] = entries.map((entry) => {
+      if (
+        !isRecord(entry) ||
+        Object.keys(entry).length === 0 ||
+        !Object.keys(entry).every((key) => androidKeys.has(key))
+      ) {
+        throw new Error(t("project.invalidPlatforms"));
+      }
+      let minimumSDK = api.minimumAndroidSDK;
+      if (entry.minimumSDK !== undefined) {
+        const sdk = entry.minimumSDK;
+        if (
+          typeof sdk !== "number" ||
+          !Number.isInteger(sdk) ||
+          sdk < api.minimumAndroidSDK
+        ) {
+          throw new Error(
+            t("project.invalidMinimumAndroidSDK", {
+              sdk: api.minimumAndroidSDK,
+            }),
+          );
+        }
+        minimumSDK = sdk;
+      } else {
+        usesExtendedPlatform = true;
+      }
+      let belowSDK: number | undefined;
+      if (entry.belowSDK !== undefined) {
+        usesExtendedPlatform = true;
+        const raw = entry.belowSDK;
+        if (
+          typeof raw !== "number" ||
+          !Number.isInteger(raw) ||
+          raw <= minimumSDK
+        ) {
+          throw new Error(
+            t("project.invalidMinimumAndroidSDK", {
+              sdk: api.minimumAndroidSDK,
+            }),
+          );
+        }
+        belowSDK = raw;
+      }
+      return {
+        minimumSDK,
+        ...(belowSDK !== undefined ? { belowSDK } : {}),
+      };
     });
+    platforms.push({ os: "android", conditions });
+  }
+  if (usesExtendedPlatform && minimumAPILevel < conditionsAPILevel) {
+    throw new Error(
+      t("project.platformsNeedsAPILevel", { level: conditionsAPILevel }),
+    );
   }
   const icon = parseIcon(config.icon, {
     invalidIcon: t("project.invalidIcon"),
@@ -564,76 +669,171 @@ const withoutExpose = ({
   actions: actions.map(({ expose: _, ...action }) => action),
 });
 
+const parseRuntimeRange = (
+  name: string,
+  value: unknown,
+  parse: (part: unknown) => number[] | undefined,
+  expected: string,
+): Range | undefined => {
+  if (value === true) {
+    return undefined;
+  }
+  if (!isRecord(value)) {
+    const min =
+      typeof value === "number" || typeof value === "string"
+        ? parse(value)
+        : undefined;
+    if (min === undefined) {
+      throw new TypeError(
+        `${name} must be true, ${expected}, or { minimum?, below? }; got ${String(value)}`,
+      );
+    }
+    return min.length === 0 ? undefined : { min };
+  }
+  let min: number[] | undefined;
+  let below: number[] | undefined;
+  for (const [key, bound] of Object.entries(value)) {
+    if (bound === undefined) {
+      continue;
+    }
+    if (key !== "minimum" && key !== "below") {
+      throw new TypeError(
+        `unknown ${name} bound ${JSON.stringify(key)}; the bounds are minimum, below`,
+      );
+    }
+    const parsed =
+      typeof bound === "number" || typeof bound === "string"
+        ? parse(bound)
+        : undefined;
+    if (parsed === undefined) {
+      throw new TypeError(
+        `${name}.${key} must be ${expected}; got ${String(bound)}`,
+      );
+    }
+    if (key === "minimum") {
+      min = parsed;
+    } else {
+      below = parsed;
+    }
+  }
+  if (min === undefined && below === undefined) {
+    throw new TypeError(`${name} must specify minimum or below`);
+  }
+  if (below !== undefined && compareVersion(below, []) <= 0) {
+    throw new RangeError(`${name}.below must be greater than 0`);
+  }
+  if (min !== undefined && below !== undefined && versionAtLeast(min, below)) {
+    throw new RangeError(
+      `${name}.below (${below.join(".")}) must be greater than minimum (${min.join(".")})`,
+    );
+  }
+  const normalizedMin = min ?? [];
+  return normalizedMin.length === 0 && below === undefined
+    ? undefined
+    : { min: normalizedMin, below };
+};
+
+const parseRuntimeClause = (raw: unknown): ClauseSet => {
+  if (!isRecord(raw)) {
+    throw new TypeError("the requirement must be an object");
+  }
+  let apiLevel: Range | undefined;
+  let iOSRange: Range | undefined;
+  let hasIOS = false;
+  let jailbroken: true | undefined;
+  let androidRange: Range | undefined;
+  let hasAndroid = false;
+  for (const [name, value] of Object.entries(raw)) {
+    if (value === undefined) {
+      continue;
+    }
+    switch (name) {
+      case "apiLevel":
+        if (
+          typeof value !== "number" ||
+          !Number.isInteger(value) ||
+          value < 1
+        ) {
+          throw new TypeError(
+            `the API level must be a positive integer; got ${String(value)}`,
+          );
+        }
+        apiLevel = { min: [value] };
+        break;
+      case "iOS":
+        hasIOS = true;
+        iOSRange = parseRuntimeRange(
+          name,
+          value,
+          parseVersion,
+          "a non-negative version",
+        );
+        break;
+      case "jailbroken":
+        if (value !== true) {
+          throw new TypeError(`jailbroken must be true; got ${String(value)}`);
+        }
+        hasIOS = true;
+        jailbroken = true;
+        break;
+      case "android":
+        hasAndroid = true;
+        androidRange = parseRuntimeRange(
+          name,
+          value,
+          (part) =>
+            typeof part === "number" && Number.isInteger(part) && part >= 1
+              ? [part]
+              : undefined,
+          "a positive SDK level",
+        );
+        if (
+          androidRange?.below !== undefined &&
+          compareVersion(androidRange.below, [2]) < 0
+        ) {
+          throw new RangeError("android.below must be greater than 1");
+        }
+        break;
+      default:
+        throw new TypeError(
+          `unknown requirement ${JSON.stringify(name)}; the requirements are apiLevel, iOS, jailbroken, android`,
+        );
+    }
+  }
+  if (!hasIOS && !hasAndroid) {
+    return [{ apiLevel }];
+  }
+  const clauses: Clause[] = [];
+  if (hasIOS) {
+    clauses.push({ apiLevel, os: "ios", version: iOSRange, jailbroken });
+  }
+  if (hasAndroid) {
+    clauses.push({ apiLevel, os: "android", version: androidRange });
+  }
+  return clauses;
+};
+
 function evaluateAvailable(
-  requirements: unknown,
+  requirements: readonly unknown[],
   project: Project,
   platform: Platform,
   availableResult: boolean,
 ): boolean {
-  if (typeof requirements !== "object" || requirements === null) {
-    throw new TypeError("the requirements must be an object");
+  if (requirements.length === 0) {
+    throw new TypeError("at least one requirement is needed");
   }
-  let satisfied = true;
-  let named = false;
-  let onSystem = false;
-  for (const [name, value] of Object.entries(requirements)) {
-    if (value === undefined) {
-      continue;
-    }
-    if (name === "apiLevel") {
-      if (typeof value !== "number" || !Number.isInteger(value) || value < 1) {
-        throw new TypeError(
-          `the API level must be a positive integer; got ${String(value)}`,
-        );
-      }
-      satisfied &&= project.minimumAPILevel >= value ? true : availableResult;
-      continue;
-    }
-    if (name === "iOS") {
-      const version =
-        value === true
-          ? []
-          : typeof value === "number"
-            ? parseVersion(value)
-            : undefined;
-      if (version === undefined) {
-        throw new TypeError(
-          `iOS must be true or a non-negative version number; got ${String(value)}`,
-        );
-      }
-      named = true;
-      onSystem ||=
-        platform.os === "ios" &&
-        (versionAtLeast(platform.minimumVersion, version)
-          ? true
-          : availableResult);
-      continue;
-    }
-    if (name === "android") {
-      const version =
-        value === true
-          ? []
-          : typeof value === "number" && Number.isInteger(value) && value >= 1
-            ? [value]
-            : undefined;
-      if (version === undefined) {
-        throw new TypeError(
-          `android must be true or a positive SDK level; got ${String(value)}`,
-        );
-      }
-      named = true;
-      onSystem ||=
-        platform.os === "android" &&
-        (versionAtLeast([platform.minimumSDK], version)
-          ? true
-          : availableResult);
-      continue;
-    }
-    throw new TypeError(
-      `unknown requirement ${JSON.stringify(name)}; the requirements are apiLevel, iOS, android`,
-    );
+  let guard = emptySet;
+  for (const item of requirements) {
+    guard = either(guard, parseRuntimeClause(item));
   }
-  return satisfied && (!named || onSystem);
+  const proven = clausesOfPlatform(project.minimumAPILevel, platform);
+  if (subtract(proven, guard).length === 0) {
+    return true;
+  }
+  if (both(proven, guard).length === 0) {
+    return false;
+  }
+  return availableResult;
 }
 
 function describeExtension(
@@ -679,7 +879,7 @@ function evaluateExtension(
   const storage = failing(t("project.storageAtLoad"));
   const modules: Record<string, unknown> = {
     "@swipt/api": {
-      available: (requirements: unknown) =>
+      available: (...requirements: unknown[]) =>
         evaluateAvailable(requirements, project, platform, availableResult),
     },
     "@swipt/api/swiplet": {
@@ -972,12 +1172,27 @@ function swipletManifest(project: Project, builds: readonly Build[]) {
     ...(config.icon ? { icon: config.icon } : {}),
     minimumAPILevel: project.minimumAPILevel,
     platforms: Object.fromEntries(
-      builds.map(({ platform }) => [
-        platform.os,
-        platform.os === "ios"
-          ? { minimumVersion: platform.minimumVersion.join(".") }
-          : { minimumSDK: platform.minimumSDK },
-      ]),
+      builds.map(({ platform }) => {
+        const serialized =
+          platform.os === "ios"
+            ? platform.conditions.map((condition) => ({
+                minimumVersion: condition.minimumVersion.join("."),
+                ...(condition.belowVersion !== undefined
+                  ? { belowVersion: condition.belowVersion.join(".") }
+                  : {}),
+                ...(condition.jailbroken ? { jailbroken: true } : {}),
+              }))
+            : platform.conditions.map((condition) => ({
+                minimumSDK: condition.minimumSDK,
+                ...(condition.belowSDK !== undefined
+                  ? { belowSDK: condition.belowSDK }
+                  : {}),
+              }));
+        return [
+          platform.os,
+          serialized.length === 1 ? serialized[0] : serialized,
+        ];
+      }),
     ),
     ...(service ? { service } : {}),
     ...(actions.length > 0 ? { actions } : {}),

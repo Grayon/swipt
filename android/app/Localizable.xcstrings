@@ -9474,6 +9474,312 @@
         }
       }
     },
+    "This swiplet requires an Android API level earlier than %1$s." : {
+      "comment" : "Shown for a swiplet that needs an older Android version. %1$s is an Android SDK level number, such as 36.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا مستوى Android API أقل من %1$s."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква Android API ниво, по-ниско от %1$s."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য %1$s-এর চেয়ে নিচের Android API লেভেল প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix un nivell d’API d’Android inferior a %1$s."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje Android API úrovně nižší než %1$s."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver et Android API-niveau under %1$s."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert ein Android-API-Level unter %1$s."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί επίπεδο API Android χαμηλότερο από %1$s."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un nivel de API de Android inferior a %1$s."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un nivel de API de Android inferior a %1$s."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii alemman Android API -tason kuin %1$s."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un niveau d’API Android inférieur à %1$s."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un niveau d’API Android inférieur à %1$s."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે %1$s કરતાં પહેલાંનું Android API લેવલ જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש Android API ברמה נמוכה מ-%1$s."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए %1$s से पहले का Android API लेवल आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva razinu Android API-ja nižu od %1$s."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet olyan Android API-szintet igényel, amely alacsonyabb, mint %1$s."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan level API Android yang lebih rendah dari %1$s."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede un livello API Android inferiore a %1$s."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletにはAndroid APIレベル%1$s未満が必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін %1$s деңгейінен төмен Android API деңгейі қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ %1$s ಕ್ಕಿಂತ ಕಡಿಮೆ Android API ಹಂತ ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 Android API 레벨 %1$s 미만이 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia žemesnio nei %1$s „Android” API lygio."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് %1$s-ൽ താഴെയുള്ള ഒരു Android API ലെവൽ ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी %1$s पेक्षा कमी Android API लेव्हल आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan tahap API Android yang lebih rendah daripada %1$s."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever et Android API-nivå lavere enn %1$s."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist een Android API-niveau lager dan %1$s."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ %1$s ରୁ କମ୍ Android API ସ୍ତର ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ %1$s ਤੋਂ ਘੱਟ Android API ਪੱਧਰ ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga systemu Android z poziomem API niższym niż %1$s."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um nível de API do Android anterior a %1$s."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um nível de API do Android anterior a %1$s."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită un nivel API Android anterior nivelului %1$s."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется Android с уровнем API ниже %1$s."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje Android API úrovne nižšej ako %1$s."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva raven API-ja za Android, nižjo od %1$s."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver en lägre Android API-nivå än %1$s."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு %1$s-க்கு முந்தைய Android API நிலை தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం %1$s కంటే ముందు Android API లెవెల్ అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ Android API ระดับต่ำกว่า %1$s"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için %1$s düzeyinden düşük bir Android API düzeyi gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібен Android з рівнем API, нижчим за %1$s."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے %1$s سے پہلے کا Android API لیول درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu Android API cấp thấp hơn %1$s."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要低於 %1$s 的 Android API 級別。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要低于 %1$s 的 Android API 级别。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要低於 %1$s 的 Android API 層級。"
+          }
+        }
+      }
+    },
     "Try again" : {
       "comment" : "Button that asks for root access again.",
       "extractionState" : "manual",

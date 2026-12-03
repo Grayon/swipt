@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">Бұл Swiplet үшін Swipt қолданбасының жаңа нұсқасы қажет.</string>
     <string name="swiplets_learn_more">Толығырақ</string>
     <string name="swiplets_requires_android">Бұл Swiplet үшін Android API %1$s немесе одан кейінгі деңгейі қажет.</string>
+    <string name="swiplets_requires_android_below">Бұл Swiplet үшін %1$s деңгейінен төмен Android API деңгейі қажет.</string>
     <string name="swiplets_unsupported_android">Бұл Swiplet Android жүйесін қолдамайды.</string>
 </resources>

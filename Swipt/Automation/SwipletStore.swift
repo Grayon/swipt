@@ -292,7 +292,7 @@ final class SwipletStore {
                         RepositorySwiplet(
                             id: swiplet.id_, name: swiplet.name, localizedNames: swiplet.localizedNames()?.toDictionary() ?? [:],
                             description: swiplet.summary, version: swiplet.version, versionCode: swiplet.versionCode,
-                            minimumAPILevel: swiplet.minimumAPILevel, minimumIOSVersion: swiplet.minimumOSVersion,
+                            minimumAPILevel: swiplet.minimumAPILevel, platform: swiplet.platform,
                             icon: swiplet.icon.map(SwipletIcon.init) ?? .default, url: swiplet.url, checksum: swiplet.checksum)
                     })
             }
@@ -419,14 +419,42 @@ nonisolated struct SwiptOutdatedError: LocalizedError, RecoverableError {
     }
 }
 
-nonisolated struct IOSOutdatedError: LocalizedError {
-    let version: String
+nonisolated struct PlatformIncompatibleError: LocalizedError {
+    let minimumVersion: String
+    let belowVersion: String
+    let jailbreakRequired: Bool
+    let jailbreakAlternative: Bool
     let isPad: Bool
 
     var errorDescription: String? {
-        isPad
-            ? String(localized: "This swiplet requires iPadOS \(version) or later.")
-            : String(localized: "This swiplet requires iOS \(version) or later.")
+        switch (minimumVersion.isEmpty, belowVersion.isEmpty, jailbreakRequired, jailbreakAlternative) {
+        case (false, _, true, true):
+            isPad
+                ? String(localized: "This swiplet requires iPadOS \(minimumVersion) or later, or a jailbroken iPad.")
+                : String(localized: "This swiplet requires iOS \(minimumVersion) or later, or a jailbroken iPhone.")
+        case (false, _, false, _):
+            isPad
+                ? String(localized: "This swiplet requires iPadOS \(minimumVersion) or later.")
+                : String(localized: "This swiplet requires iOS \(minimumVersion) or later.")
+        case (true, true, true, _):
+            isPad
+                ? String(localized: "This swiplet requires a jailbroken iPad.")
+                : String(localized: "This swiplet requires a jailbroken iPhone.")
+        case (true, false, false, _):
+            isPad
+                ? String(localized: "This swiplet requires an iPadOS version earlier than \(belowVersion).")
+                : String(localized: "This swiplet requires an iOS version earlier than \(belowVersion).")
+        case (false, _, true, false):
+            isPad
+                ? String(localized: "This swiplet requires a jailbroken iPad running iPadOS \(minimumVersion) or later.")
+                : String(localized: "This swiplet requires a jailbroken iPhone running iOS \(minimumVersion) or later.")
+        case (true, false, true, _):
+            isPad
+                ? String(localized: "This swiplet requires a jailbroken iPad running an iPadOS version earlier than \(belowVersion).")
+                : String(localized: "This swiplet requires a jailbroken iPhone running an iOS version earlier than \(belowVersion).")
+        default:
+            nil
+        }
     }
 }
 
@@ -484,7 +512,7 @@ nonisolated struct RepositorySwiplet: Identifiable, Sendable {
     let version: String
     let versionCode: Int64
     let minimumAPILevel: Int64
-    let minimumIOSVersion: String
+    let platform: String
     let icon: SwipletIcon
     let url: String
     let checksum: String

@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">此 Swiplet 需要更高版本的 Swipt。</string>
     <string name="swiplets_learn_more">了解更多</string>
     <string name="swiplets_requires_android">此 Swiplet 需要 Android API 级别 %1$s 或更高版本。</string>
+    <string name="swiplets_requires_android_below">此 Swiplet 需要低于 %1$s 的 Android API 级别。</string>
     <string name="swiplets_unsupported_android">此 Swiplet 不支持 Android。</string>
 </resources>

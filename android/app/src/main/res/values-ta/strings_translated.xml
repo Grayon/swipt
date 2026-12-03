@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">இந்த Swipletக்கு Swiptஇன் புதிய பதிப்பு தேவை.</string>
     <string name="swiplets_learn_more">மேலும் அறிக</string>
     <string name="swiplets_requires_android">இந்த Swipletக்கு Android API நிலை %1$s அல்லது அதற்குப் பிந்தைய நிலை தேவை.</string>
+    <string name="swiplets_requires_android_below">இந்த Swipletக்கு %1$s-க்கு முந்தைய Android API நிலை தேவை.</string>
     <string name="swiplets_unsupported_android">இந்த Swiplet Android-ஐ ஆதரிக்காது.</string>
 </resources>

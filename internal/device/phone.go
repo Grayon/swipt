@@ -584,9 +584,10 @@ type PhoneInfo struct {
 }
 
 type Environment struct {
-	OSVersion string
-	Languages []string
-	TimeZone  string
+	OSVersion  string
+	Jailbroken bool
+	Languages  []string
+	TimeZone   string
 }
 
 func (p *Phone) Environment() Environment {

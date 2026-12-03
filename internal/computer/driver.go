@@ -134,7 +134,7 @@ func Run(ctx context.Context, options Options) error {
 		Device: automation.NewDevice(phone, ""),
 		Environment: func() automation.Environment {
 			environment := phone.Environment()
-			return automation.Environment{OSVersion: environment.OSVersion, Languages: environment.Languages}
+			return automation.Environment{OSVersion: environment.OSVersion, Jailbroken: environment.Jailbroken, Languages: environment.Languages}
 		},
 		Directory:  filepath.Join(directory, swipletsFolder),
 		Caches:     filepath.Join(caches, swipletsFolder),

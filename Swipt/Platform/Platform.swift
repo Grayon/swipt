@@ -273,7 +273,7 @@ final class Platform {
     }
 
     func isSwipletCompatible(_ swiplet: RepositorySwiplet) -> Bool {
-        core.swipletCompatible(swiplet.minimumAPILevel, minimumOSVersion: swiplet.minimumIOSVersion)
+        core.swipletCompatible(swiplet.minimumAPILevel, platform: swiplet.platform)
     }
 
     private static func result(of installed: LibSwiptSwipletInstall) throws -> String {
@@ -283,7 +283,12 @@ final class Platform {
         case LibSwiptSwipletErrorOutdated:
             throw SwiptOutdatedError()
         case LibSwiptSwipletErrorOSOutdated:
-            throw IOSOutdatedError(version: installed.minimumOSVersion, isPad: UIDevice.isPad)
+            throw PlatformIncompatibleError(
+                minimumVersion: installed.minimumOSVersion,
+                belowVersion: installed.belowOSVersion,
+                jailbreakRequired: installed.jailbreakRequired,
+                jailbreakAlternative: installed.jailbreakAlternative,
+                isPad: UIDevice.isPad)
         case LibSwiptSwipletErrorUnsupportedOS:
             throw UnsupportedOSError(isPad: UIDevice.isPad)
         default:

@@ -42,7 +42,7 @@ class RepositorySwipletRecord(
     val version: String,
     val versionCode: Long,
     val minimumAPILevel: Long,
-    val minimumOSVersion: String,
+    val platform: String,
     val iconColor: String?,
     val iconSymbol: String,
     val iconSymbolColor: String?,

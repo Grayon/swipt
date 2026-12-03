@@ -136,26 +136,109 @@ func (c *GraphicsCall) Screenshot(int) ([]byte, float64, error) {
 	return data, scale, err
 }
 
-func (p Platform) MinimumOS() string {
-	return p.MinimumVersion
+func (e *PlatformIncompatibleError) Error() string {
+	switch {
+	case e.Either && e.Minimum != "":
+		return "the swiplet requires iOS " + e.Minimum + " or later, or a jailbroken device, and this device runs iOS " + e.Version
+	case e.Jailbroken && e.Minimum != "":
+		return "the swiplet requires a jailbroken device running iOS " + e.Minimum + " or later"
+	case e.Jailbroken && e.Below != "":
+		return "the swiplet requires a jailbroken device running an iOS version earlier than " + e.Below
+	case e.Jailbroken:
+		return "the swiplet requires a jailbroken device"
+	case e.Below != "":
+		return "the swiplet requires an iOS version earlier than " + e.Below + ", and this device runs iOS " + e.Version
+	default:
+		return "the swiplet requires iOS " + e.Minimum + " or later, and this device runs iOS " + e.Version
+	}
 }
 
-func PlatformRequiring(minimumOS string) Platform {
-	return Platform{MinimumVersion: minimumOS}
-}
-
-func (e *OSOutdatedError) Error() string {
-	return "the swiplet requires iOS " + e.Minimum + ", and this device runs iOS " + e.Version
+func iosVersionMatches(current version.Version, condition Condition) bool {
+	if condition.MinimumVersion != "" {
+		if minimum, ok := version.Parse(condition.MinimumVersion); ok && !current.AtLeast(minimum) {
+			return false
+		}
+	}
+	if condition.BelowVersion != "" {
+		if below, ok := version.Parse(condition.BelowVersion); ok && current.AtLeast(below) {
+			return false
+		}
+	}
+	return true
 }
 
 func (h *Host) checkOSVersion(platform Platform) error {
-	osVersion := h.options.Environment().OSVersion
-	minimum, required := version.Parse(platform.MinimumVersion)
-	if !required || osVersion == "" {
+	if len(platform.Conditions) == 0 {
 		return nil
 	}
-	if current, _ := version.Parse(osVersion); !current.AtLeast(minimum) {
-		return &OSOutdatedError{Minimum: platform.MinimumVersion, Version: osVersion}
+	environment := h.options.Environment()
+	if environment.OSVersion == "" {
+		return nil
 	}
-	return nil
+	current, ok := version.Parse(environment.OSVersion)
+	if !ok {
+		return nil
+	}
+	var (
+		jailbreakWouldWork bool
+		smallestUpgrade    string
+		smallestUpgradeVer version.Version
+		largestBelow       string
+		largestBelowVer    version.Version
+		jbSmallestMin      string
+		jbSmallestMinVer   version.Version
+		jbLargestBelow     string
+		jbLargestBelowVer  version.Version
+	)
+	for _, condition := range platform.Conditions {
+		verOK := iosVersionMatches(current, condition)
+		if verOK && (!condition.Jailbroken || environment.Jailbroken) {
+			return nil
+		}
+		if condition.Jailbroken && !environment.Jailbroken {
+			if verOK {
+				jailbreakWouldWork = true
+				continue
+			}
+			if condition.BelowVersion == "" {
+				if minVer, valid := version.Parse(condition.MinimumVersion); valid && (jbSmallestMin == "" || jbSmallestMinVer.AtLeast(minVer)) {
+					jbSmallestMin, jbSmallestMinVer = condition.MinimumVersion, minVer
+				}
+			} else if belowVer, valid := version.Parse(condition.BelowVersion); valid {
+				if minVer, minValid := version.Parse(condition.MinimumVersion); minValid && !current.AtLeast(minVer) {
+					if jbSmallestMin == "" || jbSmallestMinVer.AtLeast(minVer) {
+						jbSmallestMin, jbSmallestMinVer = condition.MinimumVersion, minVer
+					}
+				} else if jbLargestBelow == "" || belowVer.AtLeast(jbLargestBelowVer) {
+					jbLargestBelow, jbLargestBelowVer = condition.BelowVersion, belowVer
+				}
+			}
+			continue
+		}
+		if condition.BelowVersion != "" {
+			if belowVer, valid := version.Parse(condition.BelowVersion); valid && current.AtLeast(belowVer) {
+				if largestBelow == "" || belowVer.AtLeast(largestBelowVer) {
+					largestBelow, largestBelowVer = condition.BelowVersion, belowVer
+				}
+				continue
+			}
+		}
+		if minVer, valid := version.Parse(condition.MinimumVersion); valid && (smallestUpgrade == "" || smallestUpgradeVer.AtLeast(minVer)) {
+			smallestUpgrade, smallestUpgradeVer = condition.MinimumVersion, minVer
+		}
+	}
+	switch {
+	case smallestUpgrade != "" && jailbreakWouldWork:
+		return &PlatformIncompatibleError{Minimum: smallestUpgrade, Jailbroken: true, Either: true, Version: environment.OSVersion}
+	case smallestUpgrade != "":
+		return &PlatformIncompatibleError{Minimum: smallestUpgrade, Version: environment.OSVersion}
+	case jailbreakWouldWork:
+		return &PlatformIncompatibleError{Jailbroken: true, Version: environment.OSVersion}
+	case largestBelow != "":
+		return &PlatformIncompatibleError{Below: largestBelow, Version: environment.OSVersion}
+	case jbSmallestMin != "":
+		return &PlatformIncompatibleError{Minimum: jbSmallestMin, Jailbroken: true, Version: environment.OSVersion}
+	default:
+		return &PlatformIncompatibleError{Below: jbLargestBelow, Jailbroken: true, Version: environment.OSVersion}
+	}
 }

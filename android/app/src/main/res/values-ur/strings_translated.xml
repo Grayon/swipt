@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">اس Swiplet کے لیے Swipt کا نیا ورژن درکار ہے۔</string>
     <string name="swiplets_learn_more">مزید جانیں</string>
     <string name="swiplets_requires_android">اس Swiplet کے لیے Android API لیول %1$s یا اس کے بعد کا لیول درکار ہے۔</string>
+    <string name="swiplets_requires_android_below">اس Swiplet کے لیے %1$s سے پہلے کا Android API لیول درکار ہے۔</string>
     <string name="swiplets_unsupported_android">یہ Swiplet Android کو سپورٹ نہیں کرتا ہے۔</string>
 </resources>

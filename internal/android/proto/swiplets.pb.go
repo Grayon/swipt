@@ -142,6 +142,7 @@ const (
 	Incompatibility_INCOMPATIBILITY_SWIPLET_OUTDATED Incompatibility = 2
 	Incompatibility_INCOMPATIBILITY_OS_OUTDATED      Incompatibility = 3
 	Incompatibility_INCOMPATIBILITY_OS_UNSUPPORTED   Incompatibility = 4
+	Incompatibility_INCOMPATIBILITY_OS_TOO_NEW       Incompatibility = 5
 )
 
 // Enum value maps for Incompatibility.
@@ -152,6 +153,7 @@ var (
 		2: "INCOMPATIBILITY_SWIPLET_OUTDATED",
 		3: "INCOMPATIBILITY_OS_OUTDATED",
 		4: "INCOMPATIBILITY_OS_UNSUPPORTED",
+		5: "INCOMPATIBILITY_OS_TOO_NEW",
 	}
 	Incompatibility_value = map[string]int32{
 		"INCOMPATIBILITY_UNSPECIFIED":      0,
@@ -159,6 +161,7 @@ var (
 		"INCOMPATIBILITY_SWIPLET_OUTDATED": 2,
 		"INCOMPATIBILITY_OS_OUTDATED":      3,
 		"INCOMPATIBILITY_OS_UNSUPPORTED":   4,
+		"INCOMPATIBILITY_OS_TOO_NEW":       5,
 	}
 )
 
@@ -1276,6 +1279,7 @@ type InspectSwipletResponse struct {
 	Incompatibility        Incompatibility        `protobuf:"varint,3,opt,name=incompatibility,proto3,enum=swipt.android.Incompatibility" json:"incompatibility,omitempty"`
 	MinimumOsVersion       string                 `protobuf:"bytes,4,opt,name=minimum_os_version,json=minimumOsVersion,proto3" json:"minimum_os_version,omitempty"`
 	IncompatibilityMessage string                 `protobuf:"bytes,5,opt,name=incompatibility_message,json=incompatibilityMessage,proto3" json:"incompatibility_message,omitempty"`
+	BelowOsVersion         string                 `protobuf:"bytes,6,opt,name=below_os_version,json=belowOsVersion,proto3" json:"below_os_version,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -1341,6 +1345,13 @@ func (x *InspectSwipletResponse) GetMinimumOsVersion() string {
 func (x *InspectSwipletResponse) GetIncompatibilityMessage() string {
 	if x != nil {
 		return x.IncompatibilityMessage
+	}
+	return ""
+}
+
+func (x *InspectSwipletResponse) GetBelowOsVersion() string {
+	if x != nil {
+		return x.BelowOsVersion
 	}
 	return ""
 }
@@ -2170,20 +2181,20 @@ func (x *Repository) GetSwiplets() []*RepositorySwiplet {
 }
 
 type RepositorySwiplet struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	Id               string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Title            string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	LocalizedTitles  map[string]string      `protobuf:"bytes,3,rep,name=localized_titles,json=localizedTitles,proto3" json:"localized_titles,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Description      string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
-	Version          string                 `protobuf:"bytes,5,opt,name=version,proto3" json:"version,omitempty"`
-	VersionCode      int64                  `protobuf:"varint,6,opt,name=version_code,json=versionCode,proto3" json:"version_code,omitempty"`
-	MinimumApiLevel  int64                  `protobuf:"varint,7,opt,name=minimum_api_level,json=minimumApiLevel,proto3" json:"minimum_api_level,omitempty"`
-	MinimumOsVersion string                 `protobuf:"bytes,8,opt,name=minimum_os_version,json=minimumOsVersion,proto3" json:"minimum_os_version,omitempty"`
-	Icon             *SwipletIcon           `protobuf:"bytes,9,opt,name=icon,proto3" json:"icon,omitempty"`
-	Url              string                 `protobuf:"bytes,10,opt,name=url,proto3" json:"url,omitempty"`
-	Sha256           string                 `protobuf:"bytes,11,opt,name=sha256,proto3" json:"sha256,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Title           string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	LocalizedTitles map[string]string      `protobuf:"bytes,3,rep,name=localized_titles,json=localizedTitles,proto3" json:"localized_titles,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Description     string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	Version         string                 `protobuf:"bytes,5,opt,name=version,proto3" json:"version,omitempty"`
+	VersionCode     int64                  `protobuf:"varint,6,opt,name=version_code,json=versionCode,proto3" json:"version_code,omitempty"`
+	MinimumApiLevel int64                  `protobuf:"varint,7,opt,name=minimum_api_level,json=minimumApiLevel,proto3" json:"minimum_api_level,omitempty"`
+	Platform        string                 `protobuf:"bytes,8,opt,name=platform,proto3" json:"platform,omitempty"`
+	Icon            *SwipletIcon           `protobuf:"bytes,9,opt,name=icon,proto3" json:"icon,omitempty"`
+	Url             string                 `protobuf:"bytes,10,opt,name=url,proto3" json:"url,omitempty"`
+	Sha256          string                 `protobuf:"bytes,11,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RepositorySwiplet) Reset() {
@@ -2265,9 +2276,9 @@ func (x *RepositorySwiplet) GetMinimumApiLevel() int64 {
 	return 0
 }
 
-func (x *RepositorySwiplet) GetMinimumOsVersion() string {
+func (x *RepositorySwiplet) GetPlatform() string {
 	if x != nil {
-		return x.MinimumOsVersion
+		return x.Platform
 	}
 	return ""
 }
@@ -2294,11 +2305,11 @@ func (x *RepositorySwiplet) GetSha256() string {
 }
 
 type Requirement struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	MinimumApiLevel  int64                  `protobuf:"varint,1,opt,name=minimum_api_level,json=minimumApiLevel,proto3" json:"minimum_api_level,omitempty"`
-	MinimumOsVersion string                 `protobuf:"bytes,2,opt,name=minimum_os_version,json=minimumOsVersion,proto3" json:"minimum_os_version,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	MinimumApiLevel int64                  `protobuf:"varint,1,opt,name=minimum_api_level,json=minimumApiLevel,proto3" json:"minimum_api_level,omitempty"`
+	Platform        string                 `protobuf:"bytes,2,opt,name=platform,proto3" json:"platform,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Requirement) Reset() {
@@ -2338,9 +2349,9 @@ func (x *Requirement) GetMinimumApiLevel() int64 {
 	return 0
 }
 
-func (x *Requirement) GetMinimumOsVersion() string {
+func (x *Requirement) GetPlatform() string {
 	if x != nil {
-		return x.MinimumOsVersion
+		return x.Platform
 	}
 	return ""
 }
@@ -2518,13 +2529,14 @@ const file_proto_swiplets_proto_rawDesc = "" +
 	"\breplaced\x18\x02 \x01(\bR\breplaced\"5\n" +
 	"\x14RemoveSwipletRequest\x12\x1d\n" +
 	"\n" +
-	"swiplet_id\x18\x01 \x01(\tR\tswipletId\"\x8f\x02\n" +
+	"swiplet_id\x18\x01 \x01(\tR\tswipletId\"\xb9\x02\n" +
 	"\x16InspectSwipletResponse\x120\n" +
 	"\aswiplet\x18\x01 \x01(\v2\x16.swipt.android.SwipletR\aswiplet\x12\x12\n" +
 	"\x04icon\x18\x02 \x01(\fR\x04icon\x12H\n" +
 	"\x0fincompatibility\x18\x03 \x01(\x0e2\x1e.swipt.android.IncompatibilityR\x0fincompatibility\x12,\n" +
 	"\x12minimum_os_version\x18\x04 \x01(\tR\x10minimumOsVersion\x127\n" +
-	"\x17incompatibility_message\x18\x05 \x01(\tR\x16incompatibilityMessage\"6\n" +
+	"\x17incompatibility_message\x18\x05 \x01(\tR\x16incompatibilityMessage\x12(\n" +
+	"\x10below_os_version\x18\x06 \x01(\tR\x0ebelowOsVersion\"6\n" +
 	"\x15GetSwipletIconRequest\x12\x1d\n" +
 	"\n" +
 	"swiplet_id\x18\x01 \x01(\tR\tswipletId\".\n" +
@@ -2585,7 +2597,7 @@ const file_proto_swiplets_proto_rawDesc = "" +
 	"\bswiplets\x18\x05 \x03(\v2 .swipt.android.RepositorySwipletR\bswiplets\x1aA\n" +
 	"\x13LocalizedNamesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf2\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe0\x03\n" +
 	"\x11RepositorySwiplet\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12`\n" +
@@ -2593,18 +2605,18 @@ const file_proto_swiplets_proto_rawDesc = "" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x18\n" +
 	"\aversion\x18\x05 \x01(\tR\aversion\x12!\n" +
 	"\fversion_code\x18\x06 \x01(\x03R\vversionCode\x12*\n" +
-	"\x11minimum_api_level\x18\a \x01(\x03R\x0fminimumApiLevel\x12,\n" +
-	"\x12minimum_os_version\x18\b \x01(\tR\x10minimumOsVersion\x12.\n" +
+	"\x11minimum_api_level\x18\a \x01(\x03R\x0fminimumApiLevel\x12\x1a\n" +
+	"\bplatform\x18\b \x01(\tR\bplatform\x12.\n" +
 	"\x04icon\x18\t \x01(\v2\x1a.swipt.android.SwipletIconR\x04icon\x12\x10\n" +
 	"\x03url\x18\n" +
 	" \x01(\tR\x03url\x12\x16\n" +
 	"\x06sha256\x18\v \x01(\tR\x06sha256\x1aB\n" +
 	"\x14LocalizedTitlesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"g\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"U\n" +
 	"\vRequirement\x12*\n" +
-	"\x11minimum_api_level\x18\x01 \x01(\x03R\x0fminimumApiLevel\x12,\n" +
-	"\x12minimum_os_version\x18\x02 \x01(\tR\x10minimumOsVersion\"[\n" +
+	"\x11minimum_api_level\x18\x01 \x01(\x03R\x0fminimumApiLevel\x12\x1a\n" +
+	"\bplatform\x18\x02 \x01(\tR\bplatform\"[\n" +
 	"\x19CheckCompatibilityRequest\x12>\n" +
 	"\frequirements\x18\x01 \x03(\v2\x1a.swipt.android.RequirementR\frequirements\"j\n" +
 	"\x1aCheckCompatibilityResponse\x12L\n" +
@@ -2620,13 +2632,14 @@ const file_proto_swiplets_proto_rawDesc = "" +
 	"\x16SERVICE_STATUS_STOPPED\x10\x01\x12\x1b\n" +
 	"\x17SERVICE_STATUS_STARTING\x10\x02\x12\x1a\n" +
 	"\x16SERVICE_STATUS_RUNNING\x10\x03\x12\x19\n" +
-	"\x15SERVICE_STATUS_FAILED\x10\x04*\xc1\x01\n" +
+	"\x15SERVICE_STATUS_FAILED\x10\x04*\xe1\x01\n" +
 	"\x0fIncompatibility\x12\x1f\n" +
 	"\x1bINCOMPATIBILITY_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1eINCOMPATIBILITY_SWIPT_OUTDATED\x10\x01\x12$\n" +
 	" INCOMPATIBILITY_SWIPLET_OUTDATED\x10\x02\x12\x1f\n" +
 	"\x1bINCOMPATIBILITY_OS_OUTDATED\x10\x03\x12\"\n" +
-	"\x1eINCOMPATIBILITY_OS_UNSUPPORTED\x10\x042\x86\f\n" +
+	"\x1eINCOMPATIBILITY_OS_UNSUPPORTED\x10\x04\x12\x1e\n" +
+	"\x1aINCOMPATIBILITY_OS_TOO_NEW\x10\x052\x86\f\n" +
 	"\x0eSwipletService\x12N\n" +
 	"\rWatchSwiplets\x12\x16.google.protobuf.Empty\x1a#.swipt.android.ListSwipletsResponse0\x01\x12S\n" +
 	"\n" +

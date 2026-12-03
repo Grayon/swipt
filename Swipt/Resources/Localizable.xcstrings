@@ -57065,6 +57065,1830 @@
         }
       }
     },
+    "This swiplet requires a jailbroken iPad running an iPadOS version earlier than %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا جهاز iPad مكسور الحماية يعمل بإصدار من iPadOS أقدم من %@."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква iPad с джейлбрейк и версия на iPadOS, по-стара от %@."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য %@-এর আগের কোনো iPadOS ভার্সন চালিত জেলব্রেক করা iPad প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix un iPad amb jailbreak i una versió de l’iPadOS anterior a la %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPad s jailbreakem a s verzí iPadOS starší než %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver en jailbreaket iPad med en iPadOS-version før %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert ein iPad mit Jailbreak und einer iPadOS-Version vor %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί iPad με jailbreak και έκδοση iPadOS παλαιότερη από %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPad con jailbreak y una versión de iPadOS anterior a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPad con jailbreak y una versión de iPadOS anterior a %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii jailbreakatun iPadin, jossa on vanhempi iPadOS-versio kuin %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPad jailbreaké sous une version d’iPadOS antérieure à %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPad jailbreaké doté d’une version d’iPadOS antérieure à %@."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે %@ કરતાં પહેલાંના iPadOS વર્ઝન પર ચાલતું જેલબ્રેક કરેલું iPad જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש iPad עם ג'יילברייק שפועל עם גרסת iPadOS קודמת ל-%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए %@ से पहले के iPadOS वर्शन पर चलने वाला जेलब्रेक किया गया iPad आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva jailbreakani iPad s verzijom sustava iPadOS starijom od %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet olyan jailbreakelt iPadet igényel, amelyen az iPadOS verziója korábbi, mint %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPad yang di-jailbreak dengan versi iPadOS sebelum %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede un iPad con jailbreak che esegue una versione di iPadOS precedente a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletにはiPadOS %@未満のバージョンを搭載した脱獄済みのiPadが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін iPadOS жүйесінің %@ нұсқасынан бұрынғы нұсқасы орнатылған, jailbreak жасалған iPad қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ iPadOS %@ ಕ್ಕಿಂತ ಹಿಂದಿನ ಆವೃತ್ತಿಯನ್ನು ಚಲಾಯಿಸುತ್ತಿರುವ ಜೈಲ್‌ಬ್ರೇಕ್ ಮಾಡಲಾದ iPad ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 iPadOS %@ 미만의 버전을 실행하는 탈옥된 iPad가 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia nulaužto „iPad” su senesne nei „iPadOS %@” versija."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് iPadOS %@-ന് മുമ്പുള്ള ഒരു പതിപ്പ് പ്രവർത്തിക്കുന്ന, ജെയിൽബ്രേക്ക് ചെയ്ത iPad ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी iPadOS %@ पूर्वीची आवृत्ती चालवणारा जेलब्रेक केलेला iPad आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPad yang di-jailbreak dengan versi iPadOS yang lebih lama daripada %@."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever en jailbreaket iPad med en iPadOS-versjon eldre enn %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist een gejailbreakte iPad met een iPadOS-versie ouder dan %@."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ %@ ପୂର୍ବର iPadOS ସଂସ୍କରଣ ଚାଲୁଥିବା ଜେଲବ୍ରେକ୍ କରାଯାଇଥିବା iPad ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ %@ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲਾ iPadOS ਵਰਜਨ ਚਲਾ ਰਿਹਾ ਜੇਲਬ੍ਰੇਕ ਕੀਤਾ iPad ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga iPada z jailbreakiem i systemem iPadOS w wersji starszej niż %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPad com jailbreak executando uma versão do iPadOS anterior a %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPad com jailbreak a executar uma versão do iPadOS anterior a %@."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită un iPad cu jailbreak care rulează o versiune iPadOS anterioară versiunii %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется iPad с джейлбрейком и версией iPadOS ниже %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPad s jailbreakom a so systémom iPadOS vo verzii staršej ako %@."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva iPad z jailbreakom in različico iPadOS, starejšo od %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver en jailbreakad iPad med en tidigare iPadOS-version än %@."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு %@-க்கு முந்தைய iPadOS பதிப்பில் இயங்கும் ஜெயில்பிரேக் செய்யப்பட்ட iPad தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం %@ కంటే ముందు iPadOS వెర్షన్‌ను రన్ చేసే జైల్‌బ్రేక్ చేసిన iPad అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iPad ที่เจลเบรกแล้วซึ่งใช้ iPadOS เวอร์ชันก่อน %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için %@ sürümünden önceki bir iPadOS sürümünü çalıştıran, jailbreak yapılmış bir iPad gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібен iPad із джейлбрейком з версією iPadOS, старішою за %@."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے %@ سے پہلے کا iPadOS ورژن چلانے والا جیل بریک شدہ iPad درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu iPad đã jailbreak chạy phiên bản iPadOS cũ hơn %@."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要執行低於 %@ 的 iPadOS 版本的已越獄 iPad。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要运行低于 %@ 的 iPadOS 版本的已越狱 iPad。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要執行低於 %@ 的 iPadOS 版本的已越獄 iPad。"
+          }
+        }
+      }
+    },
+    "This swiplet requires a jailbroken iPad running iPadOS %@ or later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا جهاز iPad مكسور الحماية يعمل بنظام iPadOS %@ أو أحدث."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква iPad с джейлбрейк и iPadOS %@ или по-нова версия."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য iPadOS %@ বা তার পরের ভার্সন চালিত জেলব্রেক করা iPad প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix un iPad amb jailbreak i l’iPadOS %@ o posterior."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPad s jailbreakem a s iPadOS %@ nebo novějším."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver en jailbreaket iPad med iPadOS %@ eller nyere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert ein iPad mit Jailbreak und iPadOS %@ oder neuer."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί iPad με jailbreak και iPadOS %@ ή νεότερη έκδοση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPad con jailbreak y iPadOS %@ o posterior."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPad con jailbreak y iPadOS %@ o posterior."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii jailbreakatun iPadin, jossa on iPadOS %@ tai uudempi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPad jailbreaké sous iPadOS %@ ou une version ultérieure."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPad jailbreaké doté d’iPadOS %@ ou d’une version ultérieure."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે iPadOS %@ અથવા તે પછીના વર્ઝન પર ચાલતું જેલબ્રેક કરેલું iPad જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש iPad עם ג'יילברייק שפועל עם iPadOS %@ ואילך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए iPadOS %@ या उसके बाद के वर्शन पर चलने वाला जेलब्रेक किया गया iPad आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva jailbreakani iPad sa sustavom iPadOS %@ ili novijim."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet iPadOS %@ vagy újabb verziót futtató jailbreakelt iPadet igényel."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPad yang di-jailbreak dengan iPadOS %@ atau lebih baru."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede un iPad con jailbreak che esegue iPadOS %@ o versione successiva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletにはiPadOS %@以降を搭載した脱獄済みのiPadが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін iPadOS %@ немесе одан кейінгі нұсқасы орнатылған, jailbreak жасалған iPad қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ iPadOS %@ ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿಯನ್ನು ಚಲಾಯಿಸುತ್ತಿರುವ ಜೈಲ್‌ಬ್ರೇಕ್ ಮಾಡಲಾದ iPad ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 iPadOS %@ 이상을 실행하는 탈옥된 iPad가 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia nulaužto „iPad” su „iPadOS %@” ar naujesne versija."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് iPadOS %@ അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ് പ്രവർത്തിക്കുന്ന, ജെയിൽബ്രേക്ക് ചെയ്ത iPad ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी iPadOS %@ किंवा नंतरची आवृत्ती चालवणारा जेलब्रेक केलेला iPad आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPad yang di-jailbreak dengan iPadOS %@ atau lebih baharu."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever en jailbreaket iPad med iPadOS %@ eller nyere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist een gejailbreakte iPad met iPadOS %@ of nieuwer."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ iPadOS %@ କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣ ଚାଲୁଥିବା ଜେଲବ୍ରେକ୍ କରାଯାଇଥିବା iPad ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ iPadOS %@ ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਵਾਲਾ ਵਰਜਨ ਚਲਾ ਰਿਹਾ ਜੇਲਬ੍ਰੇਕ ਕੀਤਾ iPad ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga iPada z jailbreakiem i systemem iPadOS %@ lub nowszym."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPad com jailbreak executando o iPadOS %@ ou posterior."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPad com jailbreak a executar o iPadOS %@ ou posterior."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită un iPad cu jailbreak care rulează iPadOS %@ sau o versiune ulterioară."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется iPad с джейлбрейком и iPadOS %@ или новее."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPad s jailbreakom a so systémom iPadOS %@ alebo novším."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva iPad z jailbreakom in različico iPadOS %@ ali novejšo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver en jailbreakad iPad med iPadOS %@ eller senare."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு iPadOS %@ அல்லது அதற்குப் பிந்தைய பதிப்பில் இயங்கும் ஜெயில்பிரேக் செய்யப்பட்ட iPad தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం iPadOS %@ లేదా తర్వాతి వెర్షన్‌ను రన్ చేసే జైల్‌బ్రేక్ చేసిన iPad అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iPad ที่เจลเบรกแล้วซึ่งใช้ iPadOS %@ หรือใหม่กว่า"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için iPadOS %@ veya sonrasını çalıştıran, jailbreak yapılmış bir iPad gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібен iPad із джейлбрейком з iPadOS %@ або новішої версії."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے iPadOS %@ یا اس کے بعد کا ورژن چلانے والا جیل بریک شدہ iPad درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu iPad đã jailbreak chạy iPadOS %@ trở lên."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要執行 iPadOS %@ 或以上版本的已越獄 iPad。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要运行 iPadOS %@ 或更高版本的已越狱 iPad。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要執行 iPadOS %@ 或以上版本的已越獄 iPad。"
+          }
+        }
+      }
+    },
+    "This swiplet requires a jailbroken iPad." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا جهاز iPad مكسور الحماية."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква iPad с джейлбрейк."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য জেলব্রেক করা iPad প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix un iPad amb jailbreak."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPad s jailbreakem."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver en jailbreaket iPad."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert ein iPad mit Jailbreak."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί iPad με jailbreak."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPad con jailbreak."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPad con jailbreak."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii jailbreakatun iPadin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPad jailbreaké."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPad jailbreaké."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે જેલબ્રેક કરેલું iPad જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש iPad עם ג'יילברייק."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए जेलब्रेक किया गया iPad आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva jailbreakani iPad."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet jailbreakelt iPadet igényel."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPad yang di-jailbreak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede un iPad con jailbreak."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletには脱獄済みのiPadが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін jailbreak жасалған iPad қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ ಜೈಲ್‌ಬ್ರೇಕ್ ಮಾಡಲಾದ iPad ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 탈옥된 iPad가 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia nulaužto „iPad”."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് ജെയിൽബ്രേക്ക് ചെയ്ത iPad ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी जेलब्रेक केलेला iPad आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPad yang di-jailbreak."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever en jailbreaket iPad."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist een gejailbreakte iPad."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ ଜେଲବ୍ରେକ୍ କରାଯାଇଥିବା iPad ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ ਜੇਲਬ੍ਰੇਕ ਕੀਤਾ iPad ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga iPada z jailbreakiem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPad com jailbreak."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPad com jailbreak."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită un iPad cu jailbreak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется iPad с джейлбрейком."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPad s jailbreakom."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva iPad z jailbreakom."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver en jailbreakad iPad."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு ஜெயில்பிரேக் செய்யப்பட்ட iPad தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం జైల్‌బ్రేక్ చేసిన iPad అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iPad ที่เจลเบรกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için jailbreak yapılmış bir iPad gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібен iPad із джейлбрейком."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے جیل بریک شدہ iPad درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu iPad đã jailbreak."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要已越獄的 iPad。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要已越狱的 iPad。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要已越獄的 iPad。"
+          }
+        }
+      }
+    },
+    "This swiplet requires a jailbroken iPhone running an iOS version earlier than %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا جهاز iPhone مكسور الحماية يعمل بإصدار من iOS أقدم من %@."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква iPhone с джейлбрейк и версия на iOS, по-стара от %@."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য %@-এর আগের কোনো iOS ভার্সন চালিত জেলব্রেক করা iPhone প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix un iPhone amb jailbreak i una versió de l’iOS anterior a la %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPhone s jailbreakem a s verzí iOS starší než %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver en jailbreaket iPhone med en iOS-version før %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert ein iPhone mit Jailbreak und einer iOS-Version vor %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί iPhone με jailbreak και έκδοση iOS παλαιότερη από %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPhone con jailbreak y una versión de iOS anterior a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPhone con jailbreak y una versión de iOS anterior a %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii jailbreakatun iPhonen, jossa on vanhempi iOS-versio kuin %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPhone jailbreaké sous une version d’iOS antérieure à %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPhone jailbreaké doté d’une version d’iOS antérieure à %@."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે %@ કરતાં પહેલાંના iOS વર્ઝન પર ચાલતું જેલબ્રેક કરેલું iPhone જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש iPhone עם ג'יילברייק שפועל עם גרסת iOS קודמת ל-%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए %@ से पहले के iOS वर्शन पर चलने वाला जेलब्रेक किया गया iPhone आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva jailbreakani iPhone s verzijom sustava iOS starijom od %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet olyan jailbreakelt iPhone-t igényel, amelyen az iOS verziója korábbi, mint %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPhone yang di-jailbreak dengan versi iOS sebelum %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede un iPhone con jailbreak che esegue una versione di iOS precedente a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletにはiOS %@未満のバージョンを搭載した脱獄済みのiPhoneが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін iOS жүйесінің %@ нұсқасынан бұрынғы нұсқасы орнатылған, jailbreak жасалған iPhone қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ iOS %@ ಕ್ಕಿಂತ ಹಿಂದಿನ ಆವೃತ್ತಿಯನ್ನು ಚಲಾಯಿಸುತ್ತಿರುವ ಜೈಲ್‌ಬ್ರೇಕ್ ಮಾಡಲಾದ iPhone ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 iOS %@ 미만의 버전을 실행하는 탈옥된 iPhone이 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia nulaužto „iPhone” su senesne nei „iOS %@” versija."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് iOS %@-ന് മുമ്പുള്ള ഒരു പതിപ്പ് പ്രവർത്തിക്കുന്ന, ജെയിൽബ്രേക്ക് ചെയ്ത iPhone ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी iOS %@ पूर्वीची आवृत्ती चालवणारा जेलब्रेक केलेला iPhone आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPhone yang di-jailbreak dengan versi iOS yang lebih lama daripada %@."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever en jailbreaket iPhone med en iOS-versjon eldre enn %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist een gejailbreakte iPhone met een iOS-versie ouder dan %@."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ %@ ପୂର୍ବର iOS ସଂସ୍କରଣ ଚାଲୁଥିବା ଜେଲବ୍ରେକ୍ କରାଯାଇଥିବା iPhone ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ %@ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲਾ iOS ਵਰਜਨ ਚਲਾ ਰਿਹਾ ਜੇਲਬ੍ਰੇਕ ਕੀਤਾ iPhone ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga iPhone’a z jailbreakiem i systemem iOS w wersji starszej niż %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPhone com jailbreak executando uma versão do iOS anterior a %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPhone com jailbreak a executar uma versão do iOS anterior a %@."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită un iPhone cu jailbreak care rulează o versiune iOS anterioară versiunii %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется iPhone с джейлбрейком и версией iOS ниже %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPhone s jailbreakom a so systémom iOS vo verzii staršej ako %@."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva iPhone z jailbreakom in različico iOS, starejšo od %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver en jailbreakad iPhone med en tidigare iOS-version än %@."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு %@-க்கு முந்தைய iOS பதிப்பில் இயங்கும் ஜெயில்பிரேக் செய்யப்பட்ட iPhone தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం %@ కంటే ముందు iOS వెర్షన్‌ను రన్ చేసే జైల్‌బ్రేక్ చేసిన iPhone అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iPhone ที่เจลเบรกแล้วซึ่งใช้ iOS เวอร์ชันก่อน %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için %@ sürümünden önceki bir iOS sürümünü çalıştıran, jailbreak yapılmış bir iPhone gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібен iPhone із джейлбрейком з версією iOS, старішою за %@."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے %@ سے پہلے کا iOS ورژن چلانے والا جیل بریک شدہ iPhone درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu iPhone đã jailbreak chạy phiên bản iOS cũ hơn %@."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要執行低於 %@ 的 iOS 版本的已越獄 iPhone。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要运行低于 %@ 的 iOS 版本的已越狱 iPhone。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要執行低於 %@ 的 iOS 版本的已越獄 iPhone。"
+          }
+        }
+      }
+    },
+    "This swiplet requires a jailbroken iPhone running iOS %@ or later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا جهاز iPhone مكسور الحماية يعمل بنظام iOS %@ أو أحدث."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква iPhone с джейлбрейк и iOS %@ или по-нова версия."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য iOS %@ বা তার পরের ভার্সন চালিত জেলব্রেক করা iPhone প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix un iPhone amb jailbreak i l’iOS %@ o posterior."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPhone s jailbreakem a s iOS %@ nebo novějším."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver en jailbreaket iPhone med iOS %@ eller nyere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert ein iPhone mit Jailbreak und iOS %@ oder neuer."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί iPhone με jailbreak και iOS %@ ή νεότερη έκδοση."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPhone con jailbreak y iOS %@ o posterior."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPhone con jailbreak y iOS %@ o posterior."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii jailbreakatun iPhonen, jossa on iOS %@ tai uudempi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPhone jailbreaké sous iOS %@ ou une version ultérieure."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPhone jailbreaké doté d’iOS %@ ou d’une version ultérieure."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે iOS %@ અથવા તે પછીના વર્ઝન પર ચાલતું જેલબ્રેક કરેલું iPhone જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש iPhone עם ג'יילברייק שפועל עם iOS %@ ואילך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए iOS %@ या उसके बाद के वर्शन पर चलने वाला जेलब्रेक किया गया iPhone आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva jailbreakani iPhone sa sustavom iOS %@ ili novijim."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet iOS %@ vagy újabb verziót futtató jailbreakelt iPhone-t igényel."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPhone yang di-jailbreak dengan iOS %@ atau lebih baru."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede un iPhone con jailbreak che esegue iOS %@ o versione successiva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletにはiOS %@以降を搭載した脱獄済みのiPhoneが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін iOS %@ немесе одан кейінгі нұсқасы орнатылған, jailbreak жасалған iPhone қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ iOS %@ ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿಯನ್ನು ಚಲಾಯಿಸುತ್ತಿರುವ ಜೈಲ್‌ಬ್ರೇಕ್ ಮಾಡಲಾದ iPhone ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 iOS %@ 이상을 실행하는 탈옥된 iPhone이 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia nulaužto „iPhone” su „iOS %@” ar naujesne versija."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് iOS %@ അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ് പ്രവർത്തിക്കുന്ന, ജെയിൽബ്രേക്ക് ചെയ്ത iPhone ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी iOS %@ किंवा नंतरची आवृत्ती चालवणारा जेलब्रेक केलेला iPhone आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPhone yang di-jailbreak dengan iOS %@ atau lebih baharu."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever en jailbreaket iPhone med iOS %@ eller nyere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist een gejailbreakte iPhone met iOS %@ of nieuwer."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ iOS %@ କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣ ଚାଲୁଥିବା ଜେଲବ୍ରେକ୍ କରାଯାଇଥିବା iPhone ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ iOS %@ ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਵਾਲਾ ਵਰਜਨ ਚਲਾ ਰਿਹਾ ਜੇਲਬ੍ਰੇਕ ਕੀਤਾ iPhone ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga iPhone’a z jailbreakiem i systemem iOS %@ lub nowszym."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPhone com jailbreak executando o iOS %@ ou posterior."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPhone com jailbreak a executar o iOS %@ ou posterior."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită un iPhone cu jailbreak care rulează iOS %@ sau o versiune ulterioară."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется iPhone с джейлбрейком и iOS %@ или новее."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPhone s jailbreakom a so systémom iOS %@ alebo novším."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva iPhone z jailbreakom in različico iOS %@ ali novejšo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver en jailbreakad iPhone med iOS %@ eller senare."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு iOS %@ அல்லது அதற்குப் பிந்தைய பதிப்பில் இயங்கும் ஜெயில்பிரேக் செய்யப்பட்ட iPhone தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం iOS %@ లేదా తర్వాతి వెర్షన్‌ను రన్ చేసే జైల్‌బ్రేక్ చేసిన iPhone అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iPhone ที่เจลเบรกแล้วซึ่งใช้ iOS %@ หรือใหม่กว่า"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için iOS %@ veya sonrasını çalıştıran, jailbreak yapılmış bir iPhone gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібен iPhone із джейлбрейком з iOS %@ або новішої версії."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے iOS %@ یا اس کے بعد کا ورژن چلانے والا جیل بریک شدہ iPhone درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu iPhone đã jailbreak chạy iOS %@ trở lên."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要執行 iOS %@ 或以上版本的已越獄 iPhone。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要运行 iOS %@ 或更高版本的已越狱 iPhone。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要執行 iOS %@ 或以上版本的已越獄 iPhone。"
+          }
+        }
+      }
+    },
+    "This swiplet requires a jailbroken iPhone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا جهاز iPhone مكسور الحماية."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква iPhone с джейлбрейк."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য জেলব্রেক করা iPhone প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix un iPhone amb jailbreak."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPhone s jailbreakem."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver en jailbreaket iPhone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert ein iPhone mit Jailbreak."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί iPhone με jailbreak."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPhone con jailbreak."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere un iPhone con jailbreak."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii jailbreakatun iPhonen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPhone jailbreaké."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite un iPhone jailbreaké."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે જેલબ્રેક કરેલું iPhone જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש iPhone עם ג'יילברייק."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए जेलब्रेक किया गया iPhone आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva jailbreakani iPhone."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet jailbreakelt iPhone-t igényel."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPhone yang di-jailbreak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede un iPhone con jailbreak."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletには脱獄済みのiPhoneが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін jailbreak жасалған iPhone қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ ಜೈಲ್‌ಬ್ರೇಕ್ ಮಾಡಲಾದ iPhone ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 탈옥된 iPhone이 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia nulaužto „iPhone”."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് ജെയിൽബ്രേക്ക് ചെയ്ത iPhone ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी जेलब्रेक केलेला iPhone आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPhone yang di-jailbreak."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever en jailbreaket iPhone."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist een gejailbreakte iPhone."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ ଜେଲବ୍ରେକ୍ କରାଯାଇଥିବା iPhone ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ ਜੇਲਬ੍ਰੇਕ ਕੀਤਾ iPhone ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga iPhone’a z jailbreakiem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPhone com jailbreak."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer um iPhone com jailbreak."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită un iPhone cu jailbreak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется iPhone с джейлбрейком."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPhone s jailbreakom."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva iPhone z jailbreakom."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver en jailbreakad iPhone."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு ஜெயில்பிரேக் செய்யப்பட்ட iPhone தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం జైల్‌బ్రేక్ చేసిన iPhone అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iPhone ที่เจลเบรกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için jailbreak yapılmış bir iPhone gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібен iPhone із джейлбрейком."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے جیل بریک شدہ iPhone درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu iPhone đã jailbreak."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要已越獄的 iPhone。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要已越狱的 iPhone。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要已越獄的 iPhone。"
+          }
+        }
+      }
+    },
     "This swiplet requires a newer version of Swipt." : {
       "localizations" : {
         "ar" : {
@@ -57369,6 +59193,918 @@
         }
       }
     },
+    "This swiplet requires an iOS version earlier than %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا إصدارًا من iOS أقدم من %@."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква версия на iOS, по-стара от %@."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য %@-এর আগের কোনো iOS ভার্সন প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix una versió de l’iOS anterior a la %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje verzi iOS starší než %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver en iOS-version før %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert eine iOS-Version vor %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί έκδοση iOS παλαιότερη από %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere una versión de iOS anterior a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere una versión de iOS anterior a %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii vanhemman iOS-version kuin %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite une version d’iOS antérieure à %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite une version d’iOS antérieure à %@."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે %@ કરતાં પહેલાંનું iOS વર્ઝન જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש גרסת iOS קודמת ל-%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए %@ से पहले का iOS वर्शन आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva verziju sustava iOS stariju od %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet olyan iOS-verziót igényel, amely korábbi, mint %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan versi iOS sebelum %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede una versione di iOS precedente a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletにはiOS %@未満のバージョンが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін iOS жүйесінің %@ нұсқасынан бұрынғы нұсқасы қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ iOS %@ ಕ್ಕಿಂತ ಹಿಂದಿನ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 iOS %@ 미만의 버전이 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia senesnės nei „iOS %@” versijos."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് iOS %@-ന് മുമ്പുള്ള ഒരു പതിപ്പ് ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी iOS %@ पूर्वीची आवृत्ती आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan versi iOS yang lebih lama daripada %@."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever en iOS-versjon eldre enn %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist een iOS-versie ouder dan %@."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ %@ ପୂର୍ବର iOS ସଂସ୍କରଣ ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ %@ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲਾ iOS ਵਰਜਨ ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga systemu iOS w wersji starszej niż %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer uma versão do iOS anterior a %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer uma versão do iOS anterior a %@."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită o versiune iOS anterioară versiunii %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется версия iOS ниже %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje verziu iOS staršiu ako %@."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva različico iOS, starejšo od %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver en tidigare iOS-version än %@."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு %@-க்கு முந்தைய iOS பதிப்பு தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం %@ కంటే ముందు iOS వెర్షన్ అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iOS เวอร์ชันก่อน %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için %@ sürümünden önceki bir iOS sürümü gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібна версія iOS, старіша за %@."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے %@ سے پہلے کا iOS ورژن درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu phiên bản iOS cũ hơn %@."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要低於 %@ 的 iOS 版本。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要低于 %@ 的 iOS 版本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要低於 %@ 的 iOS 版本。"
+          }
+        }
+      }
+    },
+    "This swiplet requires an iPadOS version earlier than %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا إصدارًا من iPadOS أقدم من %@."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква версия на iPadOS, по-стара от %@."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য %@-এর আগের কোনো iPadOS ভার্সন প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix una versió de l’iPadOS anterior a la %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje verzi iPadOS starší než %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver en iPadOS-version før %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert eine iPadOS-Version vor %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί έκδοση iPadOS παλαιότερη από %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere una versión de iPadOS anterior a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere una versión de iPadOS anterior a %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii vanhemman iPadOS-version kuin %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite une version d’iPadOS antérieure à %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite une version d’iPadOS antérieure à %@."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે %@ કરતાં પહેલાંનું iPadOS વર્ઝન જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש גרסת iPadOS קודמת ל-%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए %@ से पहले का iPadOS वर्शन आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva verziju sustava iPadOS stariju od %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet olyan iPadOS-verziót igényel, amely korábbi, mint %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan versi iPadOS sebelum %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede una versione di iPadOS precedente a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletにはiPadOS %@未満のバージョンが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін iPadOS жүйесінің %@ нұсқасынан бұрынғы нұсқасы қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ iPadOS %@ ಕ್ಕಿಂತ ಹಿಂದಿನ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 iPadOS %@ 미만의 버전이 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia senesnės nei „iPadOS %@” versijos."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് iPadOS %@-ന് മുമ്പുള്ള ഒരു പതിപ്പ് ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी iPadOS %@ पूर्वीची आवृत्ती आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan versi iPadOS yang lebih lama daripada %@."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever en iPadOS-versjon eldre enn %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist een iPadOS-versie ouder dan %@."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ %@ ପୂର୍ବର iPadOS ସଂସ୍କରଣ ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ %@ ਤੋਂ ਪਹਿਲਾਂ ਵਾਲਾ iPadOS ਵਰਜਨ ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga systemu iPadOS w wersji starszej niż %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer uma versão do iPadOS anterior a %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer uma versão do iPadOS anterior a %@."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită o versiune iPadOS anterioară versiunii %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется версия iPadOS ниже %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje verziu iPadOS staršiu ako %@."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva različico iPadOS, starejšo od %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver en tidigare iPadOS-version än %@."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு %@-க்கு முந்தைய iPadOS பதிப்பு தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం %@ కంటే ముందు iPadOS వెర్షన్ అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iPadOS เวอร์ชันก่อน %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için %@ sürümünden önceki bir iPadOS sürümü gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібна версія iPadOS, старіша за %@."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے %@ سے پہلے کا iPadOS ورژن درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu phiên bản iPadOS cũ hơn %@."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要低於 %@ 的 iPadOS 版本。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要低于 %@ 的 iPadOS 版本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要低於 %@ 的 iPadOS 版本。"
+          }
+        }
+      }
+    },
+    "This swiplet requires iOS %@ or later, or a jailbroken iPhone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا نظام iOS %@ أو أحدث، أو جهاز iPhone مكسور الحماية."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква iOS %@ или по-нова версия, или iPhone с джейлбрейк."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য iOS %@ বা তার পরের ভার্সন, অথবা জেলব্রেক করা iPhone প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix l’iOS %@ o posterior, o un iPhone amb jailbreak."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iOS %@ nebo novější, případně iPhone s jailbreakem."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver iOS %@ eller nyere eller en jailbreaket iPhone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert iOS %@ oder neuer oder ein iPhone mit Jailbreak."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί iOS %@ ή νεότερη έκδοση, ή iPhone με jailbreak."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere iOS %@ o posterior, o un iPhone con jailbreak."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere iOS %@ o posterior, o un iPhone con jailbreak."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii iOS %@:n tai uudemman tai jailbreakatun iPhonen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite iOS %@ ou une version ultérieure, ou un iPhone jailbreaké."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite iOS %@ ou une version ultérieure, ou un iPhone jailbreaké."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે iOS %@ અથવા તે પછીનું વર્ઝન, અથવા જેલબ્રેક કરેલું iPhone જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש iOS %@ ואילך, או iPhone עם ג'יילברייק."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए iOS %@ या उसके बाद का वर्शन, या जेलब्रेक किया गया iPhone आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva iOS %@ ili noviji ili jailbreakani iPhone."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet iOS %@ vagy újabb verziót, vagy jailbreakelt iPhone-t igényel."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iOS %@ atau lebih baru, atau iPhone yang di-jailbreak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede iOS %@ o versione successiva, oppure un iPhone con jailbreak."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletにはiOS %@以降、または脱獄済みのiPhoneが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін iOS %@ немесе одан кейінгі нұсқасы, не jailbreak жасалған iPhone қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ iOS %@ ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿ, ಅಥವಾ ಜೈಲ್‌ಬ್ರೇಕ್ ಮಾಡಲಾದ iPhone ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 iOS %@ 이상 또는 탈옥된 iPhone이 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia „iOS %@” ar naujesnės versijos arba nulaužto „iPhone”."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് iOS %@ അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ്, അല്ലെങ്കിൽ ജെയിൽബ്രേക്ക് ചെയ്ത iPhone ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी iOS %@ किंवा नंतरची आवृत्ती, किंवा जेलब्रेक केलेला iPhone आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iOS %@ atau lebih baharu, atau iPhone yang di-jailbreak."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever iOS %@ eller nyere, eller en jailbreaket iPhone."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist iOS %@ of nieuwer, of een gejailbreakte iPhone."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ iOS %@ କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣ, କିମ୍ବା ଜେଲବ୍ରେକ୍ କରାଯାଇଥିବା iPhone ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ iOS %@ ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਵਾਲਾ ਵਰਜਨ, ਜਾਂ ਜੇਲਬ੍ਰੇਕ ਕੀਤਾ iPhone ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga systemu iOS %@ lub nowszego albo iPhone’a z jailbreakiem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer o iOS %@ ou posterior, ou um iPhone com jailbreak."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer o iOS %@ ou posterior, ou um iPhone com jailbreak."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită iOS %@ sau o versiune ulterioară ori un iPhone cu jailbreak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется iOS %@ или новее либо iPhone с джейлбрейком."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iOS %@ alebo novší, prípadne iPhone s jailbreakom."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva različico iOS %@ ali novejšo ali iPhone z jailbreakom."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver iOS %@ eller senare, eller en jailbreakad iPhone."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு iOS %@ அல்லது அதற்குப் பிந்தைய பதிப்பு, அல்லது ஜெயில்பிரேக் செய்யப்பட்ட iPhone தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం iOS %@ లేదా తర్వాతి వెర్షన్, లేదా జైల్‌బ్రేక్ చేసిన iPhone అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iOS %@ หรือใหม่กว่า หรือ iPhone ที่เจลเบรกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için iOS %@ veya sonrası ya da jailbreak yapılmış bir iPhone gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібна iOS %@ або новішої версії чи iPhone із джейлбрейком."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے iOS %@ یا اس کے بعد کا ورژن، یا جیل بریک شدہ iPhone درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu iOS %@ trở lên hoặc iPhone đã jailbreak."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要 iOS %@ 或以上版本，或已越獄的 iPhone。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要 iOS %@ 或更高版本，或已越狱的 iPhone。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要 iOS %@ 或以上版本，或已越獄的 iPhone。"
+          }
+        }
+      }
+    },
     "This swiplet requires iOS %@ or later." : {
       "localizations" : {
         "ar" : {
@@ -57669,6 +60405,310 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此 Swiplet 需要 iOS %@ 或以上版本。"
+          }
+        }
+      }
+    },
+    "This swiplet requires iPadOS %@ or later, or a jailbroken iPad." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Swiplet هذا نظام iPadOS %@ أو أحدث، أو جهاز iPad مكسور الحماية."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Този Swiplet изисква iPadOS %@ или по-нова версия, или iPad с джейлбрейк."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই Swiplet-এর জন্য iPadOS %@ বা তার পরের ভার্সন, অথবা জেলব্রেক করা iPad প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest Swiplet requereix l’iPadOS %@ o posterior, o un iPad amb jailbreak."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPadOS %@ nebo novější, případně iPad s jailbreakem."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swiplet kræver iPadOS %@ eller nyere eller en jailbreaket iPad."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Swiplet erfordert iPadOS %@ oder neuer oder ein iPad mit Jailbreak."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το Swiplet απαιτεί iPadOS %@ ή νεότερη έκδοση, ή iPad με jailbreak."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere iPadOS %@ o posterior, o un iPad con jailbreak."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requiere iPadOS %@ o posterior, o un iPad con jailbreak."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä Swiplet vaatii iPadOS %@:n tai uudemman tai jailbreakatun iPadin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite iPadOS %@ ou une version ultérieure, ou un iPad jailbreaké."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Swiplet nécessite iPadOS %@ ou une version ultérieure, ou un iPad jailbreaké."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ Swiplet માટે iPadOS %@ અથવા તે પછીનું વર્ઝન, અથવા જેલબ્રેક કરેલું iPad જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-Swiplet הזה דורש iPadOS %@ ואילך, או iPad עם ג'יילברייק."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Swiplet के लिए iPadOS %@ या उसके बाद का वर्शन, या जेलब्रेक किया गया iPad आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Swiplet zahtijeva iPadOS %@ ili noviji ili jailbreakani iPad."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a Swiplet iPadOS %@ vagy újabb verziót, vagy jailbreakelt iPadet igényel."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPadOS %@ atau lebih baru, atau iPad yang di-jailbreak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Swiplet richiede iPadOS %@ o versione successiva, oppure un iPad con jailbreak."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSwipletにはiPadOS %@以降、または脱獄済みのiPadが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бұл Swiplet үшін iPadOS %@ немесе одан кейінгі нұсқасы, не jailbreak жасалған iPad қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ Swipletಗೆ iPadOS %@ ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿ, ಅಥವಾ ಜೈಲ್‌ಬ್ರೇಕ್ ಮಾಡಲಾದ iPad ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Swiplet에는 iPadOS %@ 이상 또는 탈옥된 iPad가 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam „Swiplet” reikia „iPadOS %@” ar naujesnės versijos arba nulaužto „iPad”."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ Swiplet-ന് iPadOS %@ അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ്, അല്ലെങ്കിൽ ജെയിൽബ്രേക്ക് ചെയ്ത iPad ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या Swiplet साठी iPadOS %@ किंवा नंतरची आवृत्ती, किंवा जेलब्रेक केलेला iPad आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet ini memerlukan iPadOS %@ atau lebih baharu, atau iPad yang di-jailbreak."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne Swipleten krever iPadOS %@ eller nyere, eller en jailbreaket iPad."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Swiplet vereist iPadOS %@ of nieuwer, of een gejailbreakte iPad."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହି Swiplet ପାଇଁ iPadOS %@ କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣ, କିମ୍ବା ଜେଲବ୍ରେକ୍ କରାଯାଇଥିବା iPad ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ Swiplet ਲਈ iPadOS %@ ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਵਾਲਾ ਵਰਜਨ, ਜਾਂ ਜੇਲਬ੍ਰੇਕ ਕੀਤਾ iPad ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Swiplet wymaga systemu iPadOS %@ lub nowszego albo iPada z jailbreakiem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer o iPadOS %@ ou posterior, ou um iPad com jailbreak."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Swiplet requer o iPadOS %@ ou posterior, ou um iPad com jailbreak."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest Swiplet necesită iPadOS %@ sau o versiune ulterioară ori un iPad cu jailbreak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого Swiplet требуется iPadOS %@ или новее либо iPad с джейлбрейком."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Swiplet vyžaduje iPadOS %@ alebo novší, prípadne iPad s jailbreakom."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta Swiplet zahteva različico iPadOS %@ ali novejšo ali iPad z jailbreakom."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna Swiplet kräver iPadOS %@ eller senare, eller en jailbreakad iPad."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த Swipletக்கு iPadOS %@ அல்லது அதற்குப் பிந்தைய பதிப்பு, அல்லது ஜெயில்பிரேக் செய்யப்பட்ட iPad தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ Swiplet కోసం iPadOS %@ లేదా తర్వాతి వెర్షన్, లేదా జైల్‌బ్రేక్ చేసిన iPad అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet นี้ต้องใช้ iPadOS %@ หรือใหม่กว่า หรือ iPad ที่เจลเบรกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Swiplet için iPadOS %@ veya sonrası ya da jailbreak yapılmış bir iPad gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цього Swiplet потрібна iPadOS %@ або новішої версії чи iPad із джейлбрейком."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Swiplet کے لیے iPadOS %@ یا اس کے بعد کا ورژن، یا جیل بریک شدہ iPad درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiplet này yêu cầu iPadOS %@ trở lên hoặc iPad đã jailbreak."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要 iPadOS %@ 或以上版本，或已越獄的 iPad。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要 iPadOS %@ 或更高版本，或已越狱的 iPad。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Swiplet 需要 iPadOS %@ 或以上版本，或已越獄的 iPad。"
           }
         }
       }

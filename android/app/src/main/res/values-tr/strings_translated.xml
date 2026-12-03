@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">Bu Swiplet için Swipt’in daha yeni bir sürümü gerekir.</string>
     <string name="swiplets_learn_more">Daha Fazla Bilgi</string>
     <string name="swiplets_requires_android">Bu Swiplet için Android API düzeyi %1$s veya sonrası gerekir.</string>
+    <string name="swiplets_requires_android_below">Bu Swiplet için %1$s düzeyinden düşük bir Android API düzeyi gerekir.</string>
     <string name="swiplets_unsupported_android">Bu Swiplet Android’i desteklemiyor.</string>
 </resources>

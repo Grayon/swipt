@@ -303,19 +303,22 @@ func receiveArchive(recv func() (*androidpb.DeploySwipletRequest, error)) (*byte
 	return reader, contents, nil
 }
 
-func incompatibilityOf(err error) (androidpb.Incompatibility, string) {
+func incompatibilityOf(err error) (androidpb.Incompatibility, string, string) {
 	switch {
 	case err == nil:
-		return androidpb.Incompatibility_INCOMPATIBILITY_UNSPECIFIED, ""
+		return androidpb.Incompatibility_INCOMPATIBILITY_UNSPECIFIED, "", ""
 	case errors.Is(err, automation.ErrOutdated):
-		return androidpb.Incompatibility_INCOMPATIBILITY_SWIPT_OUTDATED, ""
+		return androidpb.Incompatibility_INCOMPATIBILITY_SWIPT_OUTDATED, "", ""
 	case errors.Is(err, automation.ErrSwipletOutdated):
-		return androidpb.Incompatibility_INCOMPATIBILITY_SWIPLET_OUTDATED, ""
+		return androidpb.Incompatibility_INCOMPATIBILITY_SWIPLET_OUTDATED, "", ""
 	}
-	if outdated, isOutdated := errors.AsType[*automation.OSOutdatedError](err); isOutdated {
-		return androidpb.Incompatibility_INCOMPATIBILITY_OS_OUTDATED, outdated.Minimum
+	if incompatible, isIncompatible := errors.AsType[*automation.PlatformIncompatibleError](err); isIncompatible {
+		if incompatible.Below != "" {
+			return androidpb.Incompatibility_INCOMPATIBILITY_OS_TOO_NEW, "", incompatible.Below
+		}
+		return androidpb.Incompatibility_INCOMPATIBILITY_OS_OUTDATED, incompatible.Minimum, ""
 	}
-	return androidpb.Incompatibility_INCOMPATIBILITY_OS_UNSUPPORTED, ""
+	return androidpb.Incompatibility_INCOMPATIBILITY_OS_UNSUPPORTED, "", ""
 }
 
 func (s *swipletService) InspectSwiplet(stream grpc.ClientStreamingServer[androidpb.DeploySwipletRequest, androidpb.InspectSwipletResponse]) error {
@@ -344,7 +347,7 @@ func (s *swipletService) InspectSwiplet(stream grpc.ClientStreamingServer[androi
 		Icon:    icon,
 	}
 	if err := s.host.Compatible(manifest); err != nil {
-		response.Incompatibility, response.MinimumOsVersion = incompatibilityOf(err)
+		response.Incompatibility, response.MinimumOsVersion, response.BelowOsVersion = incompatibilityOf(err)
 		response.IncompatibilityMessage = err.Error()
 	}
 	return stream.SendAndClose(response)
@@ -512,7 +515,7 @@ func (s *swipletService) FetchRepository(ctx context.Context, request *androidpb
 		response.Repository.Swiplets = append(response.Repository.Swiplets, &androidpb.RepositorySwiplet{
 			Id: swiplet.ID, Title: swiplet.Name, LocalizedTitles: swiplet.LocalizedNames, Description: swiplet.Description,
 			Version: swiplet.Version, VersionCode: swiplet.VersionCode, MinimumApiLevel: swiplet.MinimumAPILevel,
-			MinimumOsVersion: swiplet.MinimumOSVersion, Icon: repositoryIconOf(swiplet.Icon),
+			Platform: swiplet.Platform, Icon: repositoryIconOf(swiplet.Icon),
 			Url: swiplet.URL, Sha256: swiplet.SHA256,
 		})
 	}
@@ -531,10 +534,16 @@ func (s *swipletService) CheckCompatibility(_ context.Context, request *androidp
 	os := s.host.OS()
 	response := &androidpb.CheckCompatibilityResponse{}
 	for _, requirement := range request.Requirements {
-		incompatibility, _ := incompatibilityOf(s.host.Compatible(automation.Manifest{
-			MinimumAPILevel: requirement.MinimumApiLevel,
-			Platforms:       map[automation.OS]automation.Platform{os: automation.PlatformRequiring(requirement.MinimumOsVersion)},
-		}))
+		platform, err := automation.ParsePlatform(os, []byte(requirement.Platform))
+		var incompatibility androidpb.Incompatibility
+		if err != nil {
+			incompatibility = androidpb.Incompatibility_INCOMPATIBILITY_OS_UNSUPPORTED
+		} else {
+			incompatibility, _, _ = incompatibilityOf(s.host.Compatible(automation.Manifest{
+				MinimumAPILevel: requirement.MinimumApiLevel,
+				Platforms:       map[automation.OS]automation.Platform{os: platform},
+			}))
+		}
 		response.Incompatibilities = append(response.Incompatibilities, incompatibility)
 	}
 	return response, nil

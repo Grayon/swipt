@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">Swiplet này yêu cầu phiên bản Swipt mới hơn.</string>
     <string name="swiplets_learn_more">Tìm hiểu thêm</string>
     <string name="swiplets_requires_android">Swiplet này yêu cầu Android API cấp %1$s trở lên.</string>
+    <string name="swiplets_requires_android_below">Swiplet này yêu cầu Android API cấp thấp hơn %1$s.</string>
     <string name="swiplets_unsupported_android">Swiplet này không hỗ trợ Android.</string>
 </resources>

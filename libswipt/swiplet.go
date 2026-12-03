@@ -140,9 +140,12 @@ func (p *Platform) Swiplets() (SwipletInfoIterator, error) {
 type SwipletInstall struct {
 	ID string
 
-	ErrorCode        int32
-	ErrorMessage     string
-	MinimumOSVersion string
+	ErrorCode            int32
+	ErrorMessage         string
+	MinimumOSVersion     string
+	BelowOSVersion       string
+	JailbreakRequired    bool
+	JailbreakAlternative bool
 }
 
 func (p *Platform) InstallSwiplet(file string) *SwipletInstall {
@@ -150,14 +153,18 @@ func (p *Platform) InstallSwiplet(file string) *SwipletInstall {
 	return newSwipletInstall(id, err)
 }
 
-func (p *Platform) SwipletCompatible(minimumAPILevel int64, minimumOSVersion string) bool {
+func (p *Platform) SwipletCompatible(minimumAPILevel int64, platform string) bool {
+	parsed, err := automation.ParsePlatform(deviceOS, []byte(platform))
+	if err != nil {
+		return false
+	}
 	return p.host.Compatible(automation.Manifest{
-		MinimumAPILevel: minimumAPILevel, Platforms: map[automation.OS]automation.Platform{deviceOS: {MinimumVersion: minimumOSVersion}},
+		MinimumAPILevel: minimumAPILevel, Platforms: map[automation.OS]automation.Platform{deviceOS: parsed},
 	}) == nil
 }
 
 func newSwipletInstall(id string, err error) *SwipletInstall {
-	var outdatedOS *automation.OSOutdatedError
+	var incompatible *automation.PlatformIncompatibleError
 	switch {
 	case err == nil:
 		return &SwipletInstall{ID: id}
@@ -165,8 +172,15 @@ func newSwipletInstall(id string, err error) *SwipletInstall {
 		return &SwipletInstall{ErrorCode: SwipletErrorOutdated, ErrorMessage: err.Error()}
 	case errors.Is(err, automation.ErrSwipletOutdated):
 		return &SwipletInstall{ErrorCode: SwipletErrorSwipletOutdated, ErrorMessage: err.Error()}
-	case errors.As(err, &outdatedOS):
-		return &SwipletInstall{ErrorCode: SwipletErrorOSOutdated, ErrorMessage: err.Error(), MinimumOSVersion: outdatedOS.Minimum}
+	case errors.As(err, &incompatible):
+		return &SwipletInstall{
+			ErrorCode:            SwipletErrorOSOutdated,
+			ErrorMessage:         err.Error(),
+			MinimumOSVersion:     incompatible.Minimum,
+			BelowOSVersion:       incompatible.Below,
+			JailbreakRequired:    incompatible.Jailbroken,
+			JailbreakAlternative: incompatible.Either,
+		}
 	case errors.As(err, new(*automation.UnsupportedOSError)):
 		return &SwipletInstall{ErrorCode: SwipletErrorUnsupportedOS, ErrorMessage: err.Error()}
 	default:

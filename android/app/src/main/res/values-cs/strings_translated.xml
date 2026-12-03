@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">Tento Swiplet vyžaduje novější verzi aplikace Swipt.</string>
     <string name="swiplets_learn_more">Další informace</string>
     <string name="swiplets_requires_android">Tento Swiplet vyžaduje Android API úrovně %1$s nebo vyšší.</string>
+    <string name="swiplets_requires_android_below">Tento Swiplet vyžaduje Android API úrovně nižší než %1$s.</string>
     <string name="swiplets_unsupported_android">Tento Swiplet nepodporuje Android.</string>
 </resources>

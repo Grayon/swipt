@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">Ovaj Swiplet zahtijeva noviju verziju aplikacije Swipt.</string>
     <string name="swiplets_learn_more">Saznajte više</string>
     <string name="swiplets_requires_android">Ovaj Swiplet zahtijeva razinu Android API-ja %1$s ili noviju.</string>
+    <string name="swiplets_requires_android_below">Ovaj Swiplet zahtijeva razinu Android API-ja nižu od %1$s.</string>
     <string name="swiplets_unsupported_android">Ovaj Swiplet ne podržava Android.</string>
 </resources>

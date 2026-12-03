@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">Swiplet นี้ต้องใช้ Swipt เวอร์ชันใหม่กว่า</string>
     <string name="swiplets_learn_more">เรียนรู้เพิ่มเติม</string>
     <string name="swiplets_requires_android">Swiplet นี้ต้องใช้ Android API ระดับ %1$s หรือใหม่กว่า</string>
+    <string name="swiplets_requires_android_below">Swiplet นี้ต้องใช้ Android API ระดับต่ำกว่า %1$s</string>
     <string name="swiplets_unsupported_android">Swiplet นี้ไม่รองรับ Android</string>
 </resources>

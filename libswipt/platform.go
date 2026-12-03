@@ -32,6 +32,7 @@ type PlatformOptions struct {
 	SwipletCacheDirectory string
 	Languages             StringIterator
 	OSVersion             string
+	Jailbroken            bool
 	AppBundleID           string
 	AppVersion            string
 	AppBuild              string
@@ -79,11 +80,13 @@ func NewPlatform(options *PlatformOptions, handler PlatformHandler, deviceOption
 	}}
 	languages := iteratorToArray[string](options.Languages)
 	osVersion := func() string { return p.device.connection.Phone().Environment().OSVersion }
+	jailbroken := func() bool { return p.device.connection.Phone().Environment().Jailbroken }
 	if runtime.GOOS == "ios" {
 		osVersion = func() string { return options.OSVersion }
+		jailbroken = func() bool { return options.Jailbroken || p.device.connection.Phone().Environment().Jailbroken }
 	}
 	environment := func() automation.Environment {
-		return automation.Environment{OSVersion: osVersion(), Languages: languages}
+		return automation.Environment{OSVersion: osVersion(), Jailbroken: jailbroken(), Languages: languages}
 	}
 	p.host = automation.New(automation.Options{
 		Device:      automation.NewDevice(p.device.connection.Phone(), options.AppBundleID),

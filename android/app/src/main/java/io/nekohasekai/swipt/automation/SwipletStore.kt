@@ -128,7 +128,7 @@ class RepositorySwiplet(
     val version: String,
     val versionCode: Long,
     val minimumAPILevel: Long,
-    val minimumOSVersion: String,
+    val platform: String,
     val icon: SwipletIcon,
     val url: String,
     val checksum: String,
@@ -330,20 +330,20 @@ object SwipletStore {
         } else {
             available.version.isNotEmpty() && available.version != swiplet.version
         }
-        if (!isNewer || (available.minimumAPILevel to available.minimumOSVersion) !in compatible) return null
+        if (!isNewer || (available.minimumAPILevel to available.platform) !in compatible) return null
         return SwipletUpdate(repository, available)
     }
 
     private fun checkCompatibility() {
         scope.launch {
-            val requirements = repositories.flatMap { it.swiplets }.map { it.minimumAPILevel to it.minimumOSVersion }.distinct()
+            val requirements = repositories.flatMap { it.swiplets }.map { it.minimumAPILevel to it.platform }.distinct()
             try {
                 val checked = Core.swiplets.checkCompatibility(
                     checkCompatibilityRequest {
-                        this.requirements += requirements.map { (level, version) ->
+                        this.requirements += requirements.map { (level, platform) ->
                             requirement {
                                 minimumApiLevel = level
-                                minimumOsVersion = version
+                                this.platform = platform
                             }
                         }
                     },
@@ -493,6 +493,7 @@ object SwipletStore {
             Incompatibility.INCOMPATIBILITY_UNSPECIFIED -> null
             Incompatibility.INCOMPATIBILITY_SWIPT_OUTDATED -> SwiptOutdatedException()
             Incompatibility.INCOMPATIBILITY_OS_OUTDATED -> LocalizedException(application.getString(R.string.swiplets_requires_android, inspected.minimumOsVersion))
+            Incompatibility.INCOMPATIBILITY_OS_TOO_NEW -> LocalizedException(application.getString(R.string.swiplets_requires_android_below, inspected.belowOsVersion))
             Incompatibility.INCOMPATIBILITY_OS_UNSUPPORTED -> LocalizedException(application.getString(R.string.swiplets_unsupported_android))
             else -> LocalizedException(inspected.incompatibilityMessage)
         }
@@ -538,7 +539,7 @@ object SwipletStore {
             repository.swiplets.mapIndexed { position, swiplet ->
                 RepositorySwipletRecord(
                     repository.url, position, swiplet.id, swiplet.name, swiplet.localizedNames, swiplet.description, swiplet.version,
-                    swiplet.versionCode, swiplet.minimumAPILevel, swiplet.minimumOSVersion, swiplet.icon.color, swiplet.icon.symbol,
+                    swiplet.versionCode, swiplet.minimumAPILevel, swiplet.platform, swiplet.icon.color, swiplet.icon.symbol,
                     swiplet.icon.symbolColor, swiplet.url, swiplet.checksum,
                 )
             },
@@ -554,7 +555,7 @@ object SwipletStore {
         record.etag,
         swiplets.map {
             RepositorySwiplet(
-                it.id, it.name, it.localizedNames, it.description, it.version, it.versionCode, it.minimumAPILevel, it.minimumOSVersion,
+                it.id, it.name, it.localizedNames, it.description, it.version, it.versionCode, it.minimumAPILevel, it.platform,
                 SwipletIcon(it.iconColor, it.iconSymbol, it.iconSymbolColor), it.url, it.sha256,
             )
         },
@@ -586,7 +587,7 @@ object SwipletStore {
             index.swipletsList.map {
                 RepositorySwiplet(
                     it.id, it.title, it.localizedTitlesMap, it.description, it.version, it.versionCode, it.minimumApiLevel,
-                    it.minimumOsVersion, iconOf(it.icon), it.url, it.sha256,
+                    it.platform, iconOf(it.icon), it.url, it.sha256,
                 )
             },
         )

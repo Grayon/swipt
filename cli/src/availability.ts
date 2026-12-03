@@ -86,144 +86,521 @@ import {
 import { language, t } from "./i18n";
 import { type OS, type Platform, systems } from "./platform";
 import type { Build, Project } from "./project";
-import { parseVersion, versionAtLeast } from "./version";
+import { compareVersion, parseVersion, versionAtLeast } from "./version";
 
-interface Requirements {
-  apiLevel: number;
-  iOS: readonly number[];
-  android: number;
+export interface Range {
+  readonly min: readonly number[];
+  readonly below?: readonly number[];
 }
 
-type Kind = keyof Requirements;
-
-type Requirement = Partial<Requirements>;
-
-interface Rule<Value> {
-  readonly parse: (text: string) => Value | undefined;
-  readonly covers: (value: Value, needed: Value) => boolean;
-  readonly describe: (value: Value) => string;
+export interface Clause {
+  readonly apiLevel?: Range;
+  readonly os?: OS;
+  readonly version?: Range;
+  readonly jailbroken?: boolean;
 }
 
-const requirements: { readonly [K in Kind]: Rule<Requirements[K]> } = {
-  apiLevel: {
-    parse: (text) => (/^[1-9]\d*$/.test(text) ? Number(text) : undefined),
-    covers: (level, needed) => level >= needed,
-    describe: (level) => t("availability.apiLevel", { level }),
-  },
-  iOS: {
-    parse: (text) => (text === "" ? [] : parseVersion(text)),
-    covers: versionAtLeast,
-    describe: (version) =>
-      version.length === 0 ? "iOS" : `iOS ${version.join(".")}`,
-  },
-  android: {
-    parse: (text) =>
-      text === "" ? 0 : /^[1-9]\d*$/.test(text) ? Number(text) : undefined,
-    covers: (sdk, needed) => sdk >= needed,
-    describe: (sdk) => (sdk === 0 ? "Android" : `Android SDK ${sdk}`),
-  },
+export type ClauseSet = readonly Clause[];
+
+export const universe: ClauseSet = [{}];
+export const emptySet: ClauseSet = [];
+
+const isUnconstrained = (clause: Clause) =>
+  clause.apiLevel === undefined &&
+  clause.os === undefined &&
+  clause.version === undefined &&
+  clause.jailbroken === undefined;
+
+const isUniverse = (clauses: ClauseSet) =>
+  clauses.length === 1 && isUnconstrained(clauses[0]);
+
+const rangeEqual = (a: Range | undefined, b: Range | undefined) =>
+  a === b ||
+  (a !== undefined &&
+    b !== undefined &&
+    compareVersion(a.min, b.min) === 0 &&
+    ((a.below === undefined && b.below === undefined) ||
+      (a.below !== undefined &&
+        b.below !== undefined &&
+        compareVersion(a.below, b.below) === 0)));
+
+const rangeSubset = (narrower: Range, broader: Range) =>
+  compareVersion(narrower.min, broader.min) >= 0 &&
+  (broader.below === undefined ||
+    (narrower.below !== undefined &&
+      compareVersion(narrower.below, broader.below) <= 0));
+
+const intersectRange = (
+  a: Range | undefined,
+  b: Range | undefined,
+): Range | null | undefined => {
+  if (a === undefined) {
+    return b;
+  }
+  if (b === undefined) {
+    return a;
+  }
+  const min = compareVersion(a.min, b.min) >= 0 ? a.min : b.min;
+  const below =
+    a.below === undefined
+      ? b.below
+      : b.below === undefined
+        ? a.below
+        : compareVersion(a.below, b.below) <= 0
+          ? a.below
+          : b.below;
+  if (below !== undefined && versionAtLeast(min, below)) {
+    return null;
+  }
+  return min.length === 0 && below === undefined ? undefined : { min, below };
 };
 
-const platformKinds: { readonly [Name in OS]: Kind } = {
-  ios: "iOS",
-  android: "android",
-};
+const clauseSubsumes = (broader: Clause, narrower: Clause) =>
+  (broader.apiLevel === undefined ||
+    (narrower.apiLevel !== undefined &&
+      rangeSubset(narrower.apiLevel, broader.apiLevel))) &&
+  (broader.os === undefined || narrower.os === broader.os) &&
+  (broader.version === undefined ||
+    (narrower.version !== undefined &&
+      rangeSubset(narrower.version, broader.version))) &&
+  (broader.jailbroken === undefined ||
+    narrower.jailbroken === broader.jailbroken);
 
-const fields: { readonly [K in Kind]: string } = {
-  apiLevel: "swiplet.minimumAPILevel",
-  iOS: "swiplet.platforms.ios.minimumVersion",
-  android: "swiplet.platforms.android.minimumSDK",
-};
-
-const minimumOf = (project: Project, platform: Platform): Requirement =>
-  platform.os === "ios"
-    ? { apiLevel: project.minimumAPILevel, iOS: platform.minimumVersion }
-    : { apiLevel: project.minimumAPILevel, android: platform.minimumSDK };
-
-const isKind = (name: string): name is Kind =>
-  Object.hasOwn(requirements, name);
-
-const kindsOf = (requirement: Requirement) =>
-  Object.keys(requirement).filter(isKind);
-
-const parseKind = <K extends Kind>(
-  kind: K,
-  text: string,
-): Requirement | undefined => {
-  const value = requirements[kind].parse(text);
-  if (value === undefined) {
+const tryCoalesce = (a: Clause, b: Clause): Clause | undefined => {
+  if (
+    !rangeEqual(a.apiLevel, b.apiLevel) ||
+    a.os !== b.os ||
+    a.os === undefined
+  ) {
     return undefined;
   }
-  const requirement: Requirement = {};
-  requirement[kind] = value;
-  return requirement;
-};
-
-const lists = new Intl.ListFormat(language, { type: "conjunction" });
-
-const mergeKind = <K extends Kind>(
-  into: Requirement,
-  from: Requirement,
-  kind: K,
-) => {
-  const needed = from[kind];
-  const current = into[kind];
   if (
-    needed !== undefined &&
-    (current === undefined || !requirements[kind].covers(current, needed))
+    rangeEqual(a.version, b.version) &&
+    a.jailbroken !== undefined &&
+    b.jailbroken !== undefined &&
+    a.jailbroken !== b.jailbroken
   ) {
-    into[kind] = needed;
+    return { apiLevel: a.apiLevel, os: a.os, version: a.version };
   }
+  if (a.jailbroken !== b.jailbroken) {
+    return undefined;
+  }
+  const va = a.version ?? { min: [] };
+  const vb = b.version ?? { min: [] };
+  const aTouchesB =
+    va.below === undefined || compareVersion(vb.min, va.below) <= 0;
+  const bTouchesA =
+    vb.below === undefined || compareVersion(va.min, vb.below) <= 0;
+  if (!aTouchesB || !bTouchesA) {
+    return undefined;
+  }
+  const min = compareVersion(va.min, vb.min) <= 0 ? va.min : vb.min;
+  const below =
+    va.below === undefined || vb.below === undefined
+      ? undefined
+      : compareVersion(va.below, vb.below) >= 0
+        ? va.below
+        : vb.below;
+  return {
+    apiLevel: a.apiLevel,
+    os: a.os,
+    version:
+      min.length === 0 && below === undefined ? undefined : { min, below },
+    jailbroken: a.jailbroken,
+  };
 };
 
-const merge = (into: Requirement, from: Requirement) => {
-  for (const kind of kindsOf(from)) {
-    mergeKind(into, from, kind);
-  }
-  return into;
-};
-
-const weakestKind = <K extends Kind>(
-  into: Requirement,
-  all: readonly Requirement[],
-  kind: K,
-) => {
-  let weakest: Requirements[K] | undefined;
-  for (const requirement of all) {
-    const value = requirement[kind];
-    if (value === undefined) {
-      return;
+const normalizeSet = (clauses: readonly Clause[]): ClauseSet => {
+  const out: Clause[] = [];
+  for (let candidate of clauses) {
+    if (isUnconstrained(candidate)) {
+      return universe;
     }
-    if (weakest === undefined || requirements[kind].covers(weakest, value)) {
-      weakest = value;
+    let absorbed = false;
+    for (let index = 0; index < out.length; index++) {
+      const existing = out[index];
+      if (clauseSubsumes(existing, candidate)) {
+        absorbed = true;
+        break;
+      }
+      if (clauseSubsumes(candidate, existing)) {
+        out.splice(index, 1);
+        index -= 1;
+        continue;
+      }
+      const merged = tryCoalesce(existing, candidate);
+      if (merged !== undefined) {
+        out.splice(index, 1);
+        candidate = merged;
+        index = -1;
+      }
+    }
+    if (!absorbed) {
+      out.push(candidate);
     }
   }
-  if (weakest !== undefined) {
-    into[kind] = weakest;
-  }
+  return out;
 };
 
-const common = (all: readonly Requirement[]) => {
-  const requirement: Requirement = {};
-  for (const kind of kindsOf(all[0] ?? {})) {
-    weakestKind(requirement, all, kind);
+const intersectClause = (a: Clause, b: Clause): Clause | undefined => {
+  const apiLevel = intersectRange(a.apiLevel, b.apiLevel);
+  if (apiLevel === null) {
+    return undefined;
   }
-  return requirement;
+  if (a.os !== undefined && b.os !== undefined && a.os !== b.os) {
+    return undefined;
+  }
+  const os = a.os ?? b.os;
+  const version = intersectRange(a.version, b.version);
+  if (version === null) {
+    return undefined;
+  }
+  if (
+    a.jailbroken !== undefined &&
+    b.jailbroken !== undefined &&
+    a.jailbroken !== b.jailbroken
+  ) {
+    return undefined;
+  }
+  return {
+    apiLevel,
+    os,
+    version,
+    jailbroken: a.jailbroken ?? b.jailbroken,
+  };
 };
 
-const unreachable = Symbol("unreachable");
+export const both = (a: ClauseSet, b: ClauseSet): ClauseSet => {
+  if (a.length === 0 || b.length === 0) {
+    return emptySet;
+  }
+  if (isUniverse(a)) {
+    return b;
+  }
+  if (isUniverse(b)) {
+    return a;
+  }
+  const combined: Clause[] = [];
+  for (const left of a) {
+    for (const right of b) {
+      const merged = intersectClause(left, right);
+      if (merged !== undefined) {
+        combined.push(merged);
+      }
+    }
+  }
+  return normalizeSet(combined);
+};
 
-type Facts = Requirement | typeof unreachable;
+export const either = (a: ClauseSet, b: ClauseSet): ClauseSet =>
+  a.length === 0
+    ? b
+    : b.length === 0
+      ? a
+      : isUniverse(a) || isUniverse(b)
+        ? universe
+        : normalizeSet([...a, ...b]);
 
-const both = (a: Facts, b: Facts): Facts =>
-  a === unreachable || b === unreachable ? unreachable : merge(merge({}, a), b);
+const negateClause = (clause: Clause): ClauseSet => {
+  const out: Clause[] = [];
+  if (clause.apiLevel !== undefined) {
+    if (compareVersion(clause.apiLevel.min, []) > 0) {
+      out.push({ apiLevel: { min: [], below: clause.apiLevel.min } });
+    }
+    if (clause.apiLevel.below !== undefined) {
+      out.push({ apiLevel: { min: clause.apiLevel.below } });
+    }
+  }
+  if (clause.os !== undefined) {
+    out.push({ os: clause.os === "ios" ? "android" : "ios" });
+    if (clause.version !== undefined) {
+      if (compareVersion(clause.version.min, []) > 0) {
+        out.push({
+          os: clause.os,
+          version: { min: [], below: clause.version.min },
+        });
+      }
+      if (clause.version.below !== undefined) {
+        out.push({ os: clause.os, version: { min: clause.version.below } });
+      }
+    }
+    if (clause.jailbroken !== undefined) {
+      out.push({ os: clause.os, jailbroken: !clause.jailbroken });
+    }
+  }
+  return normalizeSet(out);
+};
 
-const either = (a: Facts, b: Facts): Facts =>
-  a === unreachable ? b : b === unreachable ? a : common([a, b]);
+export const negate = (clauses: ClauseSet): ClauseSet => {
+  let current = universe;
+  for (const clause of clauses) {
+    current = both(current, negateClause(clause));
+    if (current.length === 0) {
+      break;
+    }
+  }
+  return current;
+};
+
+export const subtract = (from: ClauseSet, covered: ClauseSet): ClauseSet => {
+  let remaining = from;
+  for (const clause of covered) {
+    remaining = both(remaining, negateClause(clause));
+    if (remaining.length === 0) {
+      break;
+    }
+  }
+  return remaining;
+};
+
+export const clausesOfPlatform = (
+  minimumAPILevel: number,
+  platform: Platform,
+): ClauseSet => {
+  const apiLevel: Range = { min: [minimumAPILevel] };
+  if (platform.os === "ios") {
+    return normalizeSet(
+      platform.conditions.map((condition) => ({
+        apiLevel,
+        os: "ios",
+        version: {
+          min: condition.minimumVersion,
+          below: condition.belowVersion,
+        },
+        jailbroken: condition.jailbroken,
+      })),
+    );
+  }
+  return normalizeSet(
+    platform.conditions.map((condition) => ({
+      apiLevel,
+      os: "android",
+      version: {
+        min: [condition.minimumSDK],
+        below:
+          condition.belowSDK === undefined ? undefined : [condition.belowSDK],
+      },
+    })),
+  );
+};
+
+type EntryKind = "apiLevel" | "iOS" | "jailbroken" | "android";
+
+const parsePositiveInteger = (text: string): number | undefined =>
+  /^[1-9]\d*$/.test(text) ? Number(text) : undefined;
+
+const parseRangeSpec = (
+  text: string,
+  parseBound: (part: string) => number[] | undefined,
+): Range | undefined => {
+  if (text === "") {
+    return { min: [] };
+  }
+  const separator = text.indexOf("..<");
+  if (separator < 0) {
+    const min = parseBound(text);
+    return min === undefined ? undefined : { min };
+  }
+  const left = text.slice(0, separator);
+  const right = text.slice(separator + 3);
+  if (right === "" || right.includes("..<")) {
+    return undefined;
+  }
+  const min = left === "" ? [] : parseBound(left);
+  const below = parseBound(right);
+  if (
+    min === undefined ||
+    below === undefined ||
+    compareVersion(below, []) <= 0 ||
+    versionAtLeast(min, below)
+  ) {
+    return undefined;
+  }
+  return { min, below };
+};
+
+interface Annotation {
+  readonly clause?: Clause;
+  readonly invalid?: string;
+  readonly repeated?: EntryKind;
+}
+
+function parseAnnotation(text: string): Annotation {
+  const seen = new Set<EntryKind>();
+  let apiLevel: Range | undefined;
+  let os: OS | undefined;
+  let version: Range | undefined;
+  let jailbroken: true | undefined;
+  for (const entry of text.split(",").map((part) => part.trim())) {
+    const [kind = "", value = "", ...rest] = entry.split(/\s+/);
+    if (rest.length > 0) {
+      return { invalid: entry };
+    }
+    if (kind === "apiLevel") {
+      const level = parsePositiveInteger(value);
+      if (level === undefined) {
+        return { invalid: entry };
+      }
+      if (seen.has("apiLevel")) {
+        return { repeated: "apiLevel" };
+      }
+      seen.add("apiLevel");
+      apiLevel = { min: [level] };
+      continue;
+    }
+    if (kind === "iOS") {
+      if (os === "android") {
+        return { invalid: entry };
+      }
+      const parsed = parseRangeSpec(value, parseVersion);
+      if (parsed === undefined) {
+        return { invalid: entry };
+      }
+      if (seen.has("iOS")) {
+        return { repeated: "iOS" };
+      }
+      seen.add("iOS");
+      os = "ios";
+      version =
+        parsed.min.length === 0 && parsed.below === undefined
+          ? undefined
+          : parsed;
+      continue;
+    }
+    if (kind === "jailbroken") {
+      if (value !== "" || os === "android") {
+        return { invalid: entry };
+      }
+      if (seen.has("jailbroken")) {
+        return { repeated: "jailbroken" };
+      }
+      seen.add("jailbroken");
+      os = "ios";
+      jailbroken = true;
+      continue;
+    }
+    if (kind === "android") {
+      if (os === "ios") {
+        return { invalid: entry };
+      }
+      const parsed = parseRangeSpec(value, (part) => {
+        const sdk = parsePositiveInteger(part);
+        return sdk === undefined ? undefined : [sdk];
+      });
+      if (
+        parsed === undefined ||
+        (parsed.below !== undefined && compareVersion(parsed.below, [2]) < 0)
+      ) {
+        return { invalid: entry };
+      }
+      if (seen.has("android")) {
+        return { repeated: "android" };
+      }
+      seen.add("android");
+      os = "android";
+      version =
+        parsed.min.length === 0 && parsed.below === undefined
+          ? undefined
+          : parsed;
+      continue;
+    }
+    return { invalid: entry };
+  }
+  return { clause: { apiLevel, os, version, jailbroken } };
+}
+
+const conjunctions = new Intl.ListFormat(language, { type: "conjunction" });
+const disjunctions = new Intl.ListFormat(language, { type: "disjunction" });
+
+const formatRange = (prefix: string, range: Range | undefined) => {
+  if (
+    range === undefined ||
+    (range.min.length === 0 && range.below === undefined)
+  ) {
+    return "";
+  }
+  const min = range.min.length === 0 ? "" : range.min.join(".");
+  if (range.below === undefined) {
+    return `${prefix} ${min}`;
+  }
+  return `${prefix} ${min}..<${range.below.join(".")}`;
+};
+
+const describePlatform = (clause: Clause): string | undefined => {
+  if (clause.os === "ios") {
+    const version = formatRange("iOS", clause.version) || "iOS";
+    return clause.jailbroken
+      ? t("availability.jailbroken", { ios: version })
+      : version;
+  }
+  if (clause.os === "android") {
+    return formatRange("Android SDK", clause.version) || "Android";
+  }
+  return undefined;
+};
+
+const describeNeeded = (proven: ClauseSet, relevant: ClauseSet) => {
+  const descriptions: string[] = [];
+  const unmetFields = new Set<string>();
+  for (const clause of relevant) {
+    const parts: string[] = [];
+    if (
+      clause.apiLevel !== undefined &&
+      subtract(proven, [{ apiLevel: clause.apiLevel }]).length > 0
+    ) {
+      parts.push(
+        t("availability.apiLevel", { level: clause.apiLevel.min.join(".") }),
+      );
+      unmetFields.add('"swiplet.minimumAPILevel"');
+    }
+    const platformOnly: Clause = {
+      os: clause.os,
+      version: clause.version,
+      jailbroken: clause.jailbroken,
+    };
+    if (
+      !isUnconstrained(platformOnly) &&
+      subtract(proven, [platformOnly]).length > 0
+    ) {
+      const text = describePlatform(platformOnly);
+      if (text !== undefined) {
+        parts.push(text);
+      }
+      if (clause.os !== undefined) {
+        unmetFields.add(`"swiplet.platforms.${clause.os}"`);
+      }
+    }
+    if (parts.length === 0) {
+      if (clause.apiLevel !== undefined) {
+        parts.push(
+          t("availability.apiLevel", { level: clause.apiLevel.min.join(".") }),
+        );
+        unmetFields.add('"swiplet.minimumAPILevel"');
+      }
+      const text = describePlatform(platformOnly);
+      if (text !== undefined) {
+        parts.push(text);
+        if (clause.os !== undefined) {
+          unmetFields.add(`"swiplet.platforms.${clause.os}"`);
+        }
+      }
+    }
+    const formatted = conjunctions.format(parts);
+    if (formatted !== "" && !descriptions.includes(formatted)) {
+      descriptions.push(formatted);
+    }
+  }
+  const fieldsList = [...unmetFields];
+  return {
+    requirement: disjunctions.format(descriptions),
+    fields: (descriptions.length > 1 ? disjunctions : conjunctions).format(
+      fieldsList,
+    ),
+  };
+};
 
 interface Guard {
-  readonly requirement: Requirement;
-  readonly impossible: boolean;
+  readonly clauses: ClauseSet;
   readonly certain: boolean;
 }
 
@@ -233,47 +610,6 @@ type Shortfall = {
   readonly requirement: string;
   readonly fields: string;
 };
-
-type Coverage = <K extends Kind>(kind: K, needed: Requirements[K]) => boolean;
-
-const unmetKinds = (needed: Requirement, covered: Coverage) =>
-  kindsOf(needed).filter(<K extends Kind>(kind: K) => {
-    const value = needed[kind];
-    return value !== undefined && !covered(kind, value);
-  });
-
-const describe = (needed: Requirement, kinds: readonly Kind[]) =>
-  lists.format(
-    kinds.map(<K extends Kind>(kind: K) =>
-      requirements[kind].describe(needed[kind] as Requirements[K]),
-    ),
-  );
-
-interface Annotation {
-  readonly requirement: Requirement;
-  readonly invalid?: string;
-  readonly repeated?: Kind;
-}
-
-function parseAnnotation(text: string): Annotation {
-  const requirement: Requirement = {};
-  for (const entry of text.split(",").map((part) => part.trim())) {
-    const [kind = "", value = "", ...rest] = entry.split(/\s+/);
-    const parsed =
-      rest.length === 0 && isKind(kind) ? parseKind(kind, value) : undefined;
-    if (parsed === undefined) {
-      return { requirement, invalid: entry };
-    }
-    const repeated = kindsOf(parsed).find(
-      (name) => requirement[name] !== undefined,
-    );
-    if (repeated !== undefined) {
-      return { requirement, repeated };
-    }
-    Object.assign(requirement, parsed);
-  }
-  return { requirement };
-}
 
 const tagText = (tag: JSDocTag) =>
   (tag.comment ?? []).map((part) => part.text).join("");
@@ -476,16 +812,16 @@ class Checker {
   #root: string;
   #files: Set<string>;
   #problems: Set<string>;
-  #minimum: Requirement;
+  #minimum: ClauseSet;
   #platform: OS;
   #entries: Set<string>;
   #available: number | undefined;
   #symbols = new Map<Node, TypeScriptSymbol | undefined>();
   #imports = new Set<Node>();
-  #requirements = new Map<number, Requirement>();
+  #requirements = new Map<number, ClauseSet>();
   #overloads = new Map<number, readonly Node[]>();
-  #annotations = new Map<Node, Requirement>();
-  #facts: [Map<Node, Facts>, Map<Node, Facts>] = [new Map(), new Map()];
+  #annotations = new Map<Node, ClauseSet>();
+  #facts: [Map<Node, ClauseSet>, Map<Node, ClauseSet>] = [new Map(), new Map()];
   #types = new Map<Node, Type | undefined>();
   #annotated = new Map<number, TypeScriptSymbol[]>();
 
@@ -501,7 +837,7 @@ class Checker {
     this.#root = project.root;
     this.#files = new Set(files);
     this.#problems = problems;
-    this.#minimum = minimumOf(project, build.platform);
+    this.#minimum = clausesOfPlatform(project.minimumAPILevel, build.platform);
     this.#platform = build.platform.os;
     this.#entries = new Set(
       build.entries.map((entry) => fs.realpathSync(entry)),
@@ -668,7 +1004,7 @@ class Checker {
       const found = new Map<string, TypeScriptSymbol>();
       for (const candidate of [expected, ...constituentsOf(expected)]) {
         for (const property of this.#checker.getPropertiesOfType(candidate)) {
-          if (Object.keys(this.#requirementOf(property)).length > 0) {
+          if (!isUniverse(this.#requirementOf(property))) {
             found.set(property.name, property);
           }
         }
@@ -703,27 +1039,22 @@ class Checker {
     this.#useImport(symbol);
     const needed =
       this.#callRequirement(node, symbol) ?? this.#requirementOf(symbol);
-    const covered: Coverage = (kind, value) => this.#covered(kind, value, node);
-    const foreign = this.#foreignKinds(needed);
-    if (foreign.length > 0) {
-      if (
-        unmetKinds(needed, covered).filter((kind) => foreign.includes(kind))
-          .length === foreign.length
-      ) {
-        this.#problems.add(
-          t("availability.foreignUse", this.#foreign(needed, node, name)),
-        );
-      }
+    if (isUniverse(needed)) {
       return;
     }
-    const kinds = unmetKinds(needed, covered).filter((kind) =>
-      this.#relevant(kind),
-    );
-    if (kinds.length > 0) {
-      this.#problems.add(
-        t("availability.needs", this.#shortfall(needed, kinds, node, name)),
-      );
+    const proven = this.#factsAt(node);
+    if (proven.length === 0 || subtract(proven, needed).length === 0) {
+      return;
     }
+    if (this.#isForeign(needed)) {
+      this.#problems.add(
+        t("availability.foreignUse", this.#foreign(needed, node, name)),
+      );
+      return;
+    }
+    this.#problems.add(
+      t("availability.needs", this.#shortfall(proven, needed, node, name)),
+    );
   }
 
   #useImport(symbol: TypeScriptSymbol) {
@@ -769,20 +1100,20 @@ class Checker {
   }
 
   #moduleRequirement(source: SourceFile) {
-    const requirement: Requirement = {};
     const first = source.statements.at(0);
-    if (first !== undefined && isImportDeclaration(first)) {
-      for (const tag of annotationTags(first)) {
-        merge(requirement, this.#parse(tagText(tag), tag));
-      }
+    if (first === undefined || !isImportDeclaration(first)) {
+      return universe;
     }
-    return requirement;
+    return this.#parseTags(
+      annotationTags(first).map((tag) => ({ text: tagText(tag), node: tag })),
+      true,
+    );
   }
 
   #useEntry(name: Identifier) {
     const symbol = this.#checker.getSymbolAtLocation(name);
     this.#requireMinimum(
-      symbol === undefined ? {} : this.#requirementOf(symbol),
+      symbol === undefined ? universe : this.#requirementOf(symbol),
       name,
       name.text,
       (options) => t("availability.entryNeeds", options),
@@ -790,58 +1121,66 @@ class Checker {
   }
 
   #requireMinimum(
-    needed: Requirement,
+    needed: ClauseSet,
     node: Node,
     name: string,
     message: (options: Shortfall) => string,
   ) {
-    if (this.#foreignKinds(needed).length > 0) {
+    if (isUniverse(needed)) {
+      return;
+    }
+    if (this.#isForeign(needed)) {
       this.#problems.add(
         t("availability.foreign", this.#foreign(needed, node, name)),
       );
       return;
     }
-    const kinds = unmetKinds(needed, (kind, value) =>
-      this.#meetsMinimum(kind, value),
-    ).filter((kind) => this.#relevant(kind));
-    if (kinds.length > 0) {
-      this.#problems.add(message(this.#shortfall(needed, kinds, node, name)));
+    if (subtract(this.#minimum, needed).length > 0) {
+      this.#problems.add(
+        message(this.#shortfall(this.#minimum, needed, node, name)),
+      );
     }
   }
 
   #shortfall(
-    needed: Requirement,
-    kinds: readonly Kind[],
+    proven: ClauseSet,
+    needed: ClauseSet,
     node: Node,
     name: string,
   ): Shortfall {
+    const relevant = needed.filter(
+      (clause) => clause.os === undefined || clause.os === this.#platform,
+    );
+    const { requirement, fields } = describeNeeded(proven, relevant);
     return {
       location: this.#location(node),
       name,
-      requirement: describe(needed, kinds),
-      fields: lists.format(kinds.map((kind) => `"${fields[kind]}"`)),
+      requirement,
+      fields,
     };
   }
 
-  #foreignKinds(needed: Requirement) {
-    const named = Object.values(platformKinds).filter(
-      (kind) => needed[kind] !== undefined,
+  #isForeign(needed: ClauseSet) {
+    return (
+      needed.length > 0 &&
+      needed.every(
+        (clause) => clause.os !== undefined && clause.os !== this.#platform,
+      )
     );
-    return named.includes(platformKinds[this.#platform]) ? [] : named;
   }
 
-  #relevant(kind: Kind) {
-    return kind === "apiLevel" || kind === platformKinds[this.#platform];
-  }
-
-  #foreign(needed: Requirement, node: Node, name: string) {
-    const platforms = (Object.keys(platformKinds) as OS[]).filter(
-      (os) => needed[platformKinds[os]] !== undefined,
-    );
+  #foreign(needed: ClauseSet, node: Node, name: string) {
+    const platforms = [
+      ...new Set(
+        needed
+          .map((clause) => clause.os)
+          .filter((os): os is OS => os !== undefined),
+      ),
+    ];
     return {
       location: this.#location(node),
       name,
-      systems: lists.format(platforms.map((os) => systems[os])),
+      systems: conjunctions.format(platforms.map((os) => systems[os])),
       build: systems[this.#platform],
       os: platforms[0],
     };
@@ -855,8 +1194,8 @@ class Checker {
     return `${path.relative(this.#root, source.fileName)}:${line + 1}:${character + 1}`;
   }
 
-  #parse(text: string, node: Node) {
-    const { requirement, invalid, repeated } = parseAnnotation(text);
+  #parse(text: string, node: Node): Clause | undefined {
+    const { clause, invalid, repeated } = parseAnnotation(text);
     if (invalid !== undefined) {
       this.#problems.add(
         t("availability.invalidEntry", {
@@ -872,7 +1211,27 @@ class Checker {
         }),
       );
     }
-    return requirement;
+    return clause;
+  }
+
+  #parseTags(
+    tags: readonly { text: string; node?: Node }[],
+    external: boolean,
+  ): ClauseSet {
+    if (tags.length === 0) {
+      return universe;
+    }
+    const clauses: Clause[] = [];
+    for (const { text, node } of tags) {
+      const clause =
+        external && node !== undefined
+          ? this.#parse(text, node)
+          : parseAnnotation(text).clause;
+      if (clause !== undefined) {
+        clauses.push(clause);
+      }
+    }
+    return clauses.length === 0 ? universe : normalizeSet(clauses);
   }
 
   #target(symbol: TypeScriptSymbol) {
@@ -896,7 +1255,6 @@ class Checker {
     const target = this.#target(symbol);
     let requirement = this.#requirements.get(target.id);
     if (requirement === undefined) {
-      requirement = {};
       const declaration = (
         target.valueDeclaration ?? target.declarations.at(0)
       )?.resolve(this.#project);
@@ -905,24 +1263,22 @@ class Checker {
         !this.#files.has(sourceFileOf(declaration).fileName);
       const overloads = this.#overloadsOf(target);
       if (overloads.length > 1) {
-        merge(
-          requirement,
-          common(overloads.map((overload) => this.#declared(overload))),
-        );
-      } else {
-        for (const tag of this.#checker.getJsDocTagsOfSymbol(target)) {
-          if (tag.name === "available") {
-            merge(
-              requirement,
-              external
-                ? this.#parse(tag.text ?? "", declaration)
-                : parseAnnotation(tag.text ?? "").requirement,
-            );
-          }
+        requirement = emptySet;
+        for (const overload of overloads) {
+          requirement = either(requirement, this.#declared(overload));
         }
+      } else {
+        const tags = this.#checker
+          .getJsDocTagsOfSymbol(target)
+          .filter((tag) => tag.name === "available")
+          .map((tag) => ({ text: tag.text ?? "", node: declaration }));
+        requirement = this.#parseTags(tags, external);
       }
       if (external) {
-        merge(requirement, this.#moduleRequirement(sourceFileOf(declaration)));
+        requirement = both(
+          requirement,
+          this.#moduleRequirement(sourceFileOf(declaration)),
+        );
       }
       this.#requirements.set(target.id, requirement);
     }
@@ -951,16 +1307,13 @@ class Checker {
 
   #declared(declaration: Node) {
     const external = !this.#files.has(sourceFileOf(declaration).fileName);
-    const requirement: Requirement = {};
-    for (const tag of annotationTags(declaration)) {
-      merge(
-        requirement,
-        external
-          ? this.#parse(tagText(tag), tag)
-          : parseAnnotation(tagText(tag)).requirement,
-      );
-    }
-    return requirement;
+    return this.#parseTags(
+      annotationTags(declaration).map((tag) => ({
+        text: tagText(tag),
+        node: tag,
+      })),
+      external,
+    );
   }
 
   #callRequirement(node: Node, symbol: TypeScriptSymbol) {
@@ -981,16 +1334,13 @@ class Checker {
       ?.declaration?.resolve(this.#project);
     return declaration === undefined
       ? undefined
-      : merge(
-          merge({}, this.#requirementOf(symbol)),
-          this.#declared(declaration),
-        );
+      : both(this.#requirementOf(symbol), this.#declared(declaration));
   }
 
   #annotationOf(node: Annotated) {
     let requirement = this.#annotations.get(node);
     if (requirement === undefined) {
-      requirement = {};
+      requirement = universe;
       const name =
         isArrowFunction(node) || isConstructorDeclaration(node)
           ? undefined
@@ -1000,11 +1350,18 @@ class Checker {
           ? this.#checker.getSymbolAtLocation(name)
           : undefined;
       if (symbol !== undefined) {
-        merge(requirement, this.#requirementOf(symbol));
+        requirement = both(requirement, this.#requirementOf(symbol));
       }
-      for (const tag of annotationTags(node)) {
-        merge(requirement, parseAnnotation(tagText(tag)).requirement);
-      }
+      requirement = both(
+        requirement,
+        this.#parseTags(
+          annotationTags(node).map((tag) => ({
+            text: tagText(tag),
+            node: tag,
+          })),
+          false,
+        ),
+      );
       this.#annotations.set(node, requirement);
     }
     return requirement;
@@ -1038,34 +1395,22 @@ class Checker {
     return undefined;
   }
 
-  #meetsMinimum<K extends Kind>(kind: K, needed: Requirements[K]) {
-    const minimum = this.#minimum[kind];
-    return minimum !== undefined && requirements[kind].covers(minimum, needed);
-  }
-
-  #covered<K extends Kind>(kind: K, needed: Requirements[K], reference: Node) {
-    if (this.#meetsMinimum(kind, needed)) {
-      return true;
-    }
-    const { covers } = requirements[kind];
+  #factsAt(reference: Node): ClauseSet {
+    let facts = this.#minimum;
     let crossed = false;
     for (let child = reference; !isSourceFile(child); child = child.parent) {
       const { parent } = child;
-      const proven = this.#provenBy(parent, child, crossed);
-      if (proven === unreachable) {
-        return true;
-      }
-      const value = proven[kind];
-      if (value !== undefined && covers(value, needed)) {
-        return true;
+      facts = both(facts, this.#provenBy(parent, child, crossed));
+      if (facts.length === 0) {
+        return emptySet;
       }
       crossed ||= isFunctionLikeDeclaration(parent);
     }
-    return false;
+    return facts;
   }
 
-  #provenBy(parent: Node, child: Node, crossed: boolean) {
-    let proven: Facts = {};
+  #provenBy(parent: Node, child: Node, crossed: boolean): ClauseSet {
+    let proven = universe;
     if (isIfStatement(parent)) {
       if (child === parent.thenStatement) {
         proven = this.#factsOf(parent.expression, true);
@@ -1111,21 +1456,21 @@ class Checker {
     return proven;
   }
 
-  #factsOf(node: Expression, outcome: boolean): Facts {
+  #factsOf(node: Expression, outcome: boolean): ClauseSet {
     const cache = this.#facts[Number(outcome)];
     let facts = cache.get(node);
     if (facts === undefined) {
-      cache.set(node, {});
+      cache.set(node, universe);
       facts = this.#computeFacts(node, outcome);
       cache.set(node, facts);
     }
     return facts;
   }
 
-  #computeFacts(node: Expression, outcome: boolean): Facts {
+  #computeFacts(node: Expression, outcome: boolean): ClauseSet {
     if (isIdentifier(node)) {
       const value = this.#constant(node);
-      return value === node ? {} : this.#factsOf(value, outcome);
+      return value === node ? universe : this.#factsOf(value, outcome);
     }
     if (isParenthesizedExpression(node)) {
       return this.#factsOf(node.expression, outcome);
@@ -1133,25 +1478,17 @@ class Checker {
     if (isPrefixUnaryExpression(node)) {
       return node.operator === SyntaxKind.ExclamationToken
         ? this.#factsOf(node.operand, !outcome)
-        : {};
+        : universe;
     }
     if (isCallExpression(node)) {
       if (!this.#isAvailable(node.expression)) {
-        return {};
+        return universe;
       }
-      const { requirement, impossible, certain } = this.#guardOf(
-        node.arguments.at(0),
-      );
+      const { clauses, certain } = this.#guardOf(node.arguments ?? []);
       if (outcome) {
-        return impossible ? unreachable : requirement;
+        return clauses;
       }
-      return certain &&
-        !impossible &&
-        unmetKinds(requirement, (kind, value) =>
-          this.#meetsMinimum(kind, value),
-        ).length === 0
-        ? unreachable
-        : {};
+      return certain ? negate(clauses) : universe;
     }
     if (isBinaryExpression(node)) {
       const operator = node.operatorToken.kind;
@@ -1198,11 +1535,11 @@ class Checker {
           : [right, left];
         if (isSystemReference(system) && isStringLiteralLikeNode(literal)) {
           const actual = (literal.text === this.#platform) !== negated;
-          return actual === outcome ? {} : unreachable;
+          return actual === outcome ? universe : emptySet;
         }
       }
     }
-    return {};
+    return universe;
   }
 
   #constant(node: Expression) {
@@ -1234,16 +1571,45 @@ class Checker {
     );
   }
 
-  #guardOf(argument: Expression | undefined): Guard {
-    const requirement: Requirement = {};
-    const own = platformKinds[this.#platform];
-    let certain = argument !== undefined && isObjectLiteralExpression(argument);
-    let named = false;
-    let ownUnknown = false;
-    for (const property of argument !== undefined &&
-    isObjectLiteralExpression(argument)
-      ? argument.properties
-      : []) {
+  #parseLiteralBound(
+    node: Expression,
+    parseBound: (text: string) => number[] | undefined,
+  ): number[] | undefined {
+    const value = this.#constant(node);
+    if (isNumericLiteral(value)) {
+      return parseBound(String(Number(value.text)));
+    }
+    if (isStringLiteralLikeNode(value)) {
+      return parseBound(value.text);
+    }
+    return undefined;
+  }
+
+  #parseRangeExpression(
+    node: Expression,
+    parseBound: (text: string) => number[] | undefined,
+    allowString: boolean,
+  ): { range?: Range; certain: boolean } {
+    const value = this.#constant(node);
+    if (value.kind === SyntaxKind.TrueKeyword) {
+      return { range: { min: [] }, certain: true };
+    }
+    if (
+      isNumericLiteral(value) ||
+      (allowString && isStringLiteralLikeNode(value))
+    ) {
+      const min = this.#parseLiteralBound(value, parseBound);
+      return min === undefined
+        ? { certain: false }
+        : { range: { min }, certain: true };
+    }
+    if (!isObjectLiteralExpression(value)) {
+      return { certain: false };
+    }
+    let min: number[] | undefined;
+    let below: number[] | undefined;
+    let certain = true;
+    for (const property of value.properties) {
       if (
         !isPropertyAssignment(property) ||
         isComputedPropertyName(property.name)
@@ -1251,35 +1617,164 @@ class Checker {
         certain = false;
         continue;
       }
-      const kind = property.name.text;
-      if (!isKind(kind)) {
+      const key = property.name.text;
+      if (key !== "minimum" && key !== "below") {
+        return { certain: false };
+      }
+      const boundValue = this.#constant(property.initializer);
+      if (
+        !isNumericLiteral(boundValue) &&
+        !(allowString && isStringLiteralLikeNode(boundValue))
+      ) {
         certain = false;
         continue;
       }
-      const value = this.#constant(property.initializer);
-      const parsed = isNumericLiteral(value)
-        ? parseKind(kind, String(Number(value.text)))
-        : value.kind === SyntaxKind.TrueKeyword
-          ? parseKind(kind, "")
-          : undefined;
+      const parsed = this.#parseLiteralBound(boundValue, parseBound);
       if (parsed === undefined) {
+        return { certain: false };
+      }
+      if (key === "minimum") {
+        min = parsed;
+      } else {
+        below = parsed;
+      }
+    }
+    if (min === undefined && below === undefined) {
+      return { range: certain ? undefined : { min: [] }, certain: false };
+    }
+    if (
+      (below !== undefined && compareVersion(below, []) <= 0) ||
+      (min !== undefined && below !== undefined && versionAtLeast(min, below))
+    ) {
+      return { certain: false };
+    }
+    return { range: { min: min ?? [], below }, certain };
+  }
+
+  #guardItem(argument: Expression): Guard {
+    const object = this.#constant(argument);
+    if (!isObjectLiteralExpression(object)) {
+      return { clauses: universe, certain: false };
+    }
+    let certain = true;
+    let apiLevel: Range | undefined;
+    let iOSRange: Range | undefined;
+    let hasIOS = false;
+    let jailbroken: true | undefined;
+    let androidRange: Range | undefined;
+    let hasAndroid = false;
+    let unknownOS = false;
+    for (const property of object.properties) {
+      if (
+        !isPropertyAssignment(property) ||
+        isComputedPropertyName(property.name)
+      ) {
         certain = false;
-        ownUnknown ||= kind === own;
+        unknownOS = true;
         continue;
       }
-      if (kind !== "apiLevel") {
-        named = true;
-        if (kind !== own) {
-          continue;
+      const kind = property.name.text;
+      const value = this.#constant(property.initializer);
+      switch (kind) {
+        case "apiLevel": {
+          const level = isNumericLiteral(value)
+            ? parsePositiveInteger(String(Number(value.text)))
+            : undefined;
+          if (level === undefined) {
+            certain = false;
+          } else {
+            apiLevel = { min: [level] };
+          }
+          break;
         }
+        case "jailbroken":
+          if (value.kind === SyntaxKind.TrueKeyword) {
+            jailbroken = true;
+            hasIOS = true;
+          } else {
+            certain = false;
+            unknownOS = true;
+          }
+          break;
+        case "iOS": {
+          const parsed = this.#parseRangeExpression(value, parseVersion, true);
+          certain &&= parsed.certain;
+          if (parsed.range !== undefined) {
+            hasIOS = true;
+            iOSRange =
+              parsed.range.min.length === 0 && parsed.range.below === undefined
+                ? undefined
+                : parsed.range;
+          } else {
+            unknownOS = true;
+          }
+          break;
+        }
+        case "android": {
+          const parsed = this.#parseRangeExpression(
+            value,
+            (part) => {
+              const sdk = parsePositiveInteger(part);
+              return sdk === undefined ? undefined : [sdk];
+            },
+            false,
+          );
+          certain &&= parsed.certain;
+          if (
+            parsed.range !== undefined &&
+            (parsed.range.below === undefined ||
+              compareVersion(parsed.range.below, [2]) >= 0)
+          ) {
+            hasAndroid = true;
+            androidRange =
+              parsed.range.min.length === 0 && parsed.range.below === undefined
+                ? undefined
+                : parsed.range;
+          } else {
+            unknownOS = true;
+          }
+          break;
+        }
+        default:
+          certain = false;
+          unknownOS = true;
+          break;
       }
-      Object.assign(requirement, parsed);
     }
-    return {
-      requirement,
-      impossible: named && requirement[own] === undefined && !ownUnknown,
-      certain,
-    };
+    if (unknownOS || (!hasIOS && !hasAndroid)) {
+      return { clauses: [{ apiLevel }], certain: certain && !unknownOS };
+    }
+    const clauses: Clause[] = [];
+    if (hasIOS) {
+      clauses.push({
+        apiLevel,
+        os: "ios",
+        version: iOSRange,
+        jailbroken,
+      });
+    }
+    if (hasAndroid) {
+      clauses.push({
+        apiLevel,
+        os: "android",
+        version: androidRange,
+      });
+    }
+    return { clauses: normalizeSet(clauses), certain };
+  }
+
+  #guardOf(args: readonly Expression[]): Guard {
+    if (args.length === 0) {
+      return { clauses: emptySet, certain: false };
+    }
+    let clauses = emptySet;
+    let certain = true;
+    for (const argument of args) {
+      const item = this.#guardItem(argument);
+      clauses = either(clauses, item.clauses);
+      certain &&= item.certain;
+    }
+    return { clauses, certain };
   }
 
   #availableSymbol(apiDirectory: string) {

@@ -154,6 +154,8 @@ public final class SwiptHostModule: Module {
       return "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
     }
 
+    Constant("jailbroken") { false }
+
     Function("languages") { () -> [String] in
       Locale.preferredLanguages
     }

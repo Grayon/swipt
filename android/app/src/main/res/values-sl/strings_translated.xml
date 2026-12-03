@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">Ta Swiplet zahteva novejšo različico aplikacije Swipt.</string>
     <string name="swiplets_learn_more">Več o tem</string>
     <string name="swiplets_requires_android">Ta Swiplet zahteva raven API-ja za Android %1$s ali novejšo.</string>
+    <string name="swiplets_requires_android_below">Ta Swiplet zahteva raven API-ja za Android, nižjo od %1$s.</string>
     <string name="swiplets_unsupported_android">Ta Swiplet ne podpira sistema Android.</string>
 </resources>

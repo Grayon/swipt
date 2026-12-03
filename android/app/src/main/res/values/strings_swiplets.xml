@@ -56,5 +56,6 @@
     <string name="swiplets_requires_newer_swipt">This swiplet requires a newer version of Swipt.</string>
     <string name="swiplets_learn_more">Learn more</string>
     <string name="swiplets_requires_android">This swiplet requires Android API level %1$s or later.</string>
+    <string name="swiplets_requires_android_below">This swiplet requires an Android API level earlier than %1$s.</string>
     <string name="swiplets_unsupported_android">This swiplet doesn’t support Android.</string>
 </resources>

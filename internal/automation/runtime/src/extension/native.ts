@@ -31,7 +31,11 @@ export interface Native {
   ): { elements?: unknown[]; failure?: string; thrown?: boolean };
   dropSnapshot(snapshot: string): void;
   preferredLocalizations(localizations: string): string[];
-  environment(): { osVersion: string; languages: string[] };
+  environment(): {
+    osVersion: string;
+    jailbroken?: boolean;
+    languages: string[];
+  };
   locate(line: number, column: number): Position | undefined;
   sqlite(request: string): unknown;
   encodeText(text: string): Uint8Array;

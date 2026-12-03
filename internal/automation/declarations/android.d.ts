@@ -86,11 +86,39 @@ declare module "@swipt/api" {
             ? { [K in keyof T]: Jsonify<Exclude<T[K], undefined>> }
             : never;
 
+  export type IOSVersion =
+    | number
+    | `${number}`
+    | `${number}.${number}`
+    | `${number}.${number}.${number}`;
+
+  export interface IOSRequirement {
+    readonly minimum?: IOSVersion;
+    readonly below?: IOSVersion;
+  }
+
+  export interface AndroidRequirement {
+    readonly minimum?: number;
+    readonly below?: number;
+  }
+
+  export interface AvailabilityRequirement {
+    readonly apiLevel?: number;
+    readonly iOS?: true | IOSVersion | IOSRequirement;
+    readonly jailbroken?: true;
+    readonly android?: true | number | AndroidRequirement;
+  }
+
   export function available(requirements: {
     readonly apiLevel?: number;
     readonly iOS?: true | number;
     readonly android?: true | number;
   }): boolean;
+  /** @available apiLevel 5 */
+  export function available(
+    requirement: AvailabilityRequirement,
+    ...alternatives: AvailabilityRequirement[]
+  ): boolean;
 
   global {
     function sleep(ms: number, options?: CallOptions): Promise<void>;

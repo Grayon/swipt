@@ -23,5 +23,9 @@ func (e *engine) preferredLocalizations(arguments []jsc.Value) (any, error) {
 
 func (e *engine) environment([]jsc.Value) (any, error) {
 	environment := e.host.options.Environment()
-	return map[string]any{"osVersion": environment.OSVersion, "languages": append([]string{}, environment.Languages...)}, nil
+	return map[string]any{
+		"osVersion":  environment.OSVersion,
+		"jailbroken": environment.Jailbroken,
+		"languages":  append([]string{}, environment.Languages...),
+	}, nil
 }

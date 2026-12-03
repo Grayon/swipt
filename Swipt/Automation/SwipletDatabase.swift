@@ -36,7 +36,7 @@ enum SwipletDatabase {
         var version: String
         var versionCode: Int64
         var minimumAPILevel: Int64
-        var minimumIOSVersion: String
+        var platform: String
         var iconColor: String?
         var iconSymbol: String
         var iconSymbolColor: String?
@@ -81,7 +81,7 @@ enum SwipletDatabase {
                         RepositorySwiplet(
                             id: swiplet.id, name: swiplet.name, localizedNames: swiplet.localizedNames, description: swiplet.description,
                             version: swiplet.version, versionCode: swiplet.versionCode, minimumAPILevel: swiplet.minimumAPILevel,
-                            minimumIOSVersion: swiplet.minimumIOSVersion,
+                            platform: swiplet.platform,
                             icon: SwipletIcon(color: swiplet.iconColor, symbol: swiplet.iconSymbol, symbolColor: swiplet.iconSymbolColor),
                             url: swiplet.url, checksum: swiplet.sha256)
                     })
@@ -102,7 +102,7 @@ enum SwipletDatabase {
                 try RepositorySwipletRow(
                     repository: repository.url, position: position, id: swiplet.id, name: swiplet.name, localizedNames: swiplet.localizedNames,
                     description: swiplet.description, version: swiplet.version, versionCode: swiplet.versionCode,
-                    minimumAPILevel: swiplet.minimumAPILevel, minimumIOSVersion: swiplet.minimumIOSVersion,
+                    minimumAPILevel: swiplet.minimumAPILevel, platform: swiplet.platform,
                     iconColor: swiplet.icon.color, iconSymbol: swiplet.icon.symbol, iconSymbolColor: swiplet.icon.symbolColor, url: swiplet.url,
                     sha256: swiplet.checksum
                 ).insert(db)

@@ -51,9 +51,12 @@ func (*UnsupportedOSError) Error() string {
 	return "the swiplet doesn't support " + hostOS.String()
 }
 
-type OSOutdatedError struct {
-	Minimum string
-	Version string
+type PlatformIncompatibleError struct {
+	Minimum    string
+	Below      string
+	Jailbroken bool
+	Either     bool
+	Version    string
 }
 
 type Dialog struct {

@@ -156,6 +156,7 @@ enum Incompatibility {
   INCOMPATIBILITY_SWIPLET_OUTDATED = 2;
   INCOMPATIBILITY_OS_OUTDATED = 3;
   INCOMPATIBILITY_OS_UNSUPPORTED = 4;
+  INCOMPATIBILITY_OS_TOO_NEW = 5;
 }
 
 message InspectSwipletResponse {
@@ -164,6 +165,7 @@ message InspectSwipletResponse {
   Incompatibility incompatibility = 3;
   string minimum_os_version = 4;
   string incompatibility_message = 5;
+  string below_os_version = 6;
 }
 
 message GetSwipletIconRequest {
@@ -253,7 +255,7 @@ message RepositorySwiplet {
   string version = 5;
   int64 version_code = 6;
   int64 minimum_api_level = 7;
-  string minimum_os_version = 8;
+  string platform = 8;
   SwipletIcon icon = 9;
   string url = 10;
   string sha256 = 11;
@@ -261,7 +263,7 @@ message RepositorySwiplet {
 
 message Requirement {
   int64 minimum_api_level = 1;
-  string minimum_os_version = 2;
+  string platform = 2;
 }
 
 message CheckCompatibilityRequest {

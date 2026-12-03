@@ -53,6 +53,7 @@ enum AppDatabase {
         migrator.registerMigration("0.1.0", migrate: createTables)
         migrator.registerMigration("0.1.0-1", migrate: migrate0_1_0_1)
         migrator.registerMigration("0.1.0-2", migrate: migrate0_1_0_2)
+        migrator.registerMigration("0.1.0-3", migrate: migrate0_1_0_3)
         return migrator
     }()
 
@@ -123,5 +124,14 @@ enum AppDatabase {
             }
         }
         try db.execute(sql: "UPDATE repositories SET etag = ''")
+    }
+
+    private nonisolated static func migrate0_1_0_3(_ db: Database) throws {
+        try db.execute(sql: "DELETE FROM repositorySwiplets")
+        try db.execute(sql: "UPDATE repositories SET etag = ''")
+        try db.alter(table: "repositorySwiplets") { t in
+            t.drop(column: "minimumIOSVersion")
+            t.add(column: "platform", .text).notNull().defaults(to: "")
+        }
     }
 }

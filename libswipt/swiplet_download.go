@@ -58,17 +58,17 @@ func (r *Repository) Swiplets() RepositorySwipletIterator {
 }
 
 type RepositorySwiplet struct {
-	ID               string
-	Name             string
-	Summary          string
-	Version          string
-	VersionCode      int64
-	MinimumAPILevel  int64
-	MinimumOSVersion string
-	Icon             *SwipletIcon
-	URL              string
-	Checksum         string
-	localizedNames   []*LocalizedName
+	ID              string
+	Name            string
+	Summary         string
+	Version         string
+	VersionCode     int64
+	MinimumAPILevel int64
+	Platform        string
+	Icon            *SwipletIcon
+	URL             string
+	Checksum        string
+	localizedNames  []*LocalizedName
 }
 
 func (s *RepositorySwiplet) LocalizedNames() LocalizedNameIterator {
@@ -90,7 +90,7 @@ func (d *SwipletDownloader) FetchRepository(link string, etag string) (*Reposito
 	for _, swiplet := range fetched.Swiplets {
 		out.swiplets = append(out.swiplets, &RepositorySwiplet{
 			ID: swiplet.ID, Name: swiplet.Name, Summary: swiplet.Description, Version: swiplet.Version, VersionCode: swiplet.VersionCode,
-			MinimumAPILevel: swiplet.MinimumAPILevel, MinimumOSVersion: swiplet.MinimumOSVersion,
+			MinimumAPILevel: swiplet.MinimumAPILevel, Platform: swiplet.Platform,
 			Icon: &SwipletIcon{Color: swiplet.Icon.Color, Symbol: swiplet.Icon.Symbol, SymbolColor: swiplet.Icon.SymbolColor},
 			URL:  swiplet.URL, Checksum: swiplet.SHA256,
 			localizedNames: newLocalizedNames(swiplet.LocalizedNames),

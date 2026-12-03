@@ -20,6 +20,7 @@ func (os OS) String() string {
 }
 
 type Environment struct {
-	OSVersion string
-	Languages []string
+	OSVersion  string
+	Jailbroken bool
+	Languages  []string
 }

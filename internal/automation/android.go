@@ -114,31 +114,39 @@ func (h *Host) KeepAwake() (release func()) {
 	return h.options.Device.KeepAwake()
 }
 
-func (p Platform) MinimumOS() string {
-	if p.MinimumSDK == 0 {
-		return ""
+func (e *PlatformIncompatibleError) Error() string {
+	if e.Below != "" {
+		return "the swiplet requires an Android SDK level earlier than " + e.Below + ", and this device runs Android SDK " + e.Version
 	}
-	return strconv.FormatInt(p.MinimumSDK, 10)
-}
-
-func PlatformRequiring(minimumOS string) Platform {
-	sdk, _ := strconv.ParseInt(minimumOS, 10, 64)
-	return Platform{MinimumSDK: sdk}
-}
-
-func (e *OSOutdatedError) Error() string {
-	return "the swiplet requires Android SDK " + e.Minimum + ", and this device runs Android SDK " + e.Version
+	return "the swiplet requires Android SDK " + e.Minimum + " or later, and this device runs Android SDK " + e.Version
 }
 
 func (h *Host) checkOSVersion(platform Platform) error {
 	osVersion := h.options.Environment().OSVersion
-	if platform.MinimumSDK == 0 || osVersion == "" {
+	if len(platform.Conditions) == 0 || osVersion == "" {
 		return nil
 	}
-	if sdk, _ := strconv.ParseInt(osVersion, 10, 64); sdk < platform.MinimumSDK {
-		return &OSOutdatedError{Minimum: strconv.FormatInt(platform.MinimumSDK, 10), Version: osVersion}
+	sdk, _ := strconv.ParseInt(osVersion, 10, 64)
+	if sdk < 1 {
+		return nil
 	}
-	return nil
+	var smallestUpgrade, largestBelow int64
+	for _, condition := range platform.Conditions {
+		if (condition.MinimumSDK == 0 || sdk >= condition.MinimumSDK) && (condition.BelowSDK == 0 || sdk < condition.BelowSDK) {
+			return nil
+		}
+		if condition.BelowSDK != 0 && sdk >= condition.BelowSDK {
+			largestBelow = max(largestBelow, condition.BelowSDK)
+			continue
+		}
+		if smallestUpgrade == 0 || condition.MinimumSDK < smallestUpgrade {
+			smallestUpgrade = condition.MinimumSDK
+		}
+	}
+	if smallestUpgrade != 0 {
+		return &PlatformIncompatibleError{Minimum: strconv.FormatInt(smallestUpgrade, 10), Version: osVersion}
+	}
+	return &PlatformIncompatibleError{Below: strconv.FormatInt(largestBelow, 10), Version: osVersion}
 }
 
 func androidCanceled(run operationFunc) operationFunc {

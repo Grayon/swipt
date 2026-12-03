@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">Ez a Swiplet a Swipt újabb verzióját igényli.</string>
     <string name="swiplets_learn_more">További információk</string>
     <string name="swiplets_requires_android">Ez a Swiplet Android API %1$s vagy újabb szintet igényel.</string>
+    <string name="swiplets_requires_android_below">Ez a Swiplet olyan Android API-szintet igényel, amely alacsonyabb, mint %1$s.</string>
     <string name="swiplets_unsupported_android">Ez a Swiplet nem támogatja az Androidot.</string>
 </resources>

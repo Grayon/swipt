@@ -147,5 +147,6 @@
     <string name="swiplets_requires_newer_swipt">Denna Swiplet kräver en nyare version av Swipt.</string>
     <string name="swiplets_learn_more">Läs mer</string>
     <string name="swiplets_requires_android">Denna Swiplet kräver Android API-nivå %1$s eller senare.</string>
+    <string name="swiplets_requires_android_below">Denna Swiplet kräver en lägre Android API-nivå än %1$s.</string>
     <string name="swiplets_unsupported_android">Denna Swiplet stöder inte Android.</string>
 </resources>

@@ -75,17 +75,17 @@ type Repository struct {
 }
 
 type Swiplet struct {
-	ID               string
-	Name             string
-	LocalizedNames   map[string]string
-	Description      string
-	Version          string
-	VersionCode      int64
-	MinimumAPILevel  int64
-	MinimumOSVersion string
-	Icon             Icon
-	URL              string
-	SHA256           string
+	ID              string
+	Name            string
+	LocalizedNames  map[string]string
+	Description     string
+	Version         string
+	VersionCode     int64
+	MinimumAPILevel int64
+	Platform        string
+	Icon            Icon
+	URL             string
+	SHA256          string
 }
 
 type index struct {
@@ -192,9 +192,9 @@ func swipletOf(base *url.URL, data json.RawMessage, target automation.OS) (Swipl
 	return Swiplet{
 		ID: manifest.ID, Name: manifest.Name, LocalizedNames: manifest.LocalizedNames, Description: manifest.Description,
 		Version: manifest.Version, VersionCode: manifest.VersionCode, MinimumAPILevel: manifest.MinimumAPILevel,
-		MinimumOSVersion: platform.MinimumOS(),
-		Icon:             Icon{Color: manifest.Icon.Color, SymbolColor: manifest.Icon.SymbolColor, Symbol: manifest.Symbol(target)},
-		URL:              link.String(), SHA256: parsed.SHA256,
+		Platform: automation.FormatPlatform(platform),
+		Icon:     Icon{Color: manifest.Icon.Color, SymbolColor: manifest.Icon.SymbolColor, Symbol: manifest.Symbol(target)},
+		URL:      link.String(), SHA256: parsed.SHA256,
 	}, true, nil
 }
 

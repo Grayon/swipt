@@ -22,6 +22,7 @@ interface WebResult {
 
 export interface WebHost {
   readonly osVersion: string;
+  readonly jailbroken?: boolean;
   languages(): string[];
   log(level: string, message: string): void;
   webStart(id: string, name: string, args: string): Promise<WebResult>;
@@ -165,6 +166,7 @@ export function installWeb(
     preferredLocalizations: unavailable("preferredLocalizations"),
     environment: () => ({
       osVersion: host.osVersion,
+      jailbroken: host.jailbroken,
       languages: host.languages(),
     }),
     locate: () => undefined,
