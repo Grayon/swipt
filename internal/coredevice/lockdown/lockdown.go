@@ -96,16 +96,14 @@ func GetValue(ctx context.Context, dial Dialer, key string) (any, error) {
 	return reply["Value"], nil
 }
 
-func DialService(ctx context.Context, record *PairRecord, dial Dialer, service string, logger logger.ContextLogger) (net.Conn, error) {
-	tlsConfig := &tls.Config{
+func tlsConfig(record *PairRecord) *tls.Config {
+	return &tls.Config{
 		Certificates:       []tls.Certificate{record.Certificate},
 		InsecureSkipVerify: true,
 	}
-	conn, err := dial(ctx, Port)
-	if err != nil {
-		return nil, E.Cause(err, "connect to lockdown")
-	}
-	defer conn.Close()
+}
+
+func startSession(ctx context.Context, record *PairRecord, conn net.Conn) (*rsd.PlistConn, error) {
 	lockdown := rsd.NewPlistConn(conn)
 	reply, err := lockdown.Request(ctx, map[string]any{
 		"Label":           progName,
@@ -121,14 +119,54 @@ func DialService(ctx context.Context, record *PairRecord, dial Dialer, service s
 		return nil, E.New("lockdown StartSession: ", fmt.Sprint(message))
 	}
 	if reply["EnableSessionSSL"] == true {
-		tlsConn := tls.Client(conn, tlsConfig)
+		tlsConn := tls.Client(conn, tlsConfig(record))
 		err = tlsConn.HandshakeContext(ctx)
 		if err != nil {
 			return nil, E.Cause(err, "lockdown TLS")
 		}
 		lockdown = rsd.NewPlistConn(tlsConn)
 	}
-	reply, err = lockdown.Request(ctx, map[string]any{
+	return lockdown, nil
+}
+
+func SetValue(ctx context.Context, record *PairRecord, dial Dialer, domain, key string, value any) error {
+	conn, err := dial(ctx, Port)
+	if err != nil {
+		return E.Cause(err, "connect to lockdown")
+	}
+	defer conn.Close()
+	lockdown, err := startSession(ctx, record, conn)
+	if err != nil {
+		return err
+	}
+	reply, err := lockdown.Request(ctx, map[string]any{
+		"Label":           progName,
+		"ProtocolVersion": "2",
+		"Request":         "SetValue",
+		"Domain":          domain,
+		"Key":             key,
+		"Value":           value,
+	})
+	if err != nil {
+		return E.Cause(err, "lockdown SetValue ", key)
+	}
+	if message, failed := reply["Error"]; failed {
+		return E.New("lockdown SetValue ", key, ": ", fmt.Sprint(message))
+	}
+	return nil
+}
+
+func DialService(ctx context.Context, record *PairRecord, dial Dialer, service string, logger logger.ContextLogger) (net.Conn, error) {
+	conn, err := dial(ctx, Port)
+	if err != nil {
+		return nil, E.Cause(err, "connect to lockdown")
+	}
+	defer conn.Close()
+	lockdown, err := startSession(ctx, record, conn)
+	if err != nil {
+		return nil, err
+	}
+	reply, err := lockdown.Request(ctx, map[string]any{
 		"Label":           progName,
 		"ProtocolVersion": "2",
 		"Request":         "StartService",
@@ -153,7 +191,7 @@ func DialService(ctx context.Context, record *PairRecord, dial Dialer, service s
 		return nil, E.Cause(err, "connect to ", service)
 	}
 	if reply["EnableServiceSSL"] == true {
-		tlsConn := tls.Client(serviceConn, tlsConfig)
+		tlsConn := tls.Client(serviceConn, tlsConfig(record))
 		err = tlsConn.HandshakeContext(ctx)
 		if err != nil {
 			serviceConn.Close()

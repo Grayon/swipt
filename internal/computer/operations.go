@@ -82,7 +82,7 @@ func Devices(ctx context.Context, emit func(ListedDevice) error) error {
 		})
 	}
 	tasks.Go(func() {
-		err := browseNetwork(ctx, listed, "", func(it networkDevice) {
+		err := browseNetwork(ctx, listed, "", browseTimeout, func(it networkDevice) {
 			report(ListedDevice{Name: it.record.DeviceName, UDID: it.udid, Paired: true})
 		})
 		if ctx.Err() == nil {

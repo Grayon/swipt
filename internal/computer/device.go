@@ -66,7 +66,7 @@ func findPeer(ctx context.Context, udid string) (peer, error) {
 	found := common.Find(preferUSB(devices), func(it usbmuxd.Device) bool { return it.UDID == udid })
 	if found.ID == 0 {
 		var network *networkDevice
-		err := browseNetwork(ctx, devices, udid, func(matched networkDevice) {
+		err := browseNetwork(ctx, devices, udid, browseTimeout, func(matched networkDevice) {
 			network = &matched
 		})
 		if network != nil {

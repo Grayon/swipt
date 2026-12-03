@@ -124,7 +124,7 @@ func readRemotePairing(file string) *pairing.Record {
 	return record
 }
 
-func browseNetwork(ctx context.Context, listed []usbmuxd.Device, udid string, found func(networkDevice)) error {
+func browseNetwork(ctx context.Context, listed []usbmuxd.Device, udid string, timeout time.Duration, found func(networkDevice)) error {
 	records, err := remotePairings()
 	if err != nil {
 		return err
@@ -137,7 +137,7 @@ func browseNetwork(ctx context.Context, listed []usbmuxd.Device, udid string, fo
 	if len(records) == 0 {
 		return nil
 	}
-	browseCtx, cancel := context.WithTimeout(ctx, browseTimeout)
+	browseCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	err = mdns.Browse(browseCtx, remotePairingService, func(service mdns.Service) bool {
 		for paired, record := range records {
@@ -390,15 +390,19 @@ func (p peer) networkDevice(ctx context.Context, logger logger.ContextLogger) (n
 			return networkDevice{}, E.Cause(err, "pair for connections over the local network")
 		}
 	}
+	err = lockdown.SetValue(ctx, p.record, dialer(p.device.ID), "com.apple.mobile.wireless_lockdown", "EnableWifiConnections", true)
+	if err != nil {
+		return networkDevice{}, E.Cause(err, "enable connections over the local network")
+	}
 	var found *networkDevice
-	err = browseNetwork(ctx, nil, p.record.UDID, func(matched networkDevice) {
+	err = browseNetwork(ctx, nil, p.record.UDID, remotePairingTimeout, func(matched networkDevice) {
 		found = &matched
 	})
 	if err != nil {
 		return networkDevice{}, err
 	}
 	if found == nil {
-		return networkDevice{}, &device.Error{Problem: device.ProblemNoTunnel, Err: E.New("devices before iOS 17.4 connect over the local network; connect the device to the same network as this computer")}
+		return networkDevice{}, &device.Error{Problem: device.ProblemNoTunnel, Err: E.New("the device did not announce remote pairing on the local network within ", remotePairingTimeout)}
 	}
 	return *found, nil
 }
