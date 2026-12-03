@@ -24,7 +24,7 @@ nonisolated extension SwipletIcon {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 struct SwipletIconImage: View {
     let icon: SwipletIcon
     var size: CGFloat = 24
@@ -54,7 +54,7 @@ struct SwipletIconImage: View {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 struct SwipletIconGlyph: View {
     let symbol: String
     let pointSize: CGFloat

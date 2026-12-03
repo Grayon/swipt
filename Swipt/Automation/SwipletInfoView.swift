@@ -1,7 +1,7 @@
 import Perception
 import SwiftUI
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 struct SwipletInfoView: View {
     let id: String
 

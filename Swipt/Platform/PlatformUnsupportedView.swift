@@ -5,7 +5,7 @@ struct PlatformUnsupportedView: View {
     let title: LocalizedStringKey
 
     private var systemImage: String {
-        guard #available(iOS 17.4, *) else { return "exclamationmark.triangle" }
+        guard #available(iOS 17, *) else { return "exclamationmark.triangle" }
         return UIDevice.isPad ? "ipad.badge.exclamationmark" : "iphone.badge.exclamationmark"
     }
 
@@ -22,9 +22,9 @@ struct PlatformUnsupportedView: View {
             if ProcessInfo.processInfo.isiOSAppOnMac {
                 Text("Use this app on an iPhone or iPad to automate that device.")
             } else if UIDevice.isPad {
-                Text("Automating this iPad needs iPadOS 17.4 or later.")
+                Text("Automating this iPad needs iPadOS 17 or later.")
             } else {
-                Text("Automating this iPhone needs iOS 17.4 or later.")
+                Text("Automating this iPhone needs iOS 17 or later.")
             }
         }
         .navigationTitle(title)

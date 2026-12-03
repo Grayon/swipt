@@ -7,7 +7,7 @@ import UIKit
 import UniformTypeIdentifiers
 import os
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 @Perceptible
 final class ScriptDialogs {
     static let shared = ScriptDialogs()
@@ -173,7 +173,7 @@ private nonisolated enum Metrics {
     static let exitDuration = 0.4
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private final class OverlayWindow: UIWindow {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard ScriptDialogs.shared.capturesTouch(at: point) || rootViewController?.presentedViewController != nil else { return nil }
@@ -181,7 +181,7 @@ private final class OverlayWindow: UIWindow {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private final class OverlayController: UIViewController {
     private let backdropView = UIImageView()
     private let host = UIHostingController(rootView: DialogOverlay())
@@ -211,7 +211,7 @@ private final class OverlayController: UIViewController {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct DialogOverlay: View {
     private let dialogs = ScriptDialogs.shared
 
@@ -238,7 +238,7 @@ private struct DialogOverlay: View {
 }
 
 // -[WFBannerTransitionSettings setDefaultValues] (iOS 27.2 24B5084k)
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct DialogTransition: Transition {
     let scale: CGFloat
 
@@ -250,7 +250,7 @@ private struct DialogTransition: Transition {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct DialogPlatter: View {
     let presentation: ScriptDialogs.Presentation
     @State private var drag: CGFloat = 0
@@ -401,7 +401,7 @@ private struct DialogAction {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct DialogActions: View {
     private let actions: [DialogAction]
 
@@ -493,7 +493,7 @@ private struct DialogButtonStyle: ButtonStyle {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct DialogList: View {
     let rows: [String]
     let choose: (Int) -> Void
@@ -529,7 +529,7 @@ private struct DialogList: View {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct ValueDialog: View {
     let prompt: String?
     let field: DialogRequest.Field
@@ -745,7 +745,7 @@ private struct DialogRow<Label: View, Accessory: View>: View {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct InputField: UIViewRepresentable {
     enum Kind: Equatable {
         case text(multiline: Bool, literal: Bool)
@@ -969,7 +969,7 @@ private struct ContactPicker: UIViewControllerRepresentable {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct PlacemarkSearch: View {
     let choose: (String, DialogAnswer) -> Void
     let dismiss: () -> Void

@@ -106,7 +106,16 @@ func (p peer) connect(ctx context.Context, logger log.ContextLogger) (*coredevic
 		return p.network.connect(ctx, logger)
 	}
 	logger.Debug("connecting through ", p.device.Connection, " as usbmuxd device ", p.device.ID)
-	return coredevice.ConnectLockdown(ctx, coredevice.LockdownOptions{Record: p.record, Dial: dialer(p.device.ID), Logger: logger})
+	connected, err := coredevice.ConnectLockdown(ctx, coredevice.LockdownOptions{Record: p.record, Dial: dialer(p.device.ID), Logger: logger})
+	if !errors.Is(err, lockdown.ErrInvalidService) {
+		return connected, err
+	}
+	logger.Debug("the device has no CoreDeviceProxy, connecting through remote pairing")
+	network, err := p.networkDevice(ctx, logger)
+	if err != nil {
+		return nil, err
+	}
+	return network.connect(ctx, logger)
 }
 
 func connect(udid string, logger log.ContextLogger) func(ctx context.Context) (*coredevice.Device, error) {

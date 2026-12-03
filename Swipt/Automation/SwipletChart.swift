@@ -499,13 +499,13 @@ struct SwipletChartView: ExpoSwiftUI.View {
     }
 
     var body: some View {
-        if #available(iOS 17.4, *) {
+        if #available(iOS 17, *) {
             SwipletChart(props: props)
         }
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct SwipletChart: View {
     @ObservedObject var props: SwipletChartProps
 
@@ -538,7 +538,7 @@ private struct SwipletChart: View {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct SwipletChartLayer {
     let mark: SwipletChartMark
     let xLabel: String
@@ -700,7 +700,7 @@ private struct SwipletChartLayer {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct SwipletChartAxisModifier: ViewModifier {
     let axis: SwipletChartAxis?
     let direction: Axis
@@ -772,7 +772,7 @@ private struct SwipletChartAxisModifier: ViewModifier {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct SwipletChartScaleModifier: ViewModifier {
     let scale: SwipletChartScale?
     let direction: Axis
@@ -804,7 +804,7 @@ private struct SwipletChartScaleModifier: ViewModifier {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct SwipletChartSeriesModifier: ViewModifier {
     let names: [String]?
     let colors: [Color]?
@@ -818,7 +818,7 @@ private struct SwipletChartSeriesModifier: ViewModifier {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct SwipletChartLegendModifier: ViewModifier {
     let legend: SwipletChartLegend?
 
@@ -835,7 +835,7 @@ private struct SwipletChartLegendModifier: ViewModifier {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct SwipletChartVisibleDomainModifier: ViewModifier {
     let length: Double?
     let direction: Axis
@@ -852,7 +852,7 @@ private struct SwipletChartVisibleDomainModifier: ViewModifier {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct SwipletChartScrollPositionModifier: ViewModifier {
     let position: Either<Double, String>?
     let kind: SwipletChartValueKind
@@ -881,7 +881,7 @@ private struct SwipletChartScrollPositionModifier: ViewModifier {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 private struct SwipletChartSelectionModifier: ViewModifier {
     let enabled: Bool
     let kind: SwipletChartValueKind

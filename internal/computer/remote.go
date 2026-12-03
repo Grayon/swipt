@@ -356,6 +356,10 @@ func rememberRemotePairing(ctx context.Context, found peer, target *coredevice.D
 		}
 		logger.Info("the device no longer accepts the pairing for connections over the local network, pairing again")
 	}
+	return setUpRemotePairing(ctx, found, file, logger)
+}
+
+func setUpRemotePairing(ctx context.Context, found peer, file string, logger logger.ContextLogger) error {
 	setupCtx, cancel := context.WithTimeout(ctx, remotePairingTimeout)
 	defer cancel()
 	conn, err := lockdown.DialService(setupCtx, found.record, dialer(found.device.ID), lockdown.RemotePairing, logger)
@@ -374,6 +378,29 @@ func rememberRemotePairing(ctx context.Context, found peer, target *coredevice.D
 		return err
 	}
 	return atomicfile.Write(file, data, 0o600)
+}
+
+func (p peer) networkDevice(ctx context.Context, logger logger.ContextLogger) (networkDevice, error) {
+	file, err := remotePairingFile(p.record.UDID)
+	if err != nil {
+		return networkDevice{}, err
+	}
+	if readRemotePairing(file) == nil {
+		if err = setUpRemotePairing(ctx, p, file, logger); err != nil {
+			return networkDevice{}, E.Cause(err, "pair for connections over the local network")
+		}
+	}
+	var found *networkDevice
+	err = browseNetwork(ctx, nil, p.record.UDID, func(matched networkDevice) {
+		found = &matched
+	})
+	if err != nil {
+		return networkDevice{}, err
+	}
+	if found == nil {
+		return networkDevice{}, &device.Error{Problem: device.ProblemNoTunnel, Err: E.New("devices before iOS 17.4 connect over the local network; connect the device to the same network as this computer")}
+	}
+	return *found, nil
 }
 
 func remotePairingAccepted(ctx context.Context, found peer, record *pairing.Record, logger logger.ContextLogger) (bool, error) {

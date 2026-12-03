@@ -33,7 +33,10 @@ const (
 
 const progName = "swipt"
 
-var ErrNotPairRecord = E.New("lockdown: not a pair record")
+var (
+	ErrNotPairRecord  = E.New("lockdown: not a pair record")
+	ErrInvalidService = E.New("InvalidService")
+)
 
 type PairRecord struct {
 	HostID      string
@@ -135,6 +138,9 @@ func DialService(ctx context.Context, record *PairRecord, dial Dialer, service s
 		return nil, E.Cause(err, "lockdown StartService ", service)
 	}
 	if message, failed := reply["Error"]; failed {
+		if message == "InvalidService" {
+			return nil, E.Cause(ErrInvalidService, "lockdown StartService ", service)
+		}
 		return nil, E.New("lockdown StartService ", service, ": ", fmt.Sprint(message))
 	}
 	port, _ := reply["Port"].(uint64)

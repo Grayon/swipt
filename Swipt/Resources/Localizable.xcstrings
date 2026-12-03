@@ -4591,610 +4591,610 @@
         }
       }
     },
-    "Automating this iPad needs iPadOS 17.4 or later." : {
+    "Automating this iPad needs iPadOS 17 or later." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تتطلب أتمتة جهاز iPad هذا نظام iPadOS 17.4 أو أحدث."
+            "value" : "تتطلب أتمتة جهاز iPad هذا نظام iPadOS 17 أو أحدث."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автоматизирането на този iPad изисква iPadOS 17.4 или по-нова версия."
+            "value" : "Автоматизирането на този iPad изисква iPadOS 17 или по-нова версия."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "এই iPad অটোমেট করতে iPadOS 17.4 বা তার পরের ভার্সন প্রয়োজন।"
+            "value" : "এই iPad অটোমেট করতে iPadOS 17 বা তার পরের ভার্সন প্রয়োজন।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per automatitzar aquest iPad, cal l’iPadOS 17.4 o posterior."
+            "value" : "Per automatitzar aquest iPad, cal l’iPadOS 17 o posterior."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatizace tohoto iPadu vyžaduje iPadOS 17.4 nebo novější."
+            "value" : "Automatizace tohoto iPadu vyžaduje iPadOS 17 nebo novější."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisering af denne iPad kræver iPadOS 17.4 eller nyere."
+            "value" : "Automatisering af denne iPad kræver iPadOS 17 eller nyere."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Automatisieren dieses iPad ist iPadOS 17.4 oder neuer erforderlich."
+            "value" : "Zum Automatisieren dieses iPad ist iPadOS 17 oder neuer erforderlich."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η αυτοματοποίηση αυτού του iPad απαιτεί iPadOS 17.4 ή νεότερη έκδοση."
+            "value" : "Η αυτοματοποίηση αυτού του iPad απαιτεί iPadOS 17 ή νεότερη έκδοση."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para automatizar este iPad se necesita iPadOS 17.4 o posterior."
+            "value" : "Para automatizar este iPad se necesita iPadOS 17 o posterior."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para automatizar este iPad se necesita iPadOS 17.4 o posterior."
+            "value" : "Para automatizar este iPad se necesita iPadOS 17 o posterior."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tämän iPadin automatisointi vaatii iPadOS 17.4:n tai uudemman."
+            "value" : "Tämän iPadin automatisointi vaatii iPadOS 17:n tai uudemman."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’automatisation de cet iPad nécessite iPadOS 17.4 ou une version ultérieure."
+            "value" : "L’automatisation de cet iPad nécessite iPadOS 17 ou une version ultérieure."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’automatisation de cet iPad nécessite iPadOS 17.4 ou une version ultérieure."
+            "value" : "L’automatisation de cet iPad nécessite iPadOS 17 ou une version ultérieure."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "આ iPadને ઑટોમેટ કરવા માટે iPadOS 17.4 અથવા તે પછીનું વર્ઝન જરૂરી છે."
+            "value" : "આ iPadને ઑટોમેટ કરવા માટે iPadOS 17 અથવા તે પછીનું વર્ઝન જરૂરી છે."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אוטומציה של ה-iPad הזה דורשת iPadOS 17.4 ואילך."
+            "value" : "אוטומציה של ה-iPad הזה דורשת iPadOS 17 ואילך."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस iPad को ऑटोमेट करने के लिए iPadOS 17.4 या उसके बाद का वर्शन आवश्यक है।"
+            "value" : "इस iPad को ऑटोमेट करने के लिए iPadOS 17 या उसके बाद का वर्शन आवश्यक है।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za automatizaciju ovog iPad uređaja potreban je iPadOS 17.4 ili noviji."
+            "value" : "Za automatizaciju ovog iPad uređaja potreban je iPadOS 17 ili noviji."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az iPad automatizálásához iPadOS 17.4 vagy újabb verzió szükséges."
+            "value" : "Az iPad automatizálásához iPadOS 17 vagy újabb verzió szükséges."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengotomatiskan iPad ini memerlukan iPadOS 17.4 atau lebih baru."
+            "value" : "Mengotomatiskan iPad ini memerlukan iPadOS 17 atau lebih baru."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per automatizzare iPad è necessario iPadOS 17.4 o versione successiva."
+            "value" : "Per automatizzare iPad è necessario iPadOS 17 o versione successiva."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このiPadを自動化するには、iPadOS 17.4以降が必要です。"
+            "value" : "このiPadを自動化するには、iPadOS 17以降が必要です。"
           }
         },
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Осы iPad құрылғысын автоматтандыру үшін iPadOS 17.4 немесе одан кейінгі нұсқасы қажет."
+            "value" : "Осы iPad құрылғысын автоматтандыру үшін iPadOS 17 немесе одан кейінгі нұсқасы қажет."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಈ iPad ಅನ್ನು ಸ್ವಯಂಚಾಲಿತಗೊಳಿಸಲು iPadOS 17.4 ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
+            "value" : "ಈ iPad ಅನ್ನು ಸ್ವಯಂಚಾಲಿತಗೊಳಿಸಲು iPadOS 17 ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 iPad를 자동화하려면 iPadOS 17.4 이상이 필요합니다."
+            "value" : "이 iPad를 자동화하려면 iPadOS 17 이상이 필요합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Norint automatizuoti šį „iPad”, reikia „iPadOS 17.4” ar naujesnės versijos."
+            "value" : "Norint automatizuoti šį „iPad”, reikia „iPadOS 17” ar naujesnės versijos."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഈ iPad ഓട്ടോമേറ്റ് ചെയ്യാൻ iPadOS 17.4 അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ് ആവശ്യമാണ്."
+            "value" : "ഈ iPad ഓട്ടോമേറ്റ് ചെയ്യാൻ iPadOS 17 അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ് ആവശ്യമാണ്."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हे iPad स्वयंचलित करण्यासाठी iPadOS 17.4 किंवा नंतरची आवृत्ती आवश्यक आहे."
+            "value" : "हे iPad स्वयंचलित करण्यासाठी iPadOS 17 किंवा नंतरची आवृत्ती आवश्यक आहे."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengautomasian iPad ini memerlukan iPadOS 17.4 atau lebih baharu."
+            "value" : "Pengautomasian iPad ini memerlukan iPadOS 17 atau lebih baharu."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisering av denne iPaden krever iPadOS 17.4 eller nyere."
+            "value" : "Automatisering av denne iPaden krever iPadOS 17 eller nyere."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor het automatiseren van deze iPad is iPadOS 17.4 of nieuwer vereist."
+            "value" : "Voor het automatiseren van deze iPad is iPadOS 17 of nieuwer vereist."
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଏହି iPad କୁ ସ୍ୱୟଂଚାଳିତ କରିବା ପାଇଁ iPadOS 17.4 କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣ ଆବଶ୍ୟକ।"
+            "value" : "ଏହି iPad କୁ ସ୍ୱୟଂଚାଳିତ କରିବା ପାଇଁ iPadOS 17 କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣ ଆବଶ୍ୟକ।"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਇਸ iPad ਨੂੰ ਸਵੈਚਲਿਤ ਕਰਨ ਲਈ iPadOS 17.4 ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਵਾਲਾ ਵਰਜਨ ਲੋੜੀਂਦਾ ਹੈ।"
+            "value" : "ਇਸ iPad ਨੂੰ ਸਵੈਚਲਿਤ ਕਰਨ ਲਈ iPadOS 17 ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਵਾਲਾ ਵਰਜਨ ਲੋੜੀਂਦਾ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatyzacja tego iPada wymaga systemu iPadOS 17.4 lub nowszego."
+            "value" : "Automatyzacja tego iPada wymaga systemu iPadOS 17 lub nowszego."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para automatizar este iPad, é necessário o iPadOS 17.4 ou posterior."
+            "value" : "Para automatizar este iPad, é necessário o iPadOS 17 ou posterior."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para automatizar este iPad, é necessário o iPadOS 17.4 ou posterior."
+            "value" : "Para automatizar este iPad, é necessário o iPadOS 17 ou posterior."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatizarea acestui iPad necesită iPadOS 17.4 sau o versiune ulterioară."
+            "value" : "Automatizarea acestui iPad necesită iPadOS 17 sau o versiune ulterioară."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для автоматизации этого iPad требуется iPadOS 17.4 или новее."
+            "value" : "Для автоматизации этого iPad требуется iPadOS 17 или новее."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatizácia tohto iPadu vyžaduje iPadOS 17.4 alebo novší."
+            "value" : "Automatizácia tohto iPadu vyžaduje iPadOS 17 alebo novší."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za avtomatizacijo tega iPada je potrebna različica iPadOS 17.4 ali novejša."
+            "value" : "Za avtomatizacijo tega iPada je potrebna različica iPadOS 17 ali novejša."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För att automatisera den här iPad krävs iPadOS 17.4 eller senare."
+            "value" : "För att automatisera den här iPad krävs iPadOS 17 eller senare."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இந்த iPadஐத் தானியக்கமாக்க iPadOS 17.4 அல்லது அதற்குப் பிந்தைய பதிப்பு தேவை."
+            "value" : "இந்த iPadஐத் தானியக்கமாக்க iPadOS 17 அல்லது அதற்குப் பிந்தைய பதிப்பு தேவை."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఈ iPadను ఆటోమేట్ చేయడానికి iPadOS 17.4 లేదా తర్వాతి వెర్షన్ అవసరం."
+            "value" : "ఈ iPadను ఆటోమేట్ చేయడానికి iPadOS 17 లేదా తర్వాతి వెర్షన్ అవసరం."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การทำงานอัตโนมัติบน iPad เครื่องนี้ต้องใช้ iPadOS 17.4 หรือใหม่กว่า"
+            "value" : "การทำงานอัตโนมัติบน iPad เครื่องนี้ต้องใช้ iPadOS 17 หรือใหม่กว่า"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu iPad’i otomatikleştirmek için iPadOS 17.4 veya sonrası gerekir."
+            "value" : "Bu iPad’i otomatikleştirmek için iPadOS 17 veya sonrası gerekir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для автоматизації цього iPad потрібна iPadOS 17.4 або новішої версії."
+            "value" : "Для автоматизації цього iPad потрібна iPadOS 17 або новішої версії."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس iPad کو خودکار بنانے کے لیے iPadOS 17.4 یا اس کے بعد کا ورژن درکار ہے۔"
+            "value" : "اس iPad کو خودکار بنانے کے لیے iPadOS 17 یا اس کے بعد کا ورژن درکار ہے۔"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tự động hóa iPad này yêu cầu iPadOS 17.4 trở lên."
+            "value" : "Tự động hóa iPad này yêu cầu iPadOS 17 trở lên."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動化此 iPad 需要 iPadOS 17.4 或以上版本。"
+            "value" : "自動化此 iPad 需要 iPadOS 17 或以上版本。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自动化此 iPad 需要 iPadOS 17.4 或更高版本。"
+            "value" : "自动化此 iPad 需要 iPadOS 17 或更高版本。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動化此 iPad 需要 iPadOS 17.4 或以上版本。"
+            "value" : "自動化此 iPad 需要 iPadOS 17 或以上版本。"
           }
         }
       }
     },
-    "Automating this iPhone needs iOS 17.4 or later." : {
+    "Automating this iPhone needs iOS 17 or later." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تتطلب أتمتة جهاز iPhone هذا نظام iOS 17.4 أو أحدث."
+            "value" : "تتطلب أتمتة جهاز iPhone هذا نظام iOS 17 أو أحدث."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автоматизирането на този iPhone изисква iOS 17.4 или по-нова версия."
+            "value" : "Автоматизирането на този iPhone изисква iOS 17 или по-нова версия."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "এই iPhone অটোমেট করতে iOS 17.4 বা তার পরের ভার্সন প্রয়োজন।"
+            "value" : "এই iPhone অটোমেট করতে iOS 17 বা তার পরের ভার্সন প্রয়োজন।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per automatitzar aquest iPhone, cal l’iOS 17.4 o posterior."
+            "value" : "Per automatitzar aquest iPhone, cal l’iOS 17 o posterior."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatizace tohoto iPhonu vyžaduje iOS 17.4 nebo novější."
+            "value" : "Automatizace tohoto iPhonu vyžaduje iOS 17 nebo novější."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisering af denne iPhone kræver iOS 17.4 eller nyere."
+            "value" : "Automatisering af denne iPhone kræver iOS 17 eller nyere."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Automatisieren dieses iPhone ist iOS 17.4 oder neuer erforderlich."
+            "value" : "Zum Automatisieren dieses iPhone ist iOS 17 oder neuer erforderlich."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η αυτοματοποίηση αυτού του iPhone απαιτεί iOS 17.4 ή νεότερη έκδοση."
+            "value" : "Η αυτοματοποίηση αυτού του iPhone απαιτεί iOS 17 ή νεότερη έκδοση."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para automatizar este iPhone se necesita iOS 17.4 o posterior."
+            "value" : "Para automatizar este iPhone se necesita iOS 17 o posterior."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para automatizar este iPhone se necesita iOS 17.4 o posterior."
+            "value" : "Para automatizar este iPhone se necesita iOS 17 o posterior."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tämän iPhonen automatisointi vaatii iOS 17.4:n tai uudemman."
+            "value" : "Tämän iPhonen automatisointi vaatii iOS 17:n tai uudemman."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’automatisation de cet iPhone nécessite iOS 17.4 ou une version ultérieure."
+            "value" : "L’automatisation de cet iPhone nécessite iOS 17 ou une version ultérieure."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’automatisation de cet iPhone nécessite iOS 17.4 ou une version ultérieure."
+            "value" : "L’automatisation de cet iPhone nécessite iOS 17 ou une version ultérieure."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "આ iPhoneને ઑટોમેટ કરવા માટે iOS 17.4 અથવા તે પછીનું વર્ઝન જરૂરી છે."
+            "value" : "આ iPhoneને ઑટોમેટ કરવા માટે iOS 17 અથવા તે પછીનું વર્ઝન જરૂરી છે."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אוטומציה של ה-iPhone הזה דורשת iOS 17.4 ואילך."
+            "value" : "אוטומציה של ה-iPhone הזה דורשת iOS 17 ואילך."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस iPhone को ऑटोमेट करने के लिए iOS 17.4 या उसके बाद का वर्शन आवश्यक है।"
+            "value" : "इस iPhone को ऑटोमेट करने के लिए iOS 17 या उसके बाद का वर्शन आवश्यक है।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za automatizaciju ovog iPhone uređaja potreban je iOS 17.4 ili noviji."
+            "value" : "Za automatizaciju ovog iPhone uređaja potreban je iOS 17 ili noviji."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az iPhone automatizálásához iOS 17.4 vagy újabb verzió szükséges."
+            "value" : "Az iPhone automatizálásához iOS 17 vagy újabb verzió szükséges."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengotomatiskan iPhone ini memerlukan iOS 17.4 atau lebih baru."
+            "value" : "Mengotomatiskan iPhone ini memerlukan iOS 17 atau lebih baru."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per automatizzare iPhone è necessario iOS 17.4 o versione successiva."
+            "value" : "Per automatizzare iPhone è necessario iOS 17 o versione successiva."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このiPhoneを自動化するには、iOS 17.4以降が必要です。"
+            "value" : "このiPhoneを自動化するには、iOS 17以降が必要です。"
           }
         },
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Осы iPhone құрылғысын автоматтандыру үшін iOS 17.4 немесе одан кейінгі нұсқасы қажет."
+            "value" : "Осы iPhone құрылғысын автоматтандыру үшін iOS 17 немесе одан кейінгі нұсқасы қажет."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಈ iPhone ಅನ್ನು ಸ್ವಯಂಚಾಲಿತಗೊಳಿಸಲು iOS 17.4 ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
+            "value" : "ಈ iPhone ಅನ್ನು ಸ್ವಯಂಚಾಲಿತಗೊಳಿಸಲು iOS 17 ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿ ಅಗತ್ಯವಿದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 iPhone을 자동화하려면 iOS 17.4 이상이 필요합니다."
+            "value" : "이 iPhone을 자동화하려면 iOS 17 이상이 필요합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Norint automatizuoti šį „iPhone”, reikia „iOS 17.4” ar naujesnės versijos."
+            "value" : "Norint automatizuoti šį „iPhone”, reikia „iOS 17” ar naujesnės versijos."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഈ iPhone ഓട്ടോമേറ്റ് ചെയ്യാൻ iOS 17.4 അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ് ആവശ്യമാണ്."
+            "value" : "ഈ iPhone ഓട്ടോമേറ്റ് ചെയ്യാൻ iOS 17 അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ് ആവശ്യമാണ്."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हा iPhone स्वयंचलित करण्यासाठी iOS 17.4 किंवा नंतरची आवृत्ती आवश्यक आहे."
+            "value" : "हा iPhone स्वयंचलित करण्यासाठी iOS 17 किंवा नंतरची आवृत्ती आवश्यक आहे."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengautomasian iPhone ini memerlukan iOS 17.4 atau lebih baharu."
+            "value" : "Pengautomasian iPhone ini memerlukan iOS 17 atau lebih baharu."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisering av denne iPhonen krever iOS 17.4 eller nyere."
+            "value" : "Automatisering av denne iPhonen krever iOS 17 eller nyere."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor het automatiseren van deze iPhone is iOS 17.4 of nieuwer vereist."
+            "value" : "Voor het automatiseren van deze iPhone is iOS 17 of nieuwer vereist."
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ଏହି iPhone କୁ ସ୍ୱୟଂଚାଳିତ କରିବା ପାଇଁ iOS 17.4 କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣ ଆବଶ୍ୟକ।"
+            "value" : "ଏହି iPhone କୁ ସ୍ୱୟଂଚାଳିତ କରିବା ପାଇଁ iOS 17 କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣ ଆବଶ୍ୟକ।"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਇਸ iPhone ਨੂੰ ਸਵੈਚਲਿਤ ਕਰਨ ਲਈ iOS 17.4 ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਵਾਲਾ ਵਰਜਨ ਲੋੜੀਂਦਾ ਹੈ।"
+            "value" : "ਇਸ iPhone ਨੂੰ ਸਵੈਚਲਿਤ ਕਰਨ ਲਈ iOS 17 ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਵਾਲਾ ਵਰਜਨ ਲੋੜੀਂਦਾ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatyzacja tego iPhone’a wymaga systemu iOS 17.4 lub nowszego."
+            "value" : "Automatyzacja tego iPhone’a wymaga systemu iOS 17 lub nowszego."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para automatizar este iPhone, é necessário o iOS 17.4 ou posterior."
+            "value" : "Para automatizar este iPhone, é necessário o iOS 17 ou posterior."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para automatizar este iPhone, é necessário o iOS 17.4 ou posterior."
+            "value" : "Para automatizar este iPhone, é necessário o iOS 17 ou posterior."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatizarea acestui iPhone necesită iOS 17.4 sau o versiune ulterioară."
+            "value" : "Automatizarea acestui iPhone necesită iOS 17 sau o versiune ulterioară."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для автоматизации этого iPhone требуется iOS 17.4 или новее."
+            "value" : "Для автоматизации этого iPhone требуется iOS 17 или новее."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatizácia tohto iPhonu vyžaduje iOS 17.4 alebo novší."
+            "value" : "Automatizácia tohto iPhonu vyžaduje iOS 17 alebo novší."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za avtomatizacijo tega iPhona je potrebna različica iOS 17.4 ali novejša."
+            "value" : "Za avtomatizacijo tega iPhona je potrebna različica iOS 17 ali novejša."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För att automatisera den här iPhone krävs iOS 17.4 eller senare."
+            "value" : "För att automatisera den här iPhone krävs iOS 17 eller senare."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இந்த iPhoneஐத் தானியக்கமாக்க iOS 17.4 அல்லது அதற்குப் பிந்தைய பதிப்பு தேவை."
+            "value" : "இந்த iPhoneஐத் தானியக்கமாக்க iOS 17 அல்லது அதற்குப் பிந்தைய பதிப்பு தேவை."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఈ iPhoneను ఆటోమేట్ చేయడానికి iOS 17.4 లేదా తర్వాతి వెర్షన్ అవసరం."
+            "value" : "ఈ iPhoneను ఆటోమేట్ చేయడానికి iOS 17 లేదా తర్వాతి వెర్షన్ అవసరం."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การทำงานอัตโนมัติบน iPhone เครื่องนี้ต้องใช้ iOS 17.4 หรือใหม่กว่า"
+            "value" : "การทำงานอัตโนมัติบน iPhone เครื่องนี้ต้องใช้ iOS 17 หรือใหม่กว่า"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu iPhone’u otomatikleştirmek için iOS 17.4 veya sonrası gerekir."
+            "value" : "Bu iPhone’u otomatikleştirmek için iOS 17 veya sonrası gerekir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для автоматизації цього iPhone потрібна iOS 17.4 або новішої версії."
+            "value" : "Для автоматизації цього iPhone потрібна iOS 17 або новішої версії."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس iPhone کو خودکار بنانے کے لیے iOS 17.4 یا اس کے بعد کا ورژن درکار ہے۔"
+            "value" : "اس iPhone کو خودکار بنانے کے لیے iOS 17 یا اس کے بعد کا ورژن درکار ہے۔"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tự động hóa iPhone này yêu cầu iOS 17.4 trở lên."
+            "value" : "Tự động hóa iPhone này yêu cầu iOS 17 trở lên."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動化此 iPhone 需要 iOS 17.4 或以上版本。"
+            "value" : "自動化此 iPhone 需要 iOS 17 或以上版本。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自动化此 iPhone 需要 iOS 17.4 或更高版本。"
+            "value" : "自动化此 iPhone 需要 iOS 17 或更高版本。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動化此 iPhone 需要 iOS 17.4 或以上版本。"
+            "value" : "自動化此 iPhone 需要 iOS 17 或以上版本。"
           }
         }
       }

@@ -1,7 +1,7 @@
 import Perception
 import SwiftUI
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 struct SwipletsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isAddingSwiplet = false
@@ -202,7 +202,7 @@ struct SwipletsView: View {
     }
 }
 
-@available(iOS 17.4, *)
+@available(iOS 17, *)
 struct SwipletUpdatesView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var alert: AlertState?

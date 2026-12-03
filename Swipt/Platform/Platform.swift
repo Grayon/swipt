@@ -15,7 +15,7 @@ final class Platform {
     nonisolated private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Swipt", category: "platform")
 
     static var isSupported: Bool {
-        guard #available(iOS 17.4, *) else { return false }
+        guard #available(iOS 17, *) else { return false }
         return !ProcessInfo.processInfo.isiOSAppOnMac
     }
 
@@ -93,7 +93,7 @@ final class Platform {
         let events = PlatformEvents(
             backdrop: { image in
                 DispatchQueue.main.sync {
-                    if #available(iOS 17.4, *) {
+                    if #available(iOS 17, *) {
                         ScriptDialogs.shared.showBackdrop(image)
                     }
                 }
@@ -181,7 +181,7 @@ final class Platform {
         observeActivity()
     }
 
-    @available(iOS 17.4, *)
+    @available(iOS 17, *)
     func callAction(
         _ swiplet: String, action: String, input: String, caller: String, dialogs: DialogHost, value: @escaping @Sendable (String) -> Void = { _ in }
     ) async throws -> String {
@@ -347,7 +347,7 @@ final class Platform {
             return
         }
         let box = UncheckedSendable(value: core)
-        guard #available(iOS 17.4, *) else {
+        guard #available(iOS 17, *) else {
             box.value.dismissDialog(dialogID)
             return
         }

@@ -645,8 +645,8 @@ func (s *Connection) serveDevice(session context.Context, device *coredevice.Dev
 	s.access.Unlock()
 	s.syncEnvironment()
 	s.setModel(info.ProductType)
-	if current, ok := version.Parse(info.OSVersion); ok && !current.AtLeast(version.Version{17, 4}) {
-		return newError(ProblemUnsupported, "iOS ", info.OSVersion, " cannot share its screen; it needs iOS 17.4 or later")
+	if current, ok := version.Parse(info.OSVersion); ok && !current.AtLeast(version.Version{17}) {
+		return newError(ProblemUnsupported, "iOS ", info.OSVersion, " cannot share its screen; it needs iOS 17 or later")
 	}
 	s.access.Lock()
 	s.setStateLocked(StatePreparing, nil)
