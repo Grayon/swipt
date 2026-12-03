@@ -120,7 +120,7 @@
     <string name="swiplets_clear_data">Išvalyti duomenis</string>
     <string name="swiplets_couldnt_clear_data">Nepavyko išvalyti duomenų</string>
     <string name="swiplets_repository">Saugykla</string>
-    <string name="swiplets_official">Oficiali „Swiplet” saugykla</string>
+    <string name="swiplets_official">Oficialūs „Swiplet”</string>
     <string name="swiplets_add_repository">Pridėti saugyklą</string>
     <string name="swiplets_manual">Rankiniu būdu</string>
     <string name="swiplets_import_from_file">Importuoti iš failo</string>

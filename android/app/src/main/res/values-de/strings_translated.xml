@@ -46,8 +46,8 @@
     <string name="developer_log_out">Abmelden</string>
     <string name="developer_cant_log_in">Anmelden nicht möglich</string>
     <string name="developer_cant_log_out">Abmelden nicht möglich</string>
-    <string name="developer_connecting">Verbinden …</string>
-    <string name="developer_tailscale_needs_approval">Warten, bis dieses Gerät von den Admins deines Tailscale-Netzwerks genehmigt wird.</string>
+    <string name="developer_connecting">Verbindung wird hergestellt …</string>
+    <string name="developer_tailscale_needs_approval">Warten auf die Genehmigung dieses Geräts durch einen Admin deines Tailscale-Netzwerks.</string>
     <string name="developer_couldnt_publish">Swipt API konnte nicht veröffentlicht werden</string>
     <string name="privilege_title">Berechtigungen</string>
     <string name="privilege_setup_message">Wähle, wie Swipt den Zugriff erhält, den es zum Automatisieren dieses Geräts benötigt.</string>

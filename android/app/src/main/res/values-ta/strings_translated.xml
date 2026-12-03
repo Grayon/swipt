@@ -120,7 +120,7 @@
     <string name="swiplets_clear_data">தரவை அழி</string>
     <string name="swiplets_couldnt_clear_data">தரவை அழிக்க முடியவில்லை</string>
     <string name="swiplets_repository">களஞ்சியம்</string>
-    <string name="swiplets_official">அதிகாரப்பூர்வ Swiplet</string>
+    <string name="swiplets_official">அதிகாரப்பூர்வ Swipletகள்</string>
     <string name="swiplets_add_repository">களஞ்சியத்தைச் சேர்</string>
     <string name="swiplets_manual">கைமுறை</string>
     <string name="swiplets_import_from_file">கோப்பிலிருந்து இம்போர்ட் செய்</string>

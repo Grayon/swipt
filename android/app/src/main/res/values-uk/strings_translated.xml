@@ -20,7 +20,7 @@
     <string name="developer_local_network">Локальна мережа</string>
     <string name="developer_local_network_description">Відкриває доступ до Swipt API та MCP у локальній мережі.</string>
     <string name="developer_cloudflare_description">Безпечно відкриває доступ до Swipt API та MCP з інтернету через Cloudflare.</string>
-    <string name="developer_tailscale_description">Відкриває доступ до Swipt API та MCP у мережі Tailscale.</string>
+    <string name="developer_tailscale_description">Відкриває доступ до Swipt API та MCP у вашій мережі Tailscale.</string>
     <string name="developer_enabled">Увімкнено</string>
     <string name="developer_published">Опубліковано</string>
     <string name="developer_configuration">Конфігурація</string>
@@ -47,7 +47,7 @@
     <string name="developer_cant_log_in">Не вдається ввійти</string>
     <string name="developer_cant_log_out">Не вдається вийти</string>
     <string name="developer_connecting">Підʼєднання…</string>
-    <string name="developer_tailscale_needs_approval">Очікування, доки адміністратор мережі Tailscale схвалить цей пристрій.</string>
+    <string name="developer_tailscale_needs_approval">Очікування, доки адміністратор вашої мережі Tailscale схвалить цей пристрій.</string>
     <string name="developer_couldnt_publish">Не вдалося опублікувати Swipt API</string>
     <string name="privilege_title">Привілеї</string>
     <string name="privilege_setup_message">Виберіть, як додаток Swipt отримає доступ, потрібний для автоматизації цього пристрою.</string>

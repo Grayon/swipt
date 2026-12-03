@@ -20,7 +20,7 @@
     <string name="developer_local_network">רשת מקומית</string>
     <string name="developer_local_network_description">מספק את Swipt API ואת MCP ברשת המקומית.</string>
     <string name="developer_cloudflare_description">מספק את Swipt API ואת MCP באינטרנט בצורה מאובטחת באמצעות Cloudflare.</string>
-    <string name="developer_tailscale_description">מספק את Swipt API ואת MCP ברשת Tailscale.</string>
+    <string name="developer_tailscale_description">מספק את Swipt API ואת MCP ברשת Tailscale שלך.</string>
     <string name="developer_enabled">מופעל</string>
     <string name="developer_published">פורסם</string>
     <string name="developer_configuration">תצורה</string>
@@ -47,7 +47,7 @@
     <string name="developer_cant_log_in">לא ניתן להתחבר</string>
     <string name="developer_cant_log_out">לא ניתן להתנתק</string>
     <string name="developer_connecting">מתחבר…</string>
-    <string name="developer_tailscale_needs_approval">בהמתנה לאישור המכשיר הזה על ידי מנהל רשת Tailscale.</string>
+    <string name="developer_tailscale_needs_approval">בהמתנה לאישור המכשיר הזה על ידי מנהל של רשת Tailscale שלך.</string>
     <string name="developer_couldnt_publish">לא ניתן לפרסם את Swipt API</string>
     <string name="privilege_title">הרשאות</string>
     <string name="privilege_setup_message">יש לבחור את האופן שבו Swipt יקבל את הגישה הדרושה לו כדי לבצע אוטומציה של המכשיר הזה.</string>
@@ -120,7 +120,7 @@
     <string name="swiplets_clear_data">ניקוי הנתונים</string>
     <string name="swiplets_couldnt_clear_data">לא ניתן לנקות את הנתונים</string>
     <string name="swiplets_repository">מאגר</string>
-    <string name="swiplets_official">מאגר ה-Swiplet הרשמי</string>
+    <string name="swiplets_official">‏Swiplet רשמיים</string>
     <string name="swiplets_add_repository">הוספת מאגר</string>
     <string name="swiplets_manual">ידני</string>
     <string name="swiplets_import_from_file">ייבוא מקובץ</string>

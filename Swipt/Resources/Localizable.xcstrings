@@ -8559,301 +8559,301 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "يتعذر تسجيل الخروج"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Не може да се излезе"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "লগ আউট করা যাচ্ছে না"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "No es pot tancar la sessió"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nelze se odhlásit"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kan ikke logge ud"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Abmelden nicht möglich"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Δεν είναι δυνατή η αποσύνδεση"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "No se puede cerrar sesión"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "No se puede cerrar sesión"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Uloskirjautuminen ei onnistu"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Impossible de se déconnecter"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Impossible de se déconnecter"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "લૉગ આઉટ કરી શકાતું નથી"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "לא ניתן להתנתק"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "लॉग आउट नहीं किया जा सकता"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Odjava nije moguća"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nem lehet kijelentkezni"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tidak Dapat Keluar"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Impossibile uscire"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ログアウトできません"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Шығу мүмкін емес"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "로그아웃할 수 없음"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nepavyko atsijungti"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ലോഗൗട്ട് ചെയ്യാനാകുന്നില്ല"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "लॉग आउट करता येत नाही"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tidak Dapat Log Keluar"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kan ikke logge av"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kan niet uitloggen"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ଲଗ୍ ଆଉଟ୍ କରାଯାଇପାରିବ ନାହିଁ"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਲੌਗ-ਆਊਟ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nie można się wylogować"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Não é possível encerrar sessão"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Não é possível terminar sessão"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nu vă puteți deconecta"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Не удается выйти"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nedá sa odhlásiť"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Odjava ni mogoča"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kan inte logga ut"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "வெளியேற முடியவில்லை"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "లాగ్ అవుట్ చేయడం సాధ్యపడదు"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ไม่สามารถออกจากระบบได้"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Çıkış Yapılamıyor"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Не вдається вийти"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "لاگ آؤٹ نہیں کیا جا سکتا"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Không thể đăng xuất"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "無法登出"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "无法退出登录"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "無法登出"
           }
         }
@@ -10672,7 +10672,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "檢查更新項目…"
+            "value" : "檢查更新項目⋯"
           }
         },
         "zh-Hans" : {
@@ -10684,7 +10684,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "檢查更新項目…"
+            "value" : "檢查更新項目⋯"
           }
         }
       }
@@ -11915,302 +11915,302 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "يجري الاتصال…"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Свързване…"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "কানেক্ট করা হচ্ছে…"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Connectant…"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Připojování…"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Opretter forbindelse…"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verbinden …"
+            "state" : "translated",
+            "value" : "Verbindung wird hergestellt …"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Σύνδεση…"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Conectando…"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Conectando…"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Yhdistetään…"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Connexion…"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Connexion…"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "કનેક્ટ થઈ રહ્યું છે…"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "מתחבר…"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "कनेक्ट किया जा रहा है…"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Povezivanje…"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Csatlakozás…"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Menghubungkan…"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Connessione…"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "接続中…"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Қосылуда…"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಕನೆಕ್ಟ್ ಆಗುತ್ತಿದೆ…"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "연결 중…"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Jungiamasi…"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "കണക്റ്റ് ചെയ്യുന്നു…"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "कनेक्ट होत आहे…"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Menyambung…"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kobler til…"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Verbinden…"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ସଂଯୋଗ ହେଉଛି…"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਕਨੈਕਟ ਹੋ ਰਿਹਾ ਹੈ…"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Łączę…"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Conectando…"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "A ligar…"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Se conectează…"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Подключение…"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Pripájam…"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Povezovanje …"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ansluter…"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "இணைக்கப்படுகிறது…"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "కనెక్ట్ అవుతోంది…"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "กำลังเชื่อมต่อ…"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Bağlanıyor…"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Підʼєднання…"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "کنکٹ ہو رہا ہے…"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Đang kết nối…"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "正在連線…"
+            "state" : "translated",
+            "value" : "正在連線⋯"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "正在连接…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "正在連線…"
+            "state" : "translated",
+            "value" : "正在連線⋯"
           }
         }
       }
@@ -16177,289 +16177,289 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "تعذرت إعادة تشغيل التطبيق"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Неуспешно рестартиране на приложението"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "অ্যাপ রিস্টার্ট করা যায়নি"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "No s’ha pogut reiniciar l’app"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Aplikaci se nepodařilo restartovat"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kunne ikke starte appen igen"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "App konnte nicht neu gestartet werden"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Δεν ήταν δυνατή η επανεκκίνηση της εφαρμογής"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "No se ha podido reiniciar la app"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "No se pudo reiniciar la app"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Apin uudelleenkäynnistäminen ei onnistunut"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Impossible de redémarrer l’app"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Impossible de redémarrer l’app"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ઍપને રીસ્ટાર્ટ કરી શકાયું નહીં"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "לא ניתן להפעיל מחדש את היישום"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ऐप रीस्टार्ट नहीं किया जा सका"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nije moguće ponovno pokrenuti aplikaciju"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nem sikerült újraindítani az appot"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tidak Dapat Memulai Ulang App"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Impossibile riavviare l’app"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "アプリを再起動できませんでした"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Қолданбаны қайта іске қосу мүмкін болмады"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಆ್ಯಪ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "앱을 재시작할 수 없음"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nepavyko iš naujo paleisti programos"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ആപ്പ് റീസ്റ്റാർട്ട് ചെയ്യാനായില്ല"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ॲप रीस्टार्ट करता आले नाही"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tidak Dapat Memulakan Semula App"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kunne ikke starte appen på nytt"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Kon app niet herstarten"
+            "state" : "translated",
+            "value" : "Kon de app niet herstarten"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ଆପ୍ ରିଷ୍ଟାର୍ଟ୍ କରାଯାଇପାରିଲା ନାହିଁ"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਐਪ ਨੂੰ ਮੁੜ-ਸ਼ੁਰੂ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nie udało się ponownie uruchomić aplikacji"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Não foi possível reiniciar o app"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Não foi possível reiniciar a aplicação"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nu s-a putut reporni aplicația"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Не удалось перезапустить приложение"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Apku sa nepodarilo reštartovať"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Aplikacije ni bilo mogoče znova zagnati"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Det gick inte att starta om appen"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ஆப்பை மீண்டும் தொடங்க முடியவில்லை"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "యాప్‌ను రీస్టార్ట్ చేయడం సాధ్యపడలేదు"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ไม่สามารถเริ่มแอปใหม่ได้"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Uygulama Yeniden Başlatılamadı"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Не вдалося перезапустити програму"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ایپ ری اسٹارٹ نہیں کی جا سکی"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Không thể khởi động lại ứng dụng"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "無法重新啟動 App"
           }
         },
@@ -16471,7 +16471,7 @@
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "無法重新啟動 App"
           }
         }
@@ -20439,302 +20439,606 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "خدمة المطور"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Услуга за разработчици"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ডেভেলপার পরিষেবা"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Servei de desenvolupador"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Vývojářská služba"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Udviklertjeneste"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Entwicklerdienst"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Υπηρεσία προγραμματιστή"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Servicio de desarrollador"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Servicio de desarrollador"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kehittäjäpalvelulla"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Service de développeur"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Service de développeur"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ડેવલપર સેવા"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "שירות מפתחים"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "डेवलपर सेवा"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Usluga za programere"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Fejlesztői szolgáltatás"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Layanan Pengembang"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Servizio per sviluppatori"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "デベロッパサービス"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Әзірлеуші қызметі"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಡೆವಲಪರ್ ಸೇವೆ"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "개발자 서비스"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kūrėjo paslauga"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ഡെവലപ്പർ സർവീസ്"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "डेव्हलपर सेवा"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Perkhidmatan Pembangun"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Utviklertjeneste"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ontwikkelaarsdienst"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ଡେଭଲପର୍ ସେବା"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਡਿਵੈਲਪਰ ਸੇਵਾ"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Usługa deweloperska"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Serviço de Desenvolvedor"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Serviço de programador"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Serviciu pentru dezvoltatori"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Служба разработчика"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Vývojárska služba"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Storitev za razvijalce"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Utvecklartjänst"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "டெவலப்பர் சேவை"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "డెవలపర్ సర్వీస్"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "บริการนักพัฒนา"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Geliştirici Servisi"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Служба розробника"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ڈیولپر سروس"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Dịch vụ nhà phát triển"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "開發者服務"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "开发者服务"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "開發者服務"
+          }
+        }
+      }
+    },
+    "Doesn’t actually determine your location." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يحدد موقعك فعليًا."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Местоположението Ви всъщност не се определя."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আসলে আপনার লোকেশন নির্ণয় করা হয় না।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En realitat no determina la teva ubicació."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha se ve skutečnosti nezjišťuje."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestemmer ikke din lokalitet i praksis."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ermittelt deinen Standort nicht wirklich."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν προσδιορίζει στην πραγματικότητα την τοποθεσία σας."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No determina tu ubicación realmente."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En realidad no determina tu ubicación."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei varsinaisesti määritä sijaintiasi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne détermine pas réellement votre position."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne détermine pas réellement votre position."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "વાસ્તવમાં તમારું સ્થાન નક્કી કરવામાં આવતું નથી."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא מאתר בפועל את מיקומך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वास्तव में आपकी लोकेशन का पता नहीं लगाया जाता।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapravo ne određuje vašu lokaciju."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valójában nem határozza meg a helyzetét."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak benar-benar menentukan lokasi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non rileva effettivamente la tua posizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実際に測位を行うわけではありません。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Орналасуыңызды іс жүзінде анықтамайды."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನಿಜವಾಗಿಯೂ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ನಿರ್ಧರಿಸುವುದಿಲ್ಲ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제로 위치를 측정하지는 않습니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iš tikrųjų jūsų vietovės nenustato."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "യഥാർത്ഥത്തിൽ നിങ്ങളുടെ ലൊക്കേഷൻ നിർണ്ണയിക്കുന്നില്ല."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रत्यक्षात तुमचे स्थान निश्चित केले जात नाही."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak benar-benar menentukan lokasi anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fastslår egentlig ikke posisjonen din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bepaalt je locatie niet daadwerkelijk."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ପ୍ରକୃତରେ ଆପଣଙ୍କ ଲୋକେଶନ୍ ନିର୍ଦ୍ଧାରଣ କରାଯାଏ ନାହିଁ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਅਸਲ ਵਿੱਚ ਤੁਹਾਡਾ ਟਿਕਾਣਾ ਪਤਾ ਨਹੀਂ ਲਗਾਇਆ ਜਾਂਦਾ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W rzeczywistości nie ustala Twojego położenia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não determina sua localização de fato."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não determina realmente a sua localização."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu determină efectiv locația."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактическое определение геопозиции не выполняется."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V skutočnosti vašu polohu nezisťuje."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejansko ne določa vaše lokacije."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fastställer inte din plats i praktiken."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உண்மையில் உங்கள் இருப்பிடத்தைக் கண்டறியாது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నిజానికి మీ లొకేషన్‌ను గుర్తించదు."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ได้ระบุตำแหน่งที่ตั้งของคุณจริง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumunuzu gerçekte belirlemez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактично не визначає вашу локацію."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "درحقیقت آپ کا مقام معلوم نہیں کیا جاتا۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thực sự xác định vị trí của bạn."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並不會真的取得你的位置。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "并不会真的确定你的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並不會真的取得你的位置。"
           }
         }
       }
@@ -26236,7 +26540,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入配對檔案…"
+            "value" : "輸入配對檔案⋯"
           }
         },
         "zh-Hans" : {
@@ -28093,85 +28397,85 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "لاحقًا"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "По-късно"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "পরে"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Més tard"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Později"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Senere"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Später"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Αργότερα"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Más tarde"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Más tarde"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Myöhemmin"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Plus tard"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Plus tard"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "પછીથી"
           }
         },
@@ -28183,169 +28487,169 @@
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "बाद में"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kasnije"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Később"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nanti"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Più tardi"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "あとで"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Кейінірек"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ನಂತರ"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "나중에"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Vėliau"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "പിന്നീട്"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "नंतर"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kemudian"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Senere"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Later"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ପରେ"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਬਾਅਦ ਵਿੱਚ"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Później"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Mais Tarde"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Mais tarde"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Mai târziu"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Позже"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Neskôr"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Pozneje"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Senare"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "பிறகு"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "తర్వాత"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ภายหลัง"
           }
         },
@@ -28357,25 +28661,25 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Пізніше"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "بعد میں"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Để sau"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "稍後"
           }
         },
@@ -28387,7 +28691,7 @@
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "稍後"
           }
         }
@@ -30239,301 +30543,301 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "تسجيل الخروج"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Изход"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "লগ আউট করুন"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tanca la sessió"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Odhlásit se"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Log ud"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Abmelden"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Αποσύνδεση"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Cerrar sesión"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Cerrar sesión"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kirjaudu ulos"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Se déconnecter"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Se déconnecter"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "લૉગ આઉટ કરો"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "התנתקות"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "लॉग आउट करें"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Odjava"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kijelentkezés"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Keluar"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Esci"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ログアウト"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Шығу"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಲಾಗ್ ಔಟ್ ಮಾಡಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "로그아웃"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Atsijungti"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ലോഗൗട്ട് ചെയ്യൂ"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "लॉग आउट करा"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Log Keluar"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Logg av"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Log uit"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ଲଗ୍ ଆଉଟ୍ କରନ୍ତୁ"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਲੌਗ-ਆਊਟ ਕਰੋ"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Wyloguj się"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Encerrar Sessão"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Terminar sessão"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Deconectați-vă"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Выйти"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Odhlásiť sa"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Odjava"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Logga ut"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "வெளியேறு"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "లాగ్ అవుట్ చేయండి"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ออกจากระบบ"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Çıkış Yap"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Вийти"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "لاگ آؤٹ کریں"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Đăng xuất"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "登出"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "退出登录"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "登出"
           }
         }
@@ -32069,301 +32373,301 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "الشبكة"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Мрежа"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "নেটওয়ার্ক"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Xarxa"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Síť"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Netværk"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Netzwerk"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Δίκτυο"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Red"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Red"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Verkko"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Réseau"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Réseau"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "નેટવર્ક"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "רשת"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "नेटवर्क"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Mreža"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Hálózat"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Jaringan"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rete"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ネットワーク"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Желі"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ನೆಟ್‌ವರ್ಕ್"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "네트워크"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tinklas"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "നെറ്റ്‌വർക്ക്"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "नेटवर्क"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rangkaian"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nettverk"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Netwerk"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ନେଟ୍‌ୱର୍କ୍"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਨੈੱਟਵਰਕ"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Sieć"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rede"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rede"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rețea"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Сеть"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Sieť"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Omrežje"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nätverk"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "நெட்வொர்க்"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "నెట్‌వర్క్"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "เครือข่าย"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ağ"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Мережа"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "نیٹ ورک"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Mạng"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "網絡"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "网络"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "網路"
           }
         }
@@ -35109,301 +35413,301 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplet الرسمية"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Официални Swiplet"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "অফিসিয়াল Swiplet"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplets oficials"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Oficiální Swiplety"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Officielle Swiplets"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Offizielle Swiplets"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Επίσημα Swiplet"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplets oficiales"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplets oficiales"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Viralliset Swipletit"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplets officiels"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplets officiels"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "અધિકૃત Swiplet"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "מאגר ה-Swiplet הרשמי"
+            "state" : "translated",
+            "value" : "‏Swiplet רשמיים"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "आधिकारिक Swiplet"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Službeni Swiplets"
+            "state" : "translated",
+            "value" : "Službeni Swipleti"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Hivatalos Swiplet-gyűjtemény"
+            "state" : "translated",
+            "value" : "Hivatalos Swipletek"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplet Resmi"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplet ufficiali"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "公式Swiplet"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ресми Swiplet"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಅಧಿಕೃತ Swiplet"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "공식 Swiplet"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Oficiali „Swiplet” saugykla"
+            "state" : "translated",
+            "value" : "Oficialūs „Swiplet”"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ഔദ്യോഗിക Swiplet"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "अधिकृत Swiplet"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplet Rasmi"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Offisielle Swiplets"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Officiële Swiplets"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ଆଧିକାରିକ Swiplet"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਅਧਿਕਾਰਤ Swiplet"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Oficjalne Swiplety"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplets Oficiais"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplets oficiais"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplet-uri oficiale"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Официальные Swiplet"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Oficiálne Swiplets"
+            "state" : "translated",
+            "value" : "Oficiálne Swiplety"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Uradni Swiplets"
+            "state" : "translated",
+            "value" : "Uradni Swipleti"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Officiella Swiplets"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "அதிகாரப்பூர்வ Swiplet"
+            "state" : "translated",
+            "value" : "அதிகாரப்பூர்வ Swipletகள்"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "అధికారిక Swiplet"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplet อย่างเป็นทางการ"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Resmi Swiplet’ler"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Офіційні Swiplet"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "آفیشل Swiplet"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swiplet chính thức"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "官方 Swiplet"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "官方 Swiplet"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "官方 Swiplet"
           }
         }
@@ -40909,301 +41213,301 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "يوفر Swipt API وMCP لشبكة Tailscale لديك."
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Предоставя достъп до Swipt API и MCP във Вашата Tailscale мрежа."
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "আপনার Tailscale নেটওয়ার্কে Swipt API এবং MCP প্রদান করে।"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Proporciona Swipt API i MCP a la teva xarxa de Tailscale."
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Zpřístupňuje Swipt API a MCP ve vaší Tailscale síti."
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Gør Swipt API og MCP tilgængelige på dit Tailscale-netværk."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Stellt die Swipt API und MCP in deinem Tailscale-Netzwerk bereit."
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Παρέχει το Swipt API και το MCP στο δίκτυο Tailscale σας."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Proporciona Swipt API y MCP a tu red de Tailscale."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Proporciona Swipt API y MCP a tu red de Tailscale."
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tarjoaa Swipt API:n ja MCP:n Tailscale-verkkoosi."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Fournit Swipt API et MCP à votre réseau Tailscale."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Fournit Swipt API et MCP à votre réseau Tailscale."
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "તમારા Tailscale નેટવર્કને Swipt API અને MCP પૂરાં પાડે છે."
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "מספק את Swipt API ואת MCP ברשת Tailscale."
+            "state" : "translated",
+            "value" : "מספק את Swipt API ואת MCP ברשת Tailscale שלך."
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "आपके Tailscale नेटवर्क को Swipt API और MCP उपलब्ध कराता है।"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Pruža Swipt API i MCP na vašoj Tailscale mreži."
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "A Swipt API és az MCP elérhetővé válik az Ön Tailscale-hálózatán."
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Menyediakan Swipt API dan MCP ke jaringan Tailscale Anda."
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Fornisce Swipt API e MCP alla tua rete Tailscale."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt APIとMCPをTailscaleネットワークに提供します。"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt API және MCP қызметтерін Tailscale желіңізге ұсынады."
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ನಿಮ್ಮ Tailscale ನೆಟ್‌ವರ್ಕ್‌ಗೆ Swipt API ಮತ್ತು MCP ಅನ್ನು ಒದಗಿಸುತ್ತದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tailscale 네트워크에 Swipt API 및 MCP를 제공합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Teikia „Swipt API” ir MCP jūsų „Tailscale” tinkle."
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "നിങ്ങളുടെ Tailscale നെറ്റ്‌വർക്കിലേക്ക് Swipt API-യും MCP-യും നൽകുന്നു."
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "तुमच्या Tailscale नेटवर्कला Swipt API आणि MCP उपलब्ध करून देते."
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Menyediakan Swipt API dan MCP kepada rangkaian Tailscale anda."
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Gjør Swipt API og MCP tilgjengelig på Tailscale-nettverket."
+            "state" : "translated",
+            "value" : "Gjør Swipt API og MCP tilgjengelig på Tailscale-nettverket ditt."
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Biedt de Swipt API en MCP aan op je Tailscale-netwerk."
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ଆପଣଙ୍କ Tailscale ନେଟ୍‌ୱର୍କ୍‌କୁ Swipt API ଓ MCP ପ୍ରଦାନ କରେ।"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਤੁਹਾਡੇ Tailscale ਨੈੱਟਵਰਕ ਨੂੰ Swipt API ਅਤੇ MCP ਮੁਹੱਈਆ ਕਰਵਾਉਂਦਾ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Udostępnia Swipt API i MCP w Twojej sieci Tailscale."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Disponibiliza a Swipt API e o MCP na sua rede Tailscale."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Disponibiliza a Swipt API e o MCP na sua rede Tailscale."
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Oferă Swipt API și MCP în rețeaua dvs. Tailscale."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Открывает доступ к Swipt API и MCP в Вашей сети Tailscale."
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Sprístupňuje Swipt API a MCP vo vašej sieti Tailscale."
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ponuja Swipt API in MCP v vašem omrežju Tailscale."
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Gör Swipt API och MCP tillgängliga i ditt Tailscale-nätverk."
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "உங்கள் Tailscale நெட்வொர்க்கிற்கு Swipt API, MCP ஆகியவற்றை வழங்குகிறது."
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "మీ Tailscale నెట్‌వర్క్‌కు Swipt API, MCPలను అందిస్తుంది."
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ให้บริการ Swipt API และ MCP แก่เครือข่าย Tailscale ของคุณ"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt API’yi ve MCP’yi Tailscale ağınıza sunar."
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Відкриває доступ до Swipt API та MCP у мережі Tailscale."
+            "state" : "translated",
+            "value" : "Відкриває доступ до Swipt API та MCP у вашій мережі Tailscale."
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "آپ کے Tailscale نیٹ ورک کو Swipt API اور MCP فراہم کرتا ہے۔"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Cung cấp Swipt API và MCP cho mạng Tailscale của bạn."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "向你的 Tailscale 網絡提供 Swipt API 和 MCP。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "向你的 Tailscale 网络提供 Swipt API 和 MCP。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "向你的 Tailscale 網路提供 Swipt API 和 MCP。"
           }
         }
@@ -43061,301 +43365,301 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "يتطلب نظام iOS 27.2."
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Изисква iOS 27.2."
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 প্রয়োজন।"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Requereix l’iOS 27.2."
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Vyžaduje iOS 27.2."
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kræver iOS 27.2."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Erfordert iOS 27.2."
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Απαιτεί iOS 27.2."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Requiere iOS 27.2."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Requiere iOS 27.2."
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Vaatii iOS 27.2:n."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nécessite iOS 27.2."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nécessite iOS 27.2."
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 જરૂરી છે."
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "נדרש iOS 27.2."
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 आवश्यक है।"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Zahtijeva iOS 27.2."
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 verziót igényel."
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Memerlukan iOS 27.2."
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Richiede iOS 27.2."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2が必要です。"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 қажет."
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 ಅಗತ್ಯವಿದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2가 필요합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Reikia „iOS 27.2”."
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 ആവശ്യമാണ്."
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 आवश्यक आहे."
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Memerlukan iOS 27.2."
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Krever iOS 27.2."
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Vereist iOS 27.2."
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 ଆବଶ୍ୟକ।"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 ਲੋੜੀਂਦਾ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Wymaga systemu iOS 27.2."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Requer o iOS 27.2."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Requer o iOS 27.2."
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Necesită iOS 27.2."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Требуется iOS 27.2."
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Vyžaduje iOS 27.2."
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Zahteva različico iOS 27.2."
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Kräver iOS 27.2."
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 தேவை."
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 అవసరం."
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ต้องใช้ iOS 27.2"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "iOS 27.2 gerekir."
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Потрібна iOS 27.2."
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "‏iOS 27.2 درکار ہے۔"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Yêu cầu iOS 27.2."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "需要 iOS 27.2。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "需要 iOS 27.2。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "需要 iOS 27.2。"
           }
         }
@@ -43365,289 +43669,289 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "إعادة التشغيل"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Рестартирай"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "রিস্টার্ট করুন"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Reinicia"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Restartovat"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Start igen"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Neu starten"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Επανεκκίνηση"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Reiniciar"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Reiniciar"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Käynnistä uudelleen"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Redémarrer"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Redémarrer"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "રીસ્ટાર્ટ કરો"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "הפעלה מחדש"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "रीस्टार्ट करें"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ponovno pokreni"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Újraindítás"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Mulai Ulang"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Riavvia"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "再起動"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Қайта іске қосу"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಮರುಪ್ರಾರಂಭಿಸಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "재시작"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Paleisti iš naujo"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "റീസ്റ്റാർട്ട് ചെയ്യൂ"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "रीस्टार्ट करा"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Mula Semula"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Start på nytt"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Herstart"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ରିଷ୍ଟାର୍ଟ୍ କରନ୍ତୁ"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਮੁੜ-ਸ਼ੁਰੂ ਕਰੋ"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Uruchom ponownie"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Reiniciar"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Reiniciar"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Reporniți"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Перезапустить"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Reštartovať"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Znova zaženi"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Starta om"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "மீண்டும் தொடங்கு"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "రీస్టార్ట్ చేయండి"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "เริ่มใหม่"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Yeniden Başlat"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Перезапустити"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ری اسٹارٹ کریں"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Khởi động lại"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "重新啟動"
           }
         },
@@ -43659,7 +43963,7 @@
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "重新啟動"
           }
         }
@@ -46715,301 +47019,301 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "الإعدادات…"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Настройки…"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "সেটিংস…"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Configuració…"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nastavení…"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Indstillinger…"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Einstellungen …"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ρυθμίσεις…"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ajustes…"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Configuración…"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Asetukset…"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Réglages…"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Réglages…"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "સેટિંગ્સ…"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "הגדרות…"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "सेटिंग…"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Postavke…"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Beállítások…"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Pengaturan…"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Impostazioni…"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "設定…"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Реттеулер…"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಸೆಟ್ಟಿಂಗ್ಸ್…"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "설정…"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nustatymai…"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ക്രമീകരണം…"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "सेटिंग…"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Seting…"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Innstillinger…"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Instellingen…"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ସେଟିଂସ୍…"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਸੈਟਿੰਗਾਂ…"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ustawienia…"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ajustes…"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Definições…"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Configurări…"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Настройки…"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nastavenia…"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nastavitve …"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Inställningar…"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "அமைப்புகள்…"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "సెట్టింగ్స్…"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "การตั้งค่า…"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ayarlar…"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Параметри…"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "سیٹنگ…"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Cài đặt…"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "設定⋯"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "设置…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "設定⋯"
           }
         }
@@ -51901,302 +52205,302 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "لا يتوقف Swipt عن العمل إلا عند استخدام البيانات الخلوية، وذلك بسبب القيود التي تفرضها Apple على خدمات المطور."
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt спира да работи само при мобилни данни заради ограниченията на Apple за услугите за разработчици."
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "শুধু মোবাইল ডেটা ব্যবহার করলেই Swipt কাজ করা বন্ধ করে, কারণ Apple ডেভেলপার পরিষেবাগুলির উপর বিধিনিষেধ আরোপ করে।"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "L’app Swipt només deixa de funcionar amb dades mòbils, a causa de les restriccions d’Apple als serveis de desenvolupador."
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Aplikace Swipt přestává fungovat jen na mobilních datech, a to kvůli omezením vývojářských služeb ze strany společnosti Apple."
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt holder kun op med at virke på mobildata på grund af Apples begrænsninger af udviklertjenester."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Nur über mobile Daten funktioniert Swipt nicht, da Apple die Entwicklerdienste einschränkt."
+            "state" : "translated",
+            "value" : "Wegen Apples Einschränkungen für Entwicklerdienste funktioniert Swipt nur über mobile Daten nicht."
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Το Swipt σταματά να λειτουργεί μόνο με δεδομένα κινητού δικτύου, λόγω των περιορισμών της Apple στις υπηρεσίες προγραμματιστή."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt solo deja de funcionar con datos móviles, debido a las restricciones de Apple sobre los servicios de desarrollador."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt solo deja de funcionar con datos celulares, debido a las restricciones de Apple sobre los servicios de desarrollador."
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt lakkaa toimimasta vain mobiilidataa käytettäessä, koska Apple rajoittaa kehittäjäpalveluita."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Swipt cesse de fonctionner uniquement avec les données cellulaires, en raison des restrictions d’Apple sur les services de développeur."
+            "state" : "translated",
+            "value" : "Seules les données cellulaires ne sont pas prises en charge par Swipt, en raison des restrictions d’Apple sur les services de développeur."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "L’app Swipt cesse de fonctionner uniquement avec les données cellulaires, en raison des restrictions d’Apple sur les services de développeur."
+            "state" : "translated",
+            "value" : "Seules les données cellulaires ne sont pas prises en charge par l’app Swipt, en raison des restrictions d’Apple sur les services de développeur."
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "માત્ર મોબાઇલ ડેટા પર જ Swipt કામ કરવાનું બંધ કરે છે, કારણ કે Apple ડેવલપર સેવાઓ પર પ્રતિબંધો મૂકે છે."
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "רק בשימוש בנתונים סלולריים Swipt מפסיק לפעול, בגלל ההגבלות של Apple על שירותי המפתחים."
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "केवल मोबाइल डेटा पर Swipt काम करना बंद कर देता है, क्योंकि Apple डेवलपर सेवाओं पर प्रतिबंध लगाता है।"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Aplikacija Swipt prestaje raditi samo na mobilnim podacima zbog ograničenja tvrtke Apple za usluge za programere."
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "A Swipt csak mobiladat-kapcsolaton nem működik, mert az Apple korlátozza a fejlesztői szolgáltatásokat."
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt hanya berhenti berfungsi saat menggunakan data seluler, karena pembatasan Apple pada layanan pengembang."
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt smette di funzionare solo con i dati cellulare, a causa delle restrizioni di Apple sui servizi per sviluppatori."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Swiptが動作しなくなるのはモバイルデータ通信の使用時のみです。これは、デベロッパサービスに対するAppleの制限によるものです。"
+            "state" : "translated",
+            "value" : "デベロッパサービスに対するAppleの制限により、Swiptはモバイルデータ通信の使用時のみ動作しません。"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt тек ұялы деректерді пайдаланғанда ғана жұмысын тоқтатады, себебі Apple әзірлеуші қызметтеріне шектеу қояды."
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಮೊಬೈಲ್ ಡೇಟಾದಲ್ಲಿ ಮಾತ್ರ Swipt ಆ್ಯಪ್ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ, ಏಕೆಂದರೆ Apple ಡೆವಲಪರ್ ಸೇವೆಗಳ ಮೇಲೆ ನಿರ್ಬಂಧಗಳನ್ನು ವಿಧಿಸುತ್ತದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Swipt는 셀룰러 데이터 사용 시에만 작동하지 않습니다. 이는 개발자 서비스에 대한 Apple의 제한 때문입니다."
+            "state" : "translated",
+            "value" : "개발자 서비스에 대한 Apple의 제한으로 인해 Swipt는 셀룰러 데이터에서만 작동하지 않습니다."
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "„Swipt” nustoja veikti tik naudojant mobiliojo ryšio duomenis dėl „Apple” taikomų kūrėjo paslaugų apribojimų."
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "മൊബൈൽ ഡാറ്റയിൽ മാത്രമാണ് Swipt പ്രവർത്തിക്കാത്തത്, ഡെവലപ്പർ സർവീസുകളിൽ Apple ഏർപ്പെടുത്തിയ നിയന്ത്രണങ്ങളാണ് ഇതിന് കാരണം."
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "केवळ मोबाइल डेटावर Swipt काम करणे थांबवते, कारण Apple डेव्हलपर सेवांवर निर्बंध घालते."
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt hanya berhenti berfungsi apabila menggunakan data selular, disebabkan sekatan Apple pada perkhidmatan pembangun."
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt slutter bare å virke på mobildata, på grunn av Apples begrensninger på utviklertjenester."
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt werkt alleen niet via mobiele data, vanwege de beperkingen van Apple op ontwikkelaarsdiensten."
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "କେବଳ ମୋବାଇଲ୍ ଡାଟାରେ Swipt କାମ କରିବା ବନ୍ଦ କରିଦିଏ, କାରଣ Apple ଡେଭଲପର୍ ସେବା ଉପରେ ପ୍ରତିବନ୍ଧକ ଲଗାଇଛି।"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਸਿਰਫ਼ ਮੋਬਾਈਲ ਡਾਟਾ 'ਤੇ ਹੀ Swipt ਕੰਮ ਕਰਨਾ ਬੰਦ ਕਰਦੀ ਹੈ, ਕਿਉਂਕਿ Apple ਡਿਵੈਲਪਰ ਸੇਵਾਵਾਂ 'ਤੇ ਪਾਬੰਦੀਆਂ ਲਗਾਉਂਦਾ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Aplikacja Swipt przestaje działać tylko podczas korzystania z danych komórkowych, z powodu ograniczeń nakładanych przez Apple na usługi deweloperskie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "O Swipt só deixa de funcionar com dados celulares, devido às restrições da Apple aos serviços de desenvolvedor."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "O Swipt só deixa de funcionar com dados móveis, devido às restrições da Apple aos serviços de programador."
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Aplicația Swipt încetează să funcționeze doar când se folosesc date celulare, din cauza restricțiilor impuse de Apple asupra serviciilor pentru dezvoltatori."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt не работает только при использовании сотовых данных из-за ограничений Apple на службы разработчика."
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Apka Swipt prestáva fungovať iba pri používaní mobilných dát, a to pre obmedzenia vývojárskych služieb zo strany spoločnosti Apple."
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Aplikacija Swipt preneha delovati samo pri uporabi mobilnih podatkov, in sicer zaradi omejitev, ki jih Apple uvaja za storitve za razvijalce."
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt slutar bara fungera på mobildata, på grund av Apples begränsningar för utvecklartjänster."
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "மொபைல் டேட்டாவில் மட்டுமே Swipt வேலை செய்வதை நிறுத்துகிறது, ஏனெனில் டெவலப்பர் சேவைகளுக்கு Apple கட்டுப்பாடுகளை விதிக்கிறது."
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "మొబైల్ డేటాలో మాత్రమే Swipt పని చేయడం ఆగిపోతుంది, ఎందుకంటే డెవలపర్ సర్వీస్‌లపై Apple పరిమితులు విధిస్తుంది."
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt จะหยุดทำงานเฉพาะเมื่อใช้ข้อมูลเซลลูลาร์เท่านั้น เนื่องจากข้อจำกัดของ Apple เกี่ยวกับบริการนักพัฒนา"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt, Apple’ın geliştirici servislerine getirdiği kısıtlamalar nedeniyle yalnızca hücresel veri kullanılırken çalışmaz."
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Програма Swipt перестає працювати лише під час використання стільникових даних через обмеження Apple на служби розробника."
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "صرف موبائل ڈیٹا پر Swipt کام کرنا بند کر دیتا ہے، کیونکہ Apple ڈیولپر سروسز پر پابندیاں لگاتا ہے۔"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Swipt chỉ ngừng hoạt động khi dùng dữ liệu di động, do Apple hạn chế các dịch vụ nhà phát triển."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "只有使用流動數據時，Swipt 才無法運作，這是由於 Apple 對開發者服務的限制。"
+            "state" : "translated",
+            "value" : "由於 Apple 對開發者服務的限制，Swipt 只有在使用流動數據時無法運作。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "只有当使用移动数据时，Swipt 无法工作，这是由于 Apple 对开发者服务的限制。"
+            "state" : "translated",
+            "value" : "受 Apple 对开发者服务的限制，Swipt 仅在使用蜂窝数据时无法工作。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "只有使用行動數據時，Swipt 才無法運作，這是由於 Apple 對開發者服務的限制。"
+            "state" : "translated",
+            "value" : "由於 Apple 對開發者服務的限制，Swipt 只有在使用行動數據時無法運作。"
           }
         }
       }
@@ -55541,310 +55845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存庫傳回了另一個 Swiplet。"
-          }
-        }
-      }
-    },
-    "The status bar shows that location is in use." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "يشير شريط الحالة إلى أن الموقع قيد الاستخدام."
-          }
-        },
-        "bg" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Лентата на състоянието показва, че се използва местоположение."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "স্ট্যাটাস বারে দেখা যায় যে লোকেশন ব্যবহার করা হচ্ছে।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "La barra d’estat indica que s’està utilitzant la ubicació."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Stavový řádek ukazuje, že se používá poloha."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Statuslinjen viser, at lokaliteten bruges."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "In der Statusleiste wird angezeigt, dass der Standort verwendet wird."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Η γραμμή κατάστασης δείχνει ότι χρησιμοποιείται η τοποθεσία."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "La barra de estado indica que se está usando la localización."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "La barra de estado indica que se está usando la ubicación."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Tilapalkissa näkyy, että sijaintia käytetään."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "La barre d’état indique que la localisation est utilisée."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "La barre d’état indique que la localisation est utilisée."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "સ્ટેટસ બારમાં દેખાય છે કે સ્થાનનો ઉપયોગ થઈ રહ્યો છે."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "שורת המצב מציינת שהמיקום נמצא בשימוש."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "स्टेटस बार में दिखता है कि लोकेशन का उपयोग हो रहा है।"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Statusna traka prikazuje da se upotrebljava lokacija."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Az állapotsor jelzi, hogy a helymeghatározás használatban van."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Bar status menunjukkan bahwa lokasi sedang digunakan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "La barra di stato indica che la posizione è in uso."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "位置情報が使用中であることがステータスバーに表示されます。"
-          }
-        },
-        "kk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Күй жолағында орналасудың пайдаланылып жатқаны көрсетіледі."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ಸ್ಥಳ ಬಳಕೆಯಲ್ಲಿದೆ ಎಂದು ಸ್ಟೇಟಸ್ ಬಾರ್‌ನಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "상태 막대에 위치 사용 중 표시가 나타납니다."
-          }
-        },
-        "lt" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Būsenos juostoje rodoma, kad naudojama vietovė."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ലൊക്കേഷൻ ഉപയോഗത്തിലാണെന്ന് സ്റ്റാറ്റസ് ബാറിൽ കാണിക്കുന്നു."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "स्टेटस बारमध्ये स्थान वापरले जात असल्याचे दिसते."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Bar status menunjukkan bahawa lokasi sedang digunakan."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Statuslinjen viser at posisjonen er i bruk."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "In de statusbalk is te zien dat de locatie wordt gebruikt."
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ଷ୍ଟାଟସ୍ ବାର୍‌ରେ ଦେଖାଯାଏ ଯେ ଲୋକେଶନ୍ ବ୍ୟବହାର କରାଯାଉଛି।"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ਸਟੇਟਸ ਬਾਰ ਵਿੱਚ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ ਕਿ ਟਿਕਾਣੇ ਦੀ ਵਰਤੋਂ ਹੋ ਰਹੀ ਹੈ।"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Na pasku statusu widać, że lokalizacja jest używana."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "A barra de status indica que a localização está em uso."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "A barra de estado indica que a localização está a ser usada."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Bara de stare arată că localizarea este utilizată."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "В строке состояния отображается, что используется геопозиция."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Stavový riadok zobrazuje, že sa používa poloha."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Vrstica stanja prikazuje, da se uporablja lokacija."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Statusfältet visar att platsen används."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "நிலைப் பட்டியில் இருப்பிடம் பயன்பாட்டில் உள்ளது எனக் காட்டப்படும்."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "లొకేషన్ ఉపయోగంలో ఉందని స్టేటస్ బార్‌లో కనిపిస్తుంది."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "แถบสถานะจะแสดงว่ากำลังใช้ตำแหน่งที่ตั้งอยู่"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Durum çubuğu konumun kullanıldığını gösterir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "У рядку стану показано, що використовується локація."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "اسٹیٹس بار میں دکھایا جاتا ہے کہ مقام استعمال ہو رہا ہے۔"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Thanh trạng thái cho biết vị trí đang được sử dụng."
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "會在狀態列提示正在使用位置。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "会在状态栏提示正在使用位置。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "會在狀態列提示正在使用位置。"
           }
         }
       }
@@ -60437,301 +60437,301 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "شبكة غير مدعومة"
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Неподдържана мрежа"
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "অসমর্থিত নেটওয়ার্ক"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Xarxa no compatible"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nepodporovaná síť"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Netværket understøttes ikke"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nicht unterstütztes Netzwerk"
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Μη υποστηριζόμενο δίκτυο"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Red no compatible"
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Red no compatible"
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Verkkoa ei tueta"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Réseau non pris en charge"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Réseau non pris en charge"
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "નેટવર્ક સપોર્ટેડ નથી"
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "רשת לא נתמכת"
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "असमर्थित नेटवर्क"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nepodržana mreža"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nem támogatott hálózat"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Jaringan Tidak Didukung"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rete non supportata"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "未対応のネットワーク"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Қолдау көрсетілмейтін желі"
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ಬೆಂಬಲವಿಲ್ಲದ ನೆಟ್‌ವರ್ಕ್"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "지원되지 않는 네트워크"
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nepalaikomas tinklas"
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "പിന്തുണയില്ലാത്ത നെറ്റ്‌വർക്ക്"
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "सपोर्ट नसलेले नेटवर्क"
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rangkaian Tidak Disokong"
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nettverket støttes ikke"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Niet-ondersteund netwerk"
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ଅସମର୍ଥିତ ନେଟ୍‌ୱର୍କ୍"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਅਸਮਰਥਿਤ ਨੈੱਟਵਰਕ"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nieobsługiwana sieć"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rede incompatível"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rede incompatível"
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Rețea neacceptată"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Неподдерживаемая сеть"
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nepodporovaná sieť"
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nepodprto omrežje"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Nätverket stöds inte"
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ஆதரிக்கப்படாத நெட்வொர்க்"
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "సపోర్ట్ చేయని నెట్‌వర్క్"
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "เครือข่ายที่ไม่รองรับ"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Desteklenmeyen Ağ"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Непідтримувана мережа"
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "غیر تعاون یافتہ نیٹ ورک"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Mạng không được hỗ trợ"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "不支援的網絡"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "不支持的网络"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "不支援的網路"
           }
         }
@@ -65015,301 +65015,301 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "في انتظار موافقة مسؤول شبكة Tailscale لديك على هذا الجهاز."
           }
         },
         "bg" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Изчакване администратор на Вашата Tailscale мрежа да одобри това устройство."
           }
         },
         "bn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "আপনার Tailscale নেটওয়ার্কের কোনো অ্যাডমিনের এই ডিভাইসটি অনুমোদন করার জন্য অপেক্ষা করা হচ্ছে।"
           }
         },
         "ca" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Esperant que l’administració de la teva xarxa de Tailscale aprovi aquest dispositiu."
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Čekání, až toto zařízení schválí správce vaší Tailscale sítě."
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Venter på, at en administrator af dit Tailscale-netværk godkender denne enhed."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Warten, bis dieses Gerät von den Admins deines Tailscale-Netzwerks genehmigt wird."
+            "state" : "translated",
+            "value" : "Warten auf die Genehmigung dieses Geräts durch einen Admin deines Tailscale-Netzwerks."
           }
         },
         "el" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Αναμονή για έγκριση αυτής της συσκευής από διαχειριστή του δικτύου Tailscale σας."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Esperando a que un administrador de tu red de Tailscale apruebe este dispositivo."
           }
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Esperando a que un administrador de tu red de Tailscale apruebe este dispositivo."
           }
         },
         "fi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Odotetaan, että Tailscale-verkkosi ylläpitäjä hyväksyy tämän laitteen."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "En attente de l’approbation de cet appareil par un administrateur de votre réseau Tailscale."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "En attente de l’approbation de cet appareil par un administrateur de votre réseau Tailscale."
           }
         },
         "gu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "તમારા Tailscale નેટવર્કના ઍડમિન આ ડિવાઇસને મંજૂરી આપે તેની રાહ જોવાઈ રહી છે."
           }
         },
         "he" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "בהמתנה לאישור המכשיר הזה על ידי מנהל רשת Tailscale."
+            "state" : "translated",
+            "value" : "בהמתנה לאישור המכשיר הזה על ידי מנהל של רשת Tailscale שלך."
           }
         },
         "hi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "आपके Tailscale नेटवर्क के एडमिन की ओर से इस डिवाइस को मंज़ूरी मिलने की प्रतीक्षा की जा रही है।"
           }
         },
         "hr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Čekanje da administrator vaše Tailscale mreže odobri ovaj uređaj."
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Várakozás arra, hogy az Ön Tailscale-hálózatának egyik rendszergazdája jóváhagyja ezt az eszközt."
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Menunggu admin jaringan Tailscale Anda menyetujui perangkat ini."
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "In attesa dell’approvazione di questo dispositivo da parte di chi amministra la tua rete Tailscale."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tailscaleネットワークの管理者によるこのデバイスの承認を待機中です。"
           }
         },
         "kk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tailscale желіңіздің әкімшісі осы құрылғыны мақұлдауы күтілуде."
           }
         },
         "kn" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ನಿಮ್ಮ Tailscale ನೆಟ್‌ವರ್ಕ್‌ನ ಆ್ಯಡ್ಮಿನ್ ಈ ಸಾಧನವನ್ನು ಅನುಮೋದಿಸುವುದಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tailscale 네트워크 관리자가 이 기기를 승인할 때까지 기다리는 중입니다."
           }
         },
         "lt" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Laukiama, kol jūsų „Tailscale” tinklo administratorius patvirtins šį įrenginį."
           }
         },
         "ml" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "നിങ്ങളുടെ Tailscale നെറ്റ്‌വർക്കിന്റെ അഡ്‌മിൻ ഈ ഡിവൈസ് അംഗീകരിക്കുന്നതിനായി കാത്തിരിക്കുന്നു."
           }
         },
         "mr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "तुमच्या Tailscale नेटवर्कच्या ॲडमिनने हे डिव्हाइस मंजूर करण्याची प्रतीक्षा करत आहे."
           }
         },
         "ms" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Menunggu pentadbir rangkaian Tailscale anda meluluskan peranti ini."
           }
         },
         "nb" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Venter på at en administrator av Tailscale-nettverket godkjenner denne enheten."
+            "state" : "translated",
+            "value" : "Venter på at en administrator av Tailscale-nettverket ditt godkjenner denne enheten."
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Wachten tot een beheerder van je Tailscale-netwerk dit apparaat goedkeurt."
           }
         },
         "or" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ଆପଣଙ୍କ Tailscale ନେଟ୍‌ୱର୍କ୍‌ର ଆଡ୍‌ମିନ୍ ଏହି ଡିଭାଇସ୍‌କୁ ଅନୁମୋଦନ କରିବା ପାଇଁ ଅପେକ୍ଷା କରାଯାଉଛି।"
           }
         },
         "pa" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "ਤੁਹਾਡੇ Tailscale ਨੈੱਟਵਰਕ ਦੇ ਐਡਮਿਨ ਵੱਲੋਂ ਇਸ ਡਿਵਾਈਸ ਨੂੰ ਮਨਜ਼ੂਰੀ ਦਿੱਤੇ ਜਾਣ ਦੀ ਉਡੀਕ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Oczekiwanie, aż administrator Twojej sieci Tailscale zatwierdzi to urządzenie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Aguardando a aprovação deste dispositivo por um administrador da sua rede Tailscale."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "A aguardar a aprovação deste dispositivo por um administrador da sua rede Tailscale."
           }
         },
         "ro" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Se așteaptă ca un administrator al rețelei dvs. Tailscale să aprobe acest dispozitiv."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Ожидание одобрения этого устройства администратором Вашей сети Tailscale."
           }
         },
         "sk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Čakanie, kým toto zariadenie schváli správca vašej siete Tailscale."
           }
         },
         "sl" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Čakanje, da skrbnik vašega omrežja Tailscale odobri to napravo."
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Väntar på att en administratör för ditt Tailscale-nätverk godkänner den här enheten."
           }
         },
         "ta" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "உங்கள் Tailscale நெட்வொர்க்கின் நிர்வாகி இந்தச் சாதனத்தை அங்கீகரிப்பதற்காகக் காத்திருக்கிறது."
           }
         },
         "te" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "మీ Tailscale నెట్‌వర్క్ అడ్మిన్ ఈ డివైజ్‌ను ఆమోదించడం కోసం వేచి ఉంది."
           }
         },
         "th" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "กำลังรอให้ผู้ดูแลเครือข่าย Tailscale ของคุณอนุมัติอุปกรณ์นี้"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Tailscale ağınızın bir yöneticisinin bu aygıtı onaylaması bekleniyor."
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Очікування, доки адміністратор мережі Tailscale схвалить цей пристрій."
+            "state" : "translated",
+            "value" : "Очікування, доки адміністратор вашої мережі Tailscale схвалить цей пристрій."
           }
         },
         "ur" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "آپ کے Tailscale نیٹ ورک کے ایڈمن کی طرف سے اس ڈیوائس کو منظور کیے جانے کا انتظار کیا جا رہا ہے۔"
           }
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "Đang chờ quản trị viên mạng Tailscale của bạn phê duyệt thiết bị này."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "正在等待你的 Tailscale 網絡管理員批准此裝置。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "正在等待你的 Tailscale 网络管理员批准此设备。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "正在等待你的 Tailscale 網路管理員核准此裝置。"
           }
         }

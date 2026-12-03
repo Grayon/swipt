@@ -120,7 +120,7 @@
     <string name="swiplets_clear_data">Adatok törlése</string>
     <string name="swiplets_couldnt_clear_data">Nem sikerült törölni az adatokat</string>
     <string name="swiplets_repository">Tároló</string>
-    <string name="swiplets_official">Hivatalos Swiplet-gyűjtemény</string>
+    <string name="swiplets_official">Hivatalos Swipletek</string>
     <string name="swiplets_add_repository">Tároló hozzáadása</string>
     <string name="swiplets_manual">Kézzel</string>
     <string name="swiplets_import_from_file">Importálás fájlból</string>

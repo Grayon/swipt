@@ -120,7 +120,7 @@
     <string name="swiplets_clear_data">Očisti podatke</string>
     <string name="swiplets_couldnt_clear_data">Nije moguće očistiti podatke</string>
     <string name="swiplets_repository">Repozitorij</string>
-    <string name="swiplets_official">Službeni Swiplets</string>
+    <string name="swiplets_official">Službeni Swipleti</string>
     <string name="swiplets_add_repository">Dodaj repozitorij</string>
     <string name="swiplets_manual">Ručno</string>
     <string name="swiplets_import_from_file">Importiraj iz datoteke</string>

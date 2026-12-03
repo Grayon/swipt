@@ -46,7 +46,7 @@
     <string name="developer_log_out">登出</string>
     <string name="developer_cant_log_in">無法登入</string>
     <string name="developer_cant_log_out">無法登出</string>
-    <string name="developer_connecting">正在連線…</string>
+    <string name="developer_connecting">正在連線⋯</string>
     <string name="developer_tailscale_needs_approval">正在等待你的 Tailscale 網路管理員核准此裝置。</string>
     <string name="developer_couldnt_publish">無法發佈 Swipt API</string>
     <string name="privilege_title">權限</string>
@@ -101,7 +101,7 @@
     <string name="swiplets_updates">更新項目</string>
     <string name="swiplets_info">資訊</string>
     <string name="swiplets_share">分享</string>
-    <string name="swiplets_check_for_updates">檢查更新項目…</string>
+    <string name="swiplets_check_for_updates">檢查更新項目⋯</string>
     <string name="swiplets_delete">刪除</string>
     <string name="swiplets_confirm_delete">要刪除「%1$s」嗎？</string>
     <string name="swiplets_outdated">Swiplet 已過時</string>

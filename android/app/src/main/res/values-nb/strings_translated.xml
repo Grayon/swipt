@@ -20,7 +20,7 @@
     <string name="developer_local_network">Lokalt nettverk</string>
     <string name="developer_local_network_description">Gjør Swipt API og MCP tilgjengelig på det lokale nettverket.</string>
     <string name="developer_cloudflare_description">Gjør Swipt API og MCP trygt tilgjengelig på internett via Cloudflare.</string>
-    <string name="developer_tailscale_description">Gjør Swipt API og MCP tilgjengelig på Tailscale-nettverket.</string>
+    <string name="developer_tailscale_description">Gjør Swipt API og MCP tilgjengelig på Tailscale-nettverket ditt.</string>
     <string name="developer_enabled">Aktivert</string>
     <string name="developer_published">Publisert</string>
     <string name="developer_configuration">Konfigurasjon</string>
@@ -47,7 +47,7 @@
     <string name="developer_cant_log_in">Kan ikke logge på</string>
     <string name="developer_cant_log_out">Kan ikke logge av</string>
     <string name="developer_connecting">Kobler til…</string>
-    <string name="developer_tailscale_needs_approval">Venter på at en administrator av Tailscale-nettverket godkjenner denne enheten.</string>
+    <string name="developer_tailscale_needs_approval">Venter på at en administrator av Tailscale-nettverket ditt godkjenner denne enheten.</string>
     <string name="developer_couldnt_publish">Kunne ikke publisere Swipt API</string>
     <string name="privilege_title">Rettigheter</string>
     <string name="privilege_setup_message">Velg hvordan Swipt får tilgangen det trenger for å automatisere denne enheten.</string>

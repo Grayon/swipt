@@ -120,7 +120,7 @@
     <string name="swiplets_clear_data">Vymazať dáta</string>
     <string name="swiplets_couldnt_clear_data">Dáta sa nepodarilo vymazať</string>
     <string name="swiplets_repository">Repozitár</string>
-    <string name="swiplets_official">Oficiálne Swiplets</string>
+    <string name="swiplets_official">Oficiálne Swiplety</string>
     <string name="swiplets_add_repository">Pridať repozitár</string>
     <string name="swiplets_manual">Ručne</string>
     <string name="swiplets_import_from_file">Importovať zo súboru</string>
