@@ -31,6 +31,21 @@ npm pkg set "version=$VERSION" --prefix api
 npm pkg set "version=$VERSION" "peerDependencies.@swipt/api=$VERSION" --prefix builder
 npm pkg set "version=$VERSION" "dependencies.@swipt/developer-disk-image=$DISK_IMAGE_VERSION" "${optional[@]}" --prefix cli
 
+wait_for_package() {
+  local name=$1
+  local version=$2
+  local tarball=""
+  for ((i = 0; i < 90; i++)); do
+    tarball=$(curl -fsSL -H 'Accept: application/vnd.npm.install-v1+json' "https://registry.npmjs.org/$name" 2> /dev/null | jq -r --arg version "$version" '.versions[$version].dist.tarball // empty' || true)
+    if [ -n "$tarball" ] && curl -fsSI "$tarball" > /dev/null 2>&1; then
+      return 0
+    fi
+    sleep 10
+  done
+  echo "timed out waiting for $name@$version on npm" >&2
+  return 1
+}
+
 publish_package() {
   local package=$1
   cp LICENSE "$package/"
@@ -41,6 +56,7 @@ publish_package() {
     npm dist-tag add "$name@$VERSION" "$TAG"
   else
     npm publish "./$package" --tag "$TAG"
+    wait_for_package "$name" "$VERSION"
   fi
   if [ "$TAG" != latest ]; then
     case "$(npm view "$name@latest" version 2> /dev/null || true)" in
@@ -55,6 +71,7 @@ pids=()
     echo "@swipt/developer-disk-image@$DISK_IMAGE_VERSION is already published"
   else
     npm publish "./$DISK_IMAGE"
+    wait_for_package "@swipt/developer-disk-image" "$DISK_IMAGE_VERSION"
   fi
 ) &
 pids+=($!)
