@@ -66,7 +66,7 @@ func main() {
 		"-trimpath",
 		"-buildvcs=false",
 		"-ldflags", ldflags,
-		"-tags", "ts_omit_logtail,ts_omit_ssh,ts_omit_drive,ts_omit_taildrop,ts_omit_webclient,ts_omit_doctor,ts_omit_capture,ts_omit_kube,ts_omit_aws,ts_omit_synology,ts_omit_bird",
+		"-tags", toolchain.TailscaleOmitTags,
 	}, append(platformArgs, "-o", output, "./libswipt")...)
 	bind := exec.Command(filepath.Join(binDirectory, "gomobile"), arguments...)
 	bind.Env = append(env, "PATH="+binDirectory+string(os.PathListSeparator)+pathValue(env))

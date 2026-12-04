@@ -2,10 +2,12 @@ package toolchain
 
 import (
 	"log"
-	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
+	"sync"
 )
 
 type msvcArchitecture struct {
@@ -32,7 +34,13 @@ var (
 	}
 )
 
-var visualStudioManifest = pin("https://download.visualstudio.microsoft.com/download/pr/6bd63d7f-1818-4e03-a552-9feb11496c19/8d9e516e27b5de40b0b3c5f042ea975a63c1744999a72125df4fbfc136b4ae9d/VisualStudio.17.Release.chman", "b300b5af6b2056b64861c3bb0329fe3356e24cd2c4b45e9d78a9a7ec123b1ed6")
+var (
+	visualStudioManifest = pin("https://download.visualstudio.microsoft.com/download/pr/6bd63d7f-1818-4e03-a552-9feb11496c19/8d9e516e27b5de40b0b3c5f042ea975a63c1744999a72125df4fbfc136b4ae9d/VisualStudio.17.Release.chman", "b300b5af6b2056b64861c3bb0329fe3356e24cd2c4b45e9d78a9a7ec123b1ed6")
+	xwinLinux            = map[string]download{
+		"amd64": pin("https://github.com/Jake-Shadle/xwin/releases/download/0.10.0/xwin-0.10.0-x86_64-unknown-linux-musl.tar.gz", "d870eb4b2f390878af6da1ccd3cf321d22fcb72720984853b4be732ae597fc88"),
+		"arm64": pin("https://github.com/Jake-Shadle/xwin/releases/download/0.10.0/xwin-0.10.0-aarch64-unknown-linux-musl.tar.gz", "6d56d28537a86f37aa3d041318898f25ee3100c6b6ec332ad873c28faf37be23"),
+	}
+)
 
 // The go command before Go 1.27 passes -mthreads to the C compiler for windows,
 // which clang rejects for an -msvc target (go1.26.8,
@@ -41,20 +49,48 @@ const windowsToolchain = "go1.27.1"
 
 func windowsEnvironment(buildDirectory string, t Target) []string {
 	architecture := msvcArchitectures[t.Arch]
-	sysroot := windowsSysroot(buildDirectory, architecture)
-	webKitDirectory := unpack(buildDirectory, webKit[t], filepath.Join(buildDirectory, "webkit", t.String()), 1, "bun-webkit/bin")
-	sources := nativeSources(buildDirectory)
-	ucrtDirectory := filepath.Join(unpack(buildDirectory, ucrt[t.Arch], filepath.Join(buildDirectory, "deps", "ucrt-"+t.Arch), 1), "ucrt", architecture.library)
-	native := filepath.Join(buildDirectory, "native", t.String())
-	if err := os.MkdirAll(native, 0o755); err != nil {
-		log.Fatal(err)
-	}
+	var (
+		sysroot         string
+		webKitDirectory string
+		sources         sources
+		ucrtDirectory   string
+		group           sync.WaitGroup
+	)
+	group.Go(func() {
+		sysroot = windowsSysroot(buildDirectory, architecture)
+	})
+	group.Go(func() {
+		webKitDirectory = unpack(buildDirectory, webKit[t], filepath.Join(buildDirectory, "webkit", t.String()), 1, "bun-webkit/bin")
+	})
+	group.Go(func() {
+		sources = nativeSources(buildDirectory)
+	})
+	group.Go(func() {
+		ucrtDirectory = filepath.Join(unpack(buildDirectory, ucrt[t.Arch], filepath.Join(buildDirectory, "deps", "ucrt-"+t.Arch), 1), "ucrt", architecture.library)
+	})
+	group.Wait()
 	environment := llvmEnvironment()
 	compiler := []string{"/c", "/O2", "/MT", "-DNDEBUG", "--target=" + architecture.triple, "/winsysroot", sysroot, "-w"}
-	archive(environment, filepath.Join(native, "mimalloc.lib"), compile(environment, "clang-cl", native, append(append(compiler, mimallocFlags...),
-		"/TP", "-I"+filepath.Join(sources.mimalloc, "include"), "--", filepath.Join(sources.mimalloc, "src/static.c"))...))
-	archive(environment, filepath.Join(native, "zstd.lib"), compile(environment, "clang-cl", native, append(append(append(compiler, zstdFlags...), "--"), sources.zstdFiles()...)...))
-	archive(environment, filepath.Join(native, "sqlite3.lib"), compile(environment, "clang-cl", native, append(append(compiler, sqliteFlags...), "--", filepath.Join(sources.sqlite, "sqlite3.c"))...))
+	keyInputs := slices.Concat([]string{mimalloc.sha256, zstd.sha256, sqlite.sha256, architecture.triple, filepath.Base(sysroot)}, mimallocFlags, zstdFlags, sqliteFlags)
+	native := prepare(filepath.Join(buildDirectory, "native", t.String()), digest(keyInputs...), func(partial string) {
+		var libs sync.WaitGroup
+		libs.Go(func() {
+			buildArchive(environment, filepath.Join(partial, "mimalloc.lib"), "clang-cl", partial,
+				slices.Concat(compiler, mimallocFlags, []string{"/TP", "-I" + filepath.Join(sources.mimalloc, "include"), "--"}),
+				filepath.Join(sources.mimalloc, "src/static.c"))
+		})
+		libs.Go(func() {
+			buildArchive(environment, filepath.Join(partial, "zstd.lib"), "clang-cl", partial,
+				slices.Concat(compiler, zstdFlags, []string{"--"}),
+				sources.zstdFiles()...)
+		})
+		libs.Go(func() {
+			buildArchive(environment, filepath.Join(partial, "sqlite3.lib"), "clang-cl", partial,
+				slices.Concat(compiler, sqliteFlags, []string{"--"}),
+				filepath.Join(sources.sqlite, "sqlite3.c"))
+		})
+		libs.Wait()
+	})
 	msvc := filepath.Join(sysroot, "VC/Tools/MSVC", msvcCRTVersion)
 	include := filepath.Join(sysroot, "Windows Kits/10/Include", windowsSDKVersion)
 	library := filepath.Join(sysroot, "Windows Kits/10/Lib", windowsSDKVersion)
@@ -72,15 +108,22 @@ func windowsEnvironment(buildDirectory string, t Target) []string {
 }
 
 func windowsSysroot(buildDirectory string, architecture msvcArchitecture) string {
-	version, err := exec.Command("xwin", "--version").Output()
+	xwin, err := exec.LookPath("xwin")
+	if err != nil {
+		if runtime.GOOS != "linux" || xwinLinux[runtime.GOARCH].url == "" {
+			log.Fatal("xwin: ", err)
+		}
+		xwin = filepath.Join(unpack(buildDirectory, xwinLinux[runtime.GOARCH], filepath.Join(buildDirectory, "deps", "xwin-"+runtime.GOARCH), 1), "xwin")
+	}
+	version, err := exec.Command(xwin, "--version").Output()
 	if err != nil {
 		log.Fatal("xwin: ", err)
 	}
-	arguments := []string{
-		"--accept-license", "--manifest", fetch(buildDirectory, visualStudioManifest), "--arch", architecture.xwin, "--sdk-version", windowsSDKVersion, "--crt-version", msvcCRTVersion,
-		"--cache-dir", filepath.Join(buildDirectory, "xwin-cache"), "splat", "--use-winsysroot-style", "--preserve-ms-arch-notation",
-	}
-	return prepare(filepath.Join(buildDirectory, "winsysroot-"+architecture.xwin), digest(append([]string{string(version)}, arguments...)...), func(partial string) {
-		run(exec.Command("xwin", append(arguments, "--output", partial)...))
+	key := digest(string(version), visualStudioManifest.sha256, architecture.xwin, windowsSDKVersion, msvcCRTVersion)
+	return prepare(filepath.Join(buildDirectory, "winsysroot-"+architecture.xwin), key, func(partial string) {
+		run(exec.Command(xwin,
+			"--accept-license", "--manifest", fetch(buildDirectory, visualStudioManifest), "--arch", architecture.xwin, "--sdk-version", windowsSDKVersion, "--crt-version", msvcCRTVersion,
+			"--cache-dir", filepath.Join(buildDirectory, "xwin-cache"), "splat", "--use-winsysroot-style", "--preserve-ms-arch-notation", "--output", partial,
+		))
 	})
 }

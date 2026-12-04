@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 )
 
+const TailscaleOmitTags = "ts_omit_logtail,ts_omit_ssh,ts_omit_drive,ts_omit_taildrop,ts_omit_webclient,ts_omit_doctor,ts_omit_capture,ts_omit_kube,ts_omit_aws,ts_omit_synology,ts_omit_bird"
+
 type Target struct {
 	OS   string
 	Arch string

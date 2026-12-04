@@ -1,0 +1,43 @@
+name: Setup LLVM
+description: Install and cache LLVM 23 on Linux runners
+
+runs:
+  using: composite
+  steps:
+    - name: Get OS codename
+      id: os
+      shell: bash
+      run: echo "codename=$(lsb_release -cs)" >> "$GITHUB_OUTPUT"
+    - name: Cache LLVM
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.tool_cache }}/llvm-23
+        key: llvm-23-${{ runner.os }}-${{ runner.arch }}-${{ steps.os.outputs.codename }}
+        restore-keys: llvm-23-${{ runner.os }}-${{ runner.arch }}-
+    - name: Download LLVM
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |-
+        TMP=$(mktemp -d)
+        trap 'sudo rm -rf "$TMP"' EXIT
+        chmod 755 "$TMP"
+        mkdir -p "$TMP/partial"
+        curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/llvm.gpg
+        CODENAME=${{ steps.os.outputs.codename }}
+        echo "deb [signed-by=/etc/apt/keyrings/llvm.gpg] http://apt.llvm.org/$CODENAME/ llvm-toolchain-$CODENAME-23 main" | sudo tee /etc/apt/sources.list.d/llvm.list > /dev/null
+        sudo apt-get update -o Dir::Etc::sourcelist="sources.list.d/llvm.list" -o Dir::Etc::sourceparts="-" -o APT::Get::List-Cleanup="0"
+        sudo apt-get install -y --download-only --no-install-recommends -o APT::Sandbox::User=root -o Dir::Cache::archives="$TMP" clang-23 lld-23 llvm-23
+        mkdir -p "${{ runner.tool_cache }}/llvm-23"
+        for deb in "$TMP"/*.deb; do
+          dpkg-deb -x "$deb" "${{ runner.tool_cache }}/llvm-23"
+        done
+    - name: Link LLVM
+      shell: bash
+      run: |-
+        sudo rm -rf /usr/lib/llvm-23
+        sudo ln -s "${{ runner.tool_cache }}/llvm-23/usr/lib/llvm-23" /usr/lib/llvm-23
+        sudo cp -af "${{ runner.tool_cache }}/llvm-23"/usr/lib/*-linux-gnu/* "/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/"
+        sudo ldconfig
+        /usr/lib/llvm-23/bin/clang --version
+        /usr/lib/llvm-23/bin/ld.lld --version

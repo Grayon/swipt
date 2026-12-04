@@ -6,7 +6,9 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 )
 
 var linuxTriples = map[string]string{"amd64": "x86_64-linux-gnu", "arm64": "aarch64-linux-gnu"}
@@ -35,17 +37,43 @@ func linuxEnvironment(buildDirectory string, t Target) []string {
 }
 
 func crossEnvironment(buildDirectory string, environment []string, t Target, targetFlags ...string) []string {
-	webKitDirectory := unpack(buildDirectory, webKit[t], filepath.Join(buildDirectory, "webkit", t.String()), 1, "bun-webkit/bin")
-	sources := nativeSources(buildDirectory)
+	var (
+		webKitDirectory string
+		sources         sources
+		group           sync.WaitGroup
+	)
+	group.Go(func() {
+		webKitDirectory = unpack(buildDirectory, webKit[t], filepath.Join(buildDirectory, "webkit", t.String()), 1, "bun-webkit/bin")
+	})
+	group.Go(func() {
+		sources = nativeSources(buildDirectory)
+	})
+	group.Wait()
 	compiler := append([]string{"-c", "-O2", "-fPIC"}, targetFlags...)
-	native := filepath.Join(buildDirectory, "native", t.String())
-	if err := os.MkdirAll(native, 0o755); err != nil {
-		log.Fatal(err)
+	keyInputs := []string{mimalloc.sha256, zstd.sha256, sqlite.sha256}
+	for _, flag := range targetFlags {
+		keyInputs = append(keyInputs, strings.ReplaceAll(flag, buildDirectory, ""))
 	}
-	archive(environment, filepath.Join(native, "libmimalloc.a"), compile(environment, "clang++", native, append(append(compiler, mimallocFlags...),
-		"-fvisibility=hidden", "-Wno-deprecated", "-Wno-static-in-inline", "-ftls-model=initial-exec", "-DMI_DEFAULT_ALLOW_THP=0", "-x", "c++", "-I"+filepath.Join(sources.mimalloc, "include"), filepath.Join(sources.mimalloc, "src/static.c"))...))
-	archive(environment, filepath.Join(native, "libzstd.a"), compile(environment, "clang", native, append(append(compiler, zstdFlags...), sources.zstdFiles()...)...))
-	archive(environment, filepath.Join(native, "libsqlite3.a"), compile(environment, "clang", native, append(append(compiler, sqliteFlags...), filepath.Join(sources.sqlite, "sqlite3.c"))...))
+	keyInputs = slices.Concat(keyInputs, mimallocFlags, zstdFlags, sqliteFlags)
+	native := prepare(filepath.Join(buildDirectory, "native", t.String()), digest(keyInputs...), func(partial string) {
+		var libs sync.WaitGroup
+		libs.Go(func() {
+			buildArchive(environment, filepath.Join(partial, "libmimalloc.a"), "clang++", partial,
+				slices.Concat(compiler, mimallocFlags, []string{"-fvisibility=hidden", "-Wno-deprecated", "-Wno-static-in-inline", "-ftls-model=initial-exec", "-DMI_DEFAULT_ALLOW_THP=0", "-x", "c++", "-I" + filepath.Join(sources.mimalloc, "include")}),
+				filepath.Join(sources.mimalloc, "src/static.c"))
+		})
+		libs.Go(func() {
+			buildArchive(environment, filepath.Join(partial, "libzstd.a"), "clang", partial,
+				slices.Concat(compiler, zstdFlags),
+				sources.zstdFiles()...)
+		})
+		libs.Go(func() {
+			buildArchive(environment, filepath.Join(partial, "libsqlite3.a"), "clang", partial,
+				slices.Concat(compiler, sqliteFlags),
+				filepath.Join(sources.sqlite, "sqlite3.c"))
+		})
+		libs.Wait()
+	})
 	clang := strings.Join(append([]string{"clang"}, targetFlags...), " ")
 	return append(environment,
 		"CC="+clang,
@@ -62,6 +90,11 @@ func linuxSysrootFor(buildDirectory string, t Target) string {
 		inputs = append(inputs, source.sha256)
 	}
 	return prepare(filepath.Join(buildDirectory, "sysroot", t.String()), digest(inputs...), func(sysroot string) {
+		var downloads sync.WaitGroup
+		for _, source := range linuxSysroot[t.Arch] {
+			downloads.Go(func() { fetch(buildDirectory, source) })
+		}
+		downloads.Wait()
 		for _, source := range linuxSysroot[t.Arch] {
 			if strings.HasSuffix(source.url, ".deb") {
 				debData(fetch(buildDirectory, source), sysroot)

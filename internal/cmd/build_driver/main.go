@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/swipt-automation/swipt/internal/cmd/toolchain"
 )
@@ -43,24 +44,29 @@ func main() {
 		}
 		targetDir := filepath.Join(buildDirectory, "driver", t.Published())
 
-		cliOutput := filepath.Join(targetDir, "swipt"+suffix)
-		cliCommand := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w -buildid=", "-o", cliOutput, cliPackage)
-		cliCommand.Env = append(os.Environ(), "GOOS="+t.OS, "GOARCH="+t.Arch, "CGO_ENABLED=0")
-		run(cliCommand)
-		if t.OS == "darwin" {
-			run(exec.Command("codesign", "--force", "--sign", "-", cliOutput))
-		}
-
-		output := filepath.Join(targetDir, "swipt-driver"+suffix)
-		command := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w -buildid=", "-o", output, driverPackage)
-		command.Env = append(os.Environ(), toolchain.Environment(buildDirectory, t)...)
-		run(command)
-		if t.OS == "darwin" {
-			// signDarwin lets JavaScriptCore compile scripts: without allow-jit, the one
-			// of macOS 27.2 only interprets them, and a loop of a million additions takes
-			// 6.4 ms instead of 0.3 ms.
-			run(exec.Command("codesign", "--force", "--sign", "-", "--entitlements", driverEntitlements, output))
-		}
+		var group sync.WaitGroup
+		group.Go(func() {
+			cliOutput := filepath.Join(targetDir, "swipt"+suffix)
+			cliCommand := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w -buildid=", "-o", cliOutput, cliPackage)
+			cliCommand.Env = append(os.Environ(), "GOOS="+t.OS, "GOARCH="+t.Arch, "CGO_ENABLED=0")
+			run(cliCommand)
+			if t.OS == "darwin" {
+				run(exec.Command("codesign", "--force", "--sign", "-", cliOutput))
+			}
+		})
+		group.Go(func() {
+			output := filepath.Join(targetDir, "swipt-driver"+suffix)
+			command := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w -buildid=", "-tags", toolchain.TailscaleOmitTags, "-o", output, driverPackage)
+			command.Env = append(os.Environ(), toolchain.Environment(buildDirectory, t)...)
+			run(command)
+			if t.OS == "darwin" {
+				// signDarwin lets JavaScriptCore compile scripts: without allow-jit, the one
+				// of macOS 27.2 only interprets them, and a loop of a million additions takes
+				// 6.4 ms instead of 0.3 ms.
+				run(exec.Command("codesign", "--force", "--sign", "-", "--entitlements", driverEntitlements, output))
+			}
+		})
+		group.Wait()
 	}
 }
 

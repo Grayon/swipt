@@ -27,29 +27,44 @@ for target in "${TARGETS[@]}"; do
 done
 DISK_IMAGE=Swipt/Resources/DeveloperDiskImage
 DISK_IMAGE_VERSION=$(node -p "require('./$DISK_IMAGE/package.json').version")
-if npm view "@swipt/developer-disk-image@$DISK_IMAGE_VERSION" version > /dev/null 2>&1; then
-  echo "@swipt/developer-disk-image@$DISK_IMAGE_VERSION is already published"
-else
-  npm publish "./$DISK_IMAGE"
-fi
 npm pkg set "version=$VERSION" --prefix api
 npm pkg set "version=$VERSION" "peerDependencies.@swipt/api=$VERSION" "dependencies.@swipt/developer-disk-image=$DISK_IMAGE_VERSION" "${optional[@]}" --prefix cli
-for package in api "${TARGETS[@]/#/build/driver/}" cli; do
+
+publish_package() {
+  local package=$1
   cp LICENSE "$package/"
-  PACKAGE=$(node -p "require('./$package/package.json').name")
-  if npm view "$PACKAGE@$VERSION" version > /dev/null 2>&1; then
-    echo "$PACKAGE@$VERSION is already published"
-    PUBLISHED=true
+  local name
+  name=$(node -p "require('./$package/package.json').name")
+  if npm view "$name@$VERSION" version > /dev/null 2>&1; then
+    echo "$name@$VERSION is already published"
+    npm dist-tag add "$name@$VERSION" "$TAG"
   else
     npm publish "./$package" --tag "$TAG"
-    PUBLISHED=false
-  fi
-  if [ "$PUBLISHED" = true ]; then
-    npm dist-tag add "$PACKAGE@$VERSION" "$TAG"
   fi
   if [ "$TAG" != latest ]; then
-    case "$(npm view "$PACKAGE@latest" version 2> /dev/null || true)" in
-      *-*) npm dist-tag add "$PACKAGE@$VERSION" latest ;;
+    case "$(npm view "$name@latest" version 2> /dev/null || true)" in
+      *-*) npm dist-tag add "$name@$VERSION" latest ;;
     esac
   fi
+}
+
+pids=()
+(
+  if npm view "@swipt/developer-disk-image@$DISK_IMAGE_VERSION" version > /dev/null 2>&1; then
+    echo "@swipt/developer-disk-image@$DISK_IMAGE_VERSION is already published"
+  else
+    npm publish "./$DISK_IMAGE"
+  fi
+) &
+pids+=($!)
+
+for package in api "${TARGETS[@]/#/build/driver/}"; do
+  publish_package "$package" &
+  pids+=($!)
 done
+
+for pid in "${pids[@]}"; do
+  wait "$pid"
+done
+
+publish_package cli

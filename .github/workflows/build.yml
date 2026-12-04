@@ -302,16 +302,14 @@ jobs:
         if: steps.library.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
-          path: build/downloads
-          key: android-library-dependencies-${{ hashFiles('internal/cmd/build_libswipt/**', 'internal/cmd/toolchain/**') }}
+          path: |-
+            build/downloads
+            build/native
+          key: android-library-dependencies-${{ hashFiles('internal/cmd/toolchain/**') }}
           restore-keys: android-library-dependencies-
-      - name: Install LLVM
+      - name: Setup LLVM
         if: steps.library.outputs.cache-hit != 'true'
-        run: |-
-          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/llvm.gpg
-          echo "deb [signed-by=/etc/apt/keyrings/llvm.gpg] http://apt.llvm.org/$(lsb_release -cs)/ llvm-toolchain-$(lsb_release -cs)-23 main" | sudo tee /etc/apt/sources.list.d/llvm.list > /dev/null
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-23 lld-23 llvm-23
+        uses: ./.github/actions/setup-llvm
       - name: Build library
         if: steps.library.outputs.cache-hit != 'true'
         run: go run ./internal/cmd/build_libswipt -target android
@@ -328,12 +326,6 @@ jobs:
         with:
           fetch-depth: 1
           submodules: true
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -344,6 +336,25 @@ jobs:
           bun-version: 1.4.4
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Install ccache
+        run: |-
+          ARCHIVE=$(mktemp)
+          curl -fsSL https://github.com/ccache/ccache/releases/download/v4.14.4/ccache-4.14.4-linux-x86_64-musl-static.tar.gz -o "$ARCHIVE"
+          echo "0bc8e7d2f7f23a9c31d824955d51e6b61eb4ffbe32ae2615696769d87c3a07a2  $ARCHIVE" | sha256sum -c -
+          sudo tar -xzf "$ARCHIVE" -C /usr/local/bin --strip-components=1 ccache-4.14.4-linux-x86_64-musl-static/ccache
+          rm "$ARCHIVE"
+      - name: Cache C++ build
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: android-ccache-${{ hashFiles('bun.lock', 'android/**', 'internal/automation/runtime/patches/**', 'internal/automation/runtime/modules/**') }}
+          restore-keys: android-ccache-
       - name: Restore library
         uses: actions/cache/restore@v4
         with:
@@ -364,7 +375,14 @@ jobs:
       - name: Build
         run: make archive_android
         env:
-          GRADLE_FLAGS: -PversionName=${{ needs.calculate_version.outputs.version }} -PversionCode=${{ needs.calculate_version.outputs.build_number }}
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_NOHASHDIR: "true"
+          CCACHE_PCH_EXTSUM: "true"
+          CCACHE_SLOPPINESS: pch_defines,time_macros
+          CMAKE_C_COMPILER_LAUNCHER: /usr/local/bin/ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: /usr/local/bin/ccache
+          EXPO_FORCE_PCH_CCACHE_SUM: "1"
+          GRADLE_FLAGS: --no-daemon -PversionName=${{ needs.calculate_version.outputs.version }} -PversionCode=${{ needs.calculate_version.outputs.build_number }}
           LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
       - name: Upload build
         uses: actions/upload-artifact@v4
@@ -394,7 +412,7 @@ jobs:
     if: >-
       !cancelled() && !failure() && (needs.calculate_version.outputs.packages_changed == 'true'
       || github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v'))
-    runs-on: xcode-27
+    runs-on: ${{ startsWith(matrix.target, 'darwin-') && 'macos-latest' || 'ubuntu-latest' }}
     needs:
       - calculate_version
       - list_driver_targets
@@ -407,19 +425,25 @@ jobs:
         with:
           fetch-depth: 1
       - name: Select Xcode
+        if: ${{ startsWith(matrix.target, 'darwin-') }}
         run: .github/select_xcode.sh
       - name: Get Go version
         id: go
-        run: echo "version=$(sed -n 's/^go //p' go.mod)" >> "$GITHUB_OUTPUT"
+        run: |-
+          if [[ "${{ matrix.target }}" == win32-* ]]; then
+            echo "version=$(sed -n 's/^const windowsToolchain = "go\(.*\)"/\1/p' internal/cmd/toolchain/windows.go)" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(sed -n 's/^go //p' go.mod)" >> "$GITHUB_OUTPUT"
+          fi
       - name: Cache Go toolchain
         uses: actions/cache@v4
         with:
           path: ${{ runner.tool_cache }}/go/${{ steps.go.outputs.version }}
-          key: go-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ steps.go.outputs.version }}
+          key: go-toolchain-${{ startsWith(matrix.target, 'win32-') && 'win32-' || '' }}${{ runner.os }}-${{ runner.arch }}-${{ steps.go.outputs.version }}
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: ${{ steps.go.outputs.version }}
           cache: false
       - name: Cache Go modules
         uses: actions/cache@v4
@@ -430,20 +454,21 @@ jobs:
       - name: Cache Go build
         uses: actions/cache@v4
         with:
-          path: ~/Library/Caches/go-build
+          path: ${{ runner.os == 'macOS' && '~/Library/Caches/go-build' || '~/.cache/go-build' }}
           key: go-build-driver-${{ matrix.target }}-${{ hashFiles('go.mod', 'go.sum', 'api/*.go', 'api/package.json', 'cli/embed.go', 'cli/locales/**', 'cli/package.json', 'cli/sideload/**', 'cli/src/material-icons.ts', 'cmd/swipt/**', 'cmd/swipt-driver/**', 'internal/**', '!internal/automation/runtime/**', '!**/*_test.go') }}
           restore-keys: go-build-driver-${{ matrix.target }}-
-      - name: Install LLVM
+      - name: Setup LLVM
         if: ${{ !startsWith(matrix.target, 'darwin-') }}
-        run: brew install llvm@23 lld@23 ${{ startsWith(matrix.target, 'win32-') && 'xwin' || '' }}
+        uses: ./.github/actions/setup-llvm
       - name: Cache driver dependencies
         if: ${{ !startsWith(matrix.target, 'darwin-') }}
         uses: actions/cache@v4
         with:
           path: |
             build/downloads
+            build/native
             build/winsysroot-*
-          key: driver-dependencies-${{ matrix.target }}-${{ hashFiles('internal/cmd/build_driver/**', 'internal/cmd/toolchain/**') }}
+          key: driver-dependencies-${{ matrix.target }}-${{ hashFiles('internal/cmd/toolchain/**') }}
           restore-keys: driver-dependencies-${{ matrix.target }}-
       - name: Build
         run: go run ./internal/cmd/build_driver -target ${{ matrix.target }}
@@ -650,22 +675,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Install LLVM
+      - name: Setup LLVM
         if: steps.library.outputs.cache-hit != 'true'
-        run: |-
-          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/llvm.gpg
-          echo "deb [signed-by=/etc/apt/keyrings/llvm.gpg] http://apt.llvm.org/$(lsb_release -cs)/ llvm-toolchain-$(lsb_release -cs)-23 main" | sudo tee /etc/apt/sources.list.d/llvm.list > /dev/null
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-23 lld-23 llvm-23
+        uses: ./.github/actions/setup-llvm
       - name: Build library
         if: steps.library.outputs.cache-hit != 'true'
         run: go run ./internal/cmd/build_libswipt -target android
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -676,6 +691,25 @@ jobs:
           bun-version: 1.4.4
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Install ccache
+        run: |-
+          ARCHIVE=$(mktemp)
+          curl -fsSL https://github.com/ccache/ccache/releases/download/v4.14.4/ccache-4.14.4-linux-x86_64-musl-static.tar.gz -o "$ARCHIVE"
+          echo "0bc8e7d2f7f23a9c31d824955d51e6b61eb4ffbe32ae2615696769d87c3a07a2  $ARCHIVE" | sha256sum -c -
+          sudo tar -xzf "$ARCHIVE" -C /usr/local/bin --strip-components=1 ccache-4.14.4-linux-x86_64-musl-static/ccache
+          rm "$ARCHIVE"
+      - name: Restore C++ build
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ccache
+          key: android-ccache-${{ hashFiles('bun.lock', 'android/**', 'internal/automation/runtime/patches/**', 'internal/automation/runtime/modules/**') }}
+          restore-keys: android-ccache-
       - name: Restore runtime bundle
         id: runtime_bundle
         uses: actions/cache/restore@v4
@@ -690,7 +724,14 @@ jobs:
       - name: Build
         run: make archive_android
         env:
-          GRADLE_FLAGS: -PversionName=${{ steps.nightly.outputs.version }} -PversionCode=${{ steps.nightly.outputs.build }} -PswiptChannel=stable
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_NOHASHDIR: "true"
+          CCACHE_PCH_EXTSUM: "true"
+          CCACHE_SLOPPINESS: pch_defines,time_macros
+          CMAKE_C_COMPILER_LAUNCHER: /usr/local/bin/ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: /usr/local/bin/ccache
+          EXPO_FORCE_PCH_CCACHE_SUM: "1"
+          GRADLE_FLAGS: --no-daemon -PversionName=${{ steps.nightly.outputs.version }} -PversionCode=${{ steps.nightly.outputs.build }} -PswiptChannel=stable
           LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
       - name: Upload build
         uses: actions/upload-artifact@v4
@@ -701,7 +742,7 @@ jobs:
   release:
     name: Release
     if: "!cancelled() && !failure() && inputs.release && github.ref == 'refs/heads/main'"
-    runs-on: xcode-27
+    runs-on: macos-latest
     permissions:
       contents: write
     needs:

@@ -5,7 +5,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
+	"sync"
 )
 
 // The definitions Bun builds mimalloc with, apart from those that make it
@@ -31,11 +34,15 @@ type sources struct {
 
 func nativeSources(buildDirectory string) sources {
 	deps := filepath.Join(buildDirectory, "deps")
-	return sources{
-		mimalloc: unpack(buildDirectory, mimalloc, filepath.Join(deps, "mimalloc"), 1),
-		zstd:     unpack(buildDirectory, zstd, filepath.Join(deps, "zstd"), 1),
-		sqlite:   unpack(buildDirectory, sqlite, filepath.Join(deps, "sqlite"), 1),
-	}
+	var (
+		result sources
+		group  sync.WaitGroup
+	)
+	group.Go(func() { result.mimalloc = unpack(buildDirectory, mimalloc, filepath.Join(deps, "mimalloc"), 1) })
+	group.Go(func() { result.zstd = unpack(buildDirectory, zstd, filepath.Join(deps, "zstd"), 1) })
+	group.Go(func() { result.sqlite = unpack(buildDirectory, sqlite, filepath.Join(deps, "sqlite"), 1) })
+	group.Wait()
+	return result
 }
 
 func (s sources) zstdFiles() []string {
@@ -68,30 +75,39 @@ func llvmEnvironment() []string {
 	return []string{"PATH=" + strings.Join(append(directories, os.Getenv("PATH")), string(os.PathListSeparator))}
 }
 
-func compile(environment []string, compiler string, directory string, arguments ...string) []string {
+var compileSlots = make(chan struct{}, max(1, runtime.GOMAXPROCS(0)))
+
+func buildArchive(environment []string, library string, compiler string, directory string, flags []string, files ...string) {
 	objects, err := os.MkdirTemp(directory, "objects-")
 	if err != nil {
 		log.Fatal(err)
 	}
-	command := exec.Command(lookPath(environment, compiler), arguments...)
-	command.Dir = objects
-	command.Env = append(os.Environ(), environment...)
-	run(command)
+	compilerPath := lookPath(environment, compiler)
+	commandEnv := append(os.Environ(), environment...)
+	var group sync.WaitGroup
+	for _, file := range files {
+		group.Go(func() {
+			compileSlots <- struct{}{}
+			defer func() { <-compileSlots }()
+			command := exec.Command(compilerPath, append(slices.Clone(flags), file)...)
+			command.Dir = objects
+			command.Env = commandEnv
+			run(command)
+		})
+	}
+	group.Wait()
 	matched, err := filepath.Glob(filepath.Join(objects, "*"))
 	if err != nil {
 		log.Fatal(err)
 	}
-	return matched
-}
-
-func archive(environment []string, library string, objects []string) {
+	slices.Sort(matched)
 	if err := os.Remove(library); err != nil && !os.IsNotExist(err) {
 		log.Fatal(err)
 	}
-	command := exec.Command(lookPath(environment, "llvm-ar"), append([]string{"rcs", library}, objects...)...)
-	command.Env = append(os.Environ(), environment...)
+	command := exec.Command(lookPath(environment, "llvm-ar"), append([]string{"rcs", library}, matched...)...)
+	command.Env = commandEnv
 	run(command)
-	if err := os.RemoveAll(filepath.Dir(objects[0])); err != nil {
+	if err := os.RemoveAll(objects); err != nil {
 		log.Fatal(err)
 	}
 }
