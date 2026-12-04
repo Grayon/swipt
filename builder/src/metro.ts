@@ -500,7 +500,14 @@ function checkWorklets(root: string) {
       "utf8",
     ),
   );
-  const { version: expected } = require("react-native-worklets/package.json");
+  const apiManifest = require.resolve("@swipt/api/package.json", {
+    paths: [root, cliDirectory],
+  });
+  const {
+    peerDependencies: { "react-native-worklets": expected },
+  }: { peerDependencies: { "react-native-worklets": string } } = JSON.parse(
+    fs.readFileSync(apiManifest, "utf8"),
+  );
   if (version !== expected) {
     throw new Error(t("metro.workletsMismatch", { version, expected }));
   }

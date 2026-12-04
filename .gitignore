@@ -5,4 +5,4 @@ xcuserdata/
 /build/
 node_modules/
 /.next/
-/cli/dist/
+/builder/dist/

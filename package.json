@@ -3,6 +3,7 @@
   "private": true,
   "workspaces": [
     "api",
+    "builder",
     "cli",
     "dev",
     "Swipt/Resources/DeveloperDiskImage",
@@ -11,7 +12,7 @@
   ],
   "scripts": {
     "dev": "tsx dev/main.ts",
-    "typecheck": "bun run --filter @swipt/cli --filter swipt-dev typecheck"
+    "typecheck": "bun run --filter @swipt/builder --filter swipt-dev typecheck"
   },
   "dependencies": {
     "swipt-runtime": "workspace:*"

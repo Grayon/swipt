@@ -1,7 +1,12 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 
-const locales = new URL("../locales/", import.meta.url);
+const locales = new URL(
+  fs.existsSync(new URL("./locales/", import.meta.url))
+    ? "./locales/"
+    : "../../cli/locales/",
+  import.meta.url,
+);
 
 const languages = new Set(fs.readdirSync(locales));
 

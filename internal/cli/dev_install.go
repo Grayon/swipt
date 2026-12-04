@@ -105,11 +105,12 @@ func devInstallApp(ctx context.Context, opts *sideloadFlags, root string) error 
 	if err = devBuildStep(ctx, root, "driver", slices.Concat(goSources, []string{
 		"cmd/swipt",
 		"cmd/swipt-driver",
+		"builder/embed.go",
+		"builder/src/material-icons.ts",
 		"cli/embed.go",
 		"cli/locales",
 		"cli/package.json",
 		"cli/sideload",
-		"cli/src/material-icons.ts",
 	}), []string{goVersion}, driverProduct, func() error {
 		return devRun(ctx, root, nil, "make", "driver")
 	}); err != nil {

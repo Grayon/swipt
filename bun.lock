@@ -44,20 +44,15 @@
         "react-native-worklets",
       ],
     },
-    "cli": {
-      "name": "@swipt/cli",
+    "builder": {
+      "name": "@swipt/builder",
       "version": "0.1.0",
-      "bin": {
-        "swipt": "./bin/swipt",
-      },
       "dependencies": {
         "@babel/core": "^7.29.7",
         "@babel/plugin-transform-block-scoping": "^7.29.12",
         "@babel/runtime": "^7.29.10",
-        "@swipt/developer-disk-image": "workspace:*",
         "babel-preset-expo": "~58.0.23",
         "esbuild": "^0.28.2",
-        "react-native-worklets": "0.13.0",
         "typescript": "7.0.2",
       },
       "devDependencies": {
@@ -68,6 +63,19 @@
         "image-size": "^2.0.4",
         "tsdown": "^0.23.7",
       },
+      "peerDependencies": {
+        "@swipt/api": "0.1.0",
+      },
+    },
+    "cli": {
+      "name": "@swipt/cli",
+      "version": "0.1.0",
+      "bin": {
+        "swipt": "./bin/swipt",
+      },
+      "dependencies": {
+        "@swipt/developer-disk-image": "workspace:*",
+      },
       "optionalDependencies": {
         "@swipt/driver-darwin-arm64": "0.1.0",
         "@swipt/driver-darwin-x64": "0.1.0",
@@ -75,9 +83,6 @@
         "@swipt/driver-linux-x64": "0.1.0",
         "@swipt/driver-win32-arm64": "0.1.0",
         "@swipt/driver-win32-x64": "0.1.0",
-      },
-      "peerDependencies": {
-        "@swipt/api": "0.1.0",
       },
     },
     "dev": {
@@ -525,6 +530,8 @@
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
     "@swipt/api": ["@swipt/api@workspace:api"],
+
+    "@swipt/builder": ["@swipt/builder@workspace:builder"],
 
     "@swipt/cli": ["@swipt/cli@workspace:cli"],
 

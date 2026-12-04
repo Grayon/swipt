@@ -1,9 +1,7 @@
 Swipt/
 Swipt.xcodeproj/
-cli/src/proto/
-cli/src/material-icons.ts
-cli/src/resources.d.ts
-cli/dist/
+builder/src/material-icons.ts
+builder/dist/
 internal/automation/rewrite.js
 internal/automation/bundles/
 internal/automation/declarations/

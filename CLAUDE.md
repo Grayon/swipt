@@ -11,8 +11,8 @@
 - `bun dev install [-d NAME|UDID]` - Build Swipt, install it on the device, and set it up like `swipt sideload install`
 - `bun dev frameworks` - Install the React Native frameworks
 - `bun run --cwd cli strings` - Check `cli/locales` against the CLI and builder sources
-- `bun run --cwd cli build` - Build the Swiplet JS builder in `cli`
-- `bun typecheck` - Type-check cli and dev
+- `bun run --cwd builder build` - Build `@swipt/builder`
+- `bun typecheck` - Type-check builder and dev
 - `make lib` - Build the SDK runtime and libswipt
 - `make build_android` - Build libswipt and the runtime bundle for Android, and the Debug Android app
 - `make driver` / `make drivers` - Build `swipt` and `swipt-driver` for this computer / for every release target

@@ -43,7 +43,7 @@ func main() {
 
 	usedKeys := collectUsedKeys(
 		filepath.Join(root, "internal", "cli"),
-		filepath.Join(root, "cli", "src"),
+		filepath.Join(root, "builder", "src"),
 	)
 
 	var problems []string

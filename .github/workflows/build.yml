@@ -20,7 +20,7 @@ concurrency:
 
 env:
   PACKAGE_PATHS: >-
-    .github/publish_packages.sh api cli cmd/swipt cmd/swipt-driver internal go.mod go.sum Swipt/Resources/DeveloperDiskImage
+    .github/publish_packages.sh api builder cli cmd/swipt cmd/swipt-driver internal go.mod go.sum Swipt/Resources/DeveloperDiskImage
     :!internal/automation/runtime :!internal/cmd/build_altstore_source :!internal/cmd/build_android_strings :!internal/cmd/build_libswipt :!internal/cmd/build_material_icons :!internal/cmd/check_cli_strings :!internal/cmd/dev_install :!internal/cmd/format_xcstrings :!internal/cmd/with_toolchain :!*_test.go
 
 jobs:
@@ -61,7 +61,7 @@ jobs:
             if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RELEASED" = "$VERSION $PREVIOUS" ] \
               && { [ "$ANDROID" != true ] || curl -fsSI --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/nightly/Swipt.apk" > /dev/null 2>&1; } \
               && git diff --quiet 'nightly^{commit}' HEAD -- . \
-                ':!.github' ':!cli' ':!cmd' ':!dev' ':!internal/cli' ':!internal/cmd/build_android_strings' ':!internal/cmd/build_driver' ':!internal/cmd/build_material_icons' ':!internal/cmd/check_cli_strings' ':!internal/cmd/dev_install' ':!internal/cmd/format_xcstrings' ':!internal/cmd/with_toolchain' ':!*.md' ':!LICENSE' ':!.gitignore' ':!.golangci.yml' ':!.prettierignore' ':!*_test.go'; then
+                ':!.github' ':!builder' ':!cli' ':!cmd' ':!dev' ':!internal/cli' ':!internal/cmd/build_android_strings' ':!internal/cmd/build_driver' ':!internal/cmd/build_material_icons' ':!internal/cmd/check_cli_strings' ':!internal/cmd/dev_install' ':!internal/cmd/format_xcstrings' ':!internal/cmd/with_toolchain' ':!*.md' ':!LICENSE' ':!.gitignore' ':!.golangci.yml' ':!.prettierignore' ':!*_test.go'; then
               APP_CHANGED=false
             fi
           fi
@@ -455,7 +455,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.os == 'macOS' && '~/Library/Caches/go-build' || '~/.cache/go-build' }}
-          key: go-build-driver-${{ matrix.target }}-${{ hashFiles('go.mod', 'go.sum', 'api/*.go', 'api/package.json', 'cli/embed.go', 'cli/locales/**', 'cli/package.json', 'cli/sideload/**', 'cli/src/material-icons.ts', 'cmd/swipt/**', 'cmd/swipt-driver/**', 'internal/**', '!internal/automation/runtime/**', '!**/*_test.go') }}
+          key: go-build-driver-${{ matrix.target }}-${{ hashFiles('go.mod', 'go.sum', 'api/*.go', 'api/package.json', 'builder/embed.go', 'builder/src/material-icons.ts', 'cli/embed.go', 'cli/locales/**', 'cli/package.json', 'cli/sideload/**', 'cmd/swipt/**', 'cmd/swipt-driver/**', 'internal/**', '!internal/automation/runtime/**', '!**/*_test.go') }}
           restore-keys: go-build-driver-${{ matrix.target }}-
       - name: Setup LLVM
         if: ${{ !startsWith(matrix.target, 'darwin-') }}
@@ -511,10 +511,10 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
-      - name: Build CLI
+      - name: Build builder
         run: |-
-          bun install --frozen-lockfile --filter @swipt/cli
-          bun run --cwd cli build
+          bun install --frozen-lockfile --filter @swipt/builder
+          bun run --cwd builder build
       - name: Publish nightly
         if: github.event_name != 'release'
         run: |-

@@ -20,7 +20,7 @@ import (
 const (
 	fontAsset       = "android/app/src/main/assets/MaterialIcons-Regular.ttf"
 	codepointsAsset = "android/app/src/main/assets/MaterialIcons-Regular.codepoints"
-	typeScriptPath  = "cli/src/material-icons.ts"
+	typeScriptPath  = "builder/src/material-icons.ts"
 
 	releaseBase      = "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/font/"
 	fontURL          = releaseBase + "MaterialIcons-Regular.ttf"

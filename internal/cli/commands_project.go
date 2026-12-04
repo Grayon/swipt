@@ -23,7 +23,7 @@ import (
 
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/swipt-automation/swipt/api"
-	clidata "github.com/swipt-automation/swipt/cli"
+	builderdata "github.com/swipt-automation/swipt/builder"
 	"github.com/swipt-automation/swipt/internal/proto"
 
 	"github.com/fsnotify/fsnotify"
@@ -43,11 +43,7 @@ var (
 	unixSafeQuoteRegex  = regexp.MustCompile(`^[\w@%+=:,./-]+$`)
 
 	materialIconsSet = sync.OnceValue(func() map[string]bool {
-		content, err := clidata.Assets.ReadFile("src/material-icons.ts")
-		if err != nil {
-			return map[string]bool{}
-		}
-		matches := materialItemPattern.FindAllStringSubmatch(string(content), -1)
+		matches := materialItemPattern.FindAllStringSubmatch(builderdata.MaterialIcons, -1)
 		set := make(map[string]bool, len(matches))
 		for _, m := range matches {
 			set[m[1]] = true
@@ -132,9 +128,10 @@ func runProjectCreate(directory string, rawPlatforms string) error {
 		}
 	}
 	devDeps := map[string]any{
-		"@swipt/api": swiptPackageVersionRange("api"),
-		"@swipt/cli": swiptPackageVersionRange("cli"),
-		"typescript": "^7.0.2",
+		"@swipt/api":     swiptPackageVersionRange("api"),
+		"@swipt/builder": swiptPackageVersionRange("builder"),
+		"@swipt/cli":     swiptPackageVersionRange("cli"),
+		"typescript":     "^7.0.2",
 	}
 	for _, peer := range []string{"@expo/ui", "@types/react", "react"} {
 		if ver, ok := api.PeerDependencies[peer]; ok {
@@ -568,7 +565,7 @@ func runProjectSource(root string, given []string) error {
 func resolveBuilderScript(projectRoot string) (string, error) {
 	dir := projectRoot
 	for range 8 {
-		candidate := filepath.Join(dir, "node_modules", "@swipt", "cli", "dist", "builder.js")
+		candidate := filepath.Join(dir, "node_modules", "@swipt", "builder", "dist", "builder.js")
 		if isRegularFile(candidate) {
 			return candidate, nil
 		}
@@ -579,18 +576,18 @@ func resolveBuilderScript(projectRoot string) (string, error) {
 		dir = parent
 	}
 	if checkout := checkoutDirectory(); checkout != "" {
-		candidate := filepath.Join(checkout, "cli", "dist", "builder.js")
+		candidate := filepath.Join(checkout, "builder", "dist", "builder.js")
 		if isRegularFile(candidate) {
 			return candidate, nil
 		}
 	}
-	if pkgDir := findNodeModulePackage("@swipt/cli"); pkgDir != "" {
+	if pkgDir := findNodeModulePackage("@swipt/builder"); pkgDir != "" {
 		candidate := filepath.Join(pkgDir, "dist", "builder.js")
 		if isRegularFile(candidate) {
 			return candidate, nil
 		}
 	}
-	return "", E.New(`@swipt/cli builder is missing; run "npm install" in the project or rebuild @swipt/cli`)
+	return "", E.New(`@swipt/builder is not installed; run "npm install -D @swipt/builder" in the project`)
 }
 
 func findJSRuntime() (string, error) {

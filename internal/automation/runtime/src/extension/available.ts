@@ -5,7 +5,7 @@ import {
   compareVersion,
   parseVersion,
   versionAtLeast,
-} from "../../../../../cli/src/version";
+} from "../../../../../builder/src/version";
 import { native } from "./native";
 import { system } from "./system";
 

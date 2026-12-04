@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - api/**
+      - builder/**
       - cli/**
       - cmd/swipt/**
       - internal/cli/**

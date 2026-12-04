@@ -28,7 +28,8 @@ done
 DISK_IMAGE=Swipt/Resources/DeveloperDiskImage
 DISK_IMAGE_VERSION=$(node -p "require('./$DISK_IMAGE/package.json').version")
 npm pkg set "version=$VERSION" --prefix api
-npm pkg set "version=$VERSION" "peerDependencies.@swipt/api=$VERSION" "dependencies.@swipt/developer-disk-image=$DISK_IMAGE_VERSION" "${optional[@]}" --prefix cli
+npm pkg set "version=$VERSION" "peerDependencies.@swipt/api=$VERSION" --prefix builder
+npm pkg set "version=$VERSION" "dependencies.@swipt/developer-disk-image=$DISK_IMAGE_VERSION" "${optional[@]}" --prefix cli
 
 publish_package() {
   local package=$1
@@ -58,7 +59,7 @@ pids=()
 ) &
 pids+=($!)
 
-for package in api "${TARGETS[@]/#/build/driver/}"; do
+for package in api builder "${TARGETS[@]/#/build/driver/}"; do
   publish_package "$package" &
   pids+=($!)
 done

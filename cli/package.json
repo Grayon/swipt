@@ -15,37 +15,21 @@
     "swipt": "./bin/swipt"
   },
   "exports": {
-    "./*": "./dist/*.js",
     "./package.json": "./package.json"
   },
   "files": [
     "bin",
-    "dist",
-    "install.mjs",
-    "locales",
-    "sideload"
+    "install.mjs"
   ],
   "scripts": {
     "postinstall": "node ./install.mjs",
-    "build": "tsdown",
-    "typecheck": "tsc -p tsconfig.json",
     "strings": "go run ../internal/cmd/check_cli_strings"
   },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@babel/core": "^7.29.7",
-    "@babel/plugin-transform-block-scoping": "^7.29.12",
-    "@babel/runtime": "^7.29.10",
-    "@swipt/developer-disk-image": "workspace:*",
-    "babel-preset-expo": "~58.0.23",
-    "esbuild": "^0.28.2",
-    "react-native-worklets": "0.13.0",
-    "typescript": "7.0.2"
-  },
-  "peerDependencies": {
-    "@swipt/api": "0.1.0"
+    "@swipt/developer-disk-image": "workspace:*"
   },
   "optionalDependencies": {
     "@swipt/driver-darwin-arm64": "0.1.0",
@@ -54,13 +38,5 @@
     "@swipt/driver-linux-x64": "0.1.0",
     "@swipt/driver-win32-arm64": "0.1.0",
     "@swipt/driver-win32-x64": "0.1.0"
-  },
-  "devDependencies": {
-    "@expo/env": "^2.5.3",
-    "@types/babel__core": "^7.20.5",
-    "@types/node": "^24.19.2",
-    "fflate": "^0.8.3",
-    "image-size": "^2.0.4",
-    "tsdown": "^0.23.7"
   }
 }
