@@ -20,7 +20,6 @@
     "minimumArgs_few": "prima najmanje {{count}} argumenta, primljeno: {{received}}",
     "minimumArgs_one": "prima najmanje {{count}} argument, primljeno: {{received}}",
     "minimumArgs_other": "prima najmanje {{count}} argumenata, primljeno: {{received}}",
-    "missingCommand": "Nedostaje naredba.",
     "options": "opcije:",
     "rangeArgs_few": "prima od {{least}} do {{count}} argumenta, primljeno: {{received}}",
     "rangeArgs_one": "prima od {{least}} do {{count}} argumenta, primljeno: {{received}}",
@@ -69,6 +68,7 @@
         "enabled": "JIT uključen za {{bundleId}}"
       },
       "list": {
+        "all": "prikaži i uređaje izvan mreže",
         "description": "Prikaži popis uređaja i dodaj one pronađene na lokalnoj mreži"
       },
       "logs": {
@@ -222,6 +222,7 @@
     "invalidURL": "{{text}} nije URL.",
     "none": "Nema uređaja; uključite Swipt › Programer › Lokalna mreža ili povežite uređaj naredbom \"swipt device add URL\".",
     "noneOnNetwork": "Nijedan uređaj ne objavljuje Swipt na lokalnoj mreži; uključite Swipt › Programer › Lokalna mreža ili povežite uređaj naredbom \"swipt device add URL\".",
+    "noneOnline": "Nijedan uređaj nije na mreži; uređaje izvan mreže prikazuje \"swipt device list --all\".",
     "notFound": "Ne postoji uređaj {{device}}.",
     "notFoundHint": "Ne postoji uređaj {{device}}; popis prikazuje \"swipt device list\".",
     "offline": "izvan mreže",
@@ -238,6 +239,7 @@
     "removed": "uklonjen uređaj {{name}}",
     "requiresToken": "potreban je token",
     "requiresTokenHint": "Uređaj {{device}} zahtijeva token: swipt device add {{url}}",
+    "requiresUpdate": "potrebno je ažuriranje",
     "state": {
       "connecting": "povezivanje",
       "failed": "neuspjela",

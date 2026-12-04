@@ -14,13 +14,16 @@ var manifest []byte
 //   - internal/api: delete unversionedLevel and reject requests without swipt-api-level.
 //   - internal/automation/runtime: delete the renamed specifiers of the iOS modules from extension.ts.
 //   - internal/automation: delete the manifests without platforms from manifest.go.
-var Level, OldestLevel = func() (int64, int64) {
+var Level, OldestLevel, MinimumIOSVersion, MinimumAndroidSDK, PeerDependencies = func() (int64, int64, int, int, map[string]string) {
 	var fields struct {
-		APILevel       int64 `json:"apiLevel"`
-		OldestAPILevel int64 `json:"oldestAPILevel"`
+		APILevel          int64             `json:"apiLevel"`
+		OldestAPILevel    int64             `json:"oldestAPILevel"`
+		MinimumIOSVersion int               `json:"minimumIOSVersion"`
+		MinimumAndroidSDK int               `json:"minimumAndroidSDK"`
+		PeerDependencies  map[string]string `json:"peerDependencies"`
 	}
 	if err := json.Unmarshal(manifest, &fields); err != nil {
 		panic(err)
 	}
-	return fields.APILevel, fields.OldestAPILevel
+	return fields.APILevel, fields.OldestAPILevel, fields.MinimumIOSVersion, fields.MinimumAndroidSDK, fields.PeerDependencies
 }()

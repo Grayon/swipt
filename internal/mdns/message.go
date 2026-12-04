@@ -65,6 +65,10 @@ func sameName(a dnsmessage.Name, b dnsmessage.Name) bool {
 	return strings.EqualFold(a.String(), b.String())
 }
 
+func rawName(name dnsmessage.Name) string {
+	return strings.TrimSuffix(string(name.Data[:name.Length]), ".")
+}
+
 func canonical(record dnsmessage.Resource) []byte {
 	const rdataOffset = 12 + 1 + 10
 	key := binary.BigEndian.AppendUint16(nil, uint16(record.Header.Class&^cacheFlush))

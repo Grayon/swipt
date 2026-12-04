@@ -18,7 +18,6 @@
     "helpHint": "A használathoz futtassa a \"swipt help\" parancsot.",
     "minimumArgs_one": "legalább {{count}} argumentumot fogad el, de {{received}} érkezett",
     "minimumArgs_other": "legalább {{count}} argumentumot fogad el, de {{received}} érkezett",
-    "missingCommand": "Hiányzik egy parancs.",
     "options": "kapcsolók:",
     "rangeArgs_one": "{{least}} és {{count}} közötti számú argumentumot fogad el, de {{received}} érkezett",
     "rangeArgs_other": "{{least}} és {{count}} közötti számú argumentumot fogad el, de {{received}} érkezett",
@@ -65,6 +64,7 @@
         "enabled": "JIT bekapcsolva: {{bundleId}}"
       },
       "list": {
+        "all": "offline eszközök listázása is",
         "description": "Eszközök listázása a helyi hálózaton talált eszközök hozzáadásával"
       },
       "logs": {
@@ -218,6 +218,7 @@
     "invalidURL": "A(z) {{text}} nem URL.",
     "none": "Nincs eszköz; kapcsolja be a Swipt › Fejlesztő › Helyi hálózat lehetőséget, vagy csatlakoztasson egyet a \"swipt device add URL\" paranccsal.",
     "noneOnNetwork": "Egyetlen eszköz sem teszi közzé a Swipt appot a helyi hálózaton; kapcsolja be a Swipt › Fejlesztő › Helyi hálózat lehetőséget, vagy csatlakoztasson egy eszközt a \"swipt device add URL\" paranccsal.",
+    "noneOnline": "Egyetlen eszköz sem online; az offline eszközöket a \"swipt device list --all\" parancs listázza.",
     "notFound": "Nincs {{device}} nevű eszköz.",
     "notFoundHint": "Nincs {{device}} nevű eszköz; a \"swipt device list\" parancs listázza az eszközöket.",
     "offline": "offline",
@@ -234,6 +235,7 @@
     "removed": "{{name}} eltávolítva",
     "requiresToken": "tokent igényel",
     "requiresTokenHint": "A(z) {{device}} eszköz tokent igényel: swipt device add {{url}}",
+    "requiresUpdate": "frissítést igényel",
     "state": {
       "connecting": "csatlakozás",
       "failed": "sikertelen",

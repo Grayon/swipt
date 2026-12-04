@@ -22,7 +22,6 @@
     "minimumArgs_many": "reikia bent {{count}} argumento, gauta: {{received}}",
     "minimumArgs_one": "reikia bent {{count}} argumento, gauta: {{received}}",
     "minimumArgs_other": "reikia bent {{count}} argumentų, gauta: {{received}}",
-    "missingCommand": "Trūksta komandos.",
     "options": "parinktys:",
     "rangeArgs_few": "reikia nuo {{least}} iki {{count}} argumentų, gauta: {{received}}",
     "rangeArgs_many": "reikia nuo {{least}} iki {{count}} argumento, gauta: {{received}}",
@@ -73,6 +72,7 @@
         "enabled": "JIT įjungta: {{bundleId}}"
       },
       "list": {
+        "all": "išvardyti ir neprisijungusius įrenginius",
         "description": "Išvardyti įrenginius ir pridėti vietiniame tinkle rastus"
       },
       "logs": {
@@ -226,6 +226,7 @@
     "invalidURL": "{{text}} nėra URL adresas.",
     "none": "Nėra įrenginio; įjunkite „Swipt” › „Kūrėjas” › „Vietinis tinklas” arba prijunkite įrenginį naudodami \"swipt device add URL\".",
     "noneOnNetwork": "Joks įrenginys neskelbia „Swipt” vietiniame tinkle; įjunkite „Swipt” › „Kūrėjas” › „Vietinis tinklas” arba prijunkite įrenginį naudodami \"swipt device add URL\".",
+    "noneOnline": "Joks įrenginys nėra prisijungęs; neprisijungusius įrenginius išvardija \"swipt device list --all\".",
     "notFound": "Nėra įrenginio {{device}}.",
     "notFoundHint": "Nėra įrenginio {{device}}; juos išvardija \"swipt device list\".",
     "offline": "neprisijungęs",
@@ -242,6 +243,7 @@
     "removed": "pašalintas įrenginys {{name}}",
     "requiresToken": "reikia žetono",
     "requiresTokenHint": "Įrenginiui {{device}} reikia žetono: swipt device add {{url}}",
+    "requiresUpdate": "reikia atnaujinimo",
     "state": {
       "connecting": "jungiamas",
       "failed": "klaida",

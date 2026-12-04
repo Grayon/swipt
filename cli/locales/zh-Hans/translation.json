@@ -16,7 +16,6 @@
     "help": "帮助",
     "helpHint": "运行 \"swipt help\" 查看用法。",
     "minimumArgs_other": "至少需要 {{count}} 个参数，收到 {{received}} 个",
-    "missingCommand": "缺少命令。",
     "options": "选项：",
     "rangeArgs_other": "需要 {{least}} 到 {{count}} 个参数，收到 {{received}} 个",
     "unauthenticated": "{{message}}；请使用“Swipt”>“开发者”或 \"swipt driver\" 显示的 URL 连接：swipt device add {{url}}",
@@ -61,6 +60,7 @@
         "enabled": "已为 {{bundleId}} 启用 JIT"
       },
       "list": {
+        "all": "同时列出离线设备",
         "description": "列出设备，并添加在本地网络上发现的设备"
       },
       "logs": {
@@ -214,6 +214,7 @@
     "invalidURL": "{{text}} 不是 URL。",
     "none": "没有设备；请打开“Swipt”>“开发者”>“本地网络”，或使用 \"swipt device add URL\" 连接设备。",
     "noneOnNetwork": "本地网络上没有设备发布 Swipt；请打开“Swipt”>“开发者”>“本地网络”，或使用 \"swipt device add URL\" 连接设备。",
+    "noneOnline": "没有在线设备；运行 \"swipt device list --all\" 可列出离线设备。",
     "notFound": "没有设备 {{device}}。",
     "notFoundHint": "没有设备 {{device}}；运行 \"swipt device list\" 可列出设备。",
     "offline": "离线",
@@ -230,6 +231,7 @@
     "removed": "已移除 {{name}}",
     "requiresToken": "需要令牌",
     "requiresTokenHint": "{{device}} 需要令牌：swipt device add {{url}}",
+    "requiresUpdate": "需要更新",
     "state": {
       "connecting": "正在连接",
       "failed": "失败",

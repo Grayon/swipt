@@ -1,8 +1,6 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 
-import i18next from "i18next";
-
 const locales = new URL("../locales/", import.meta.url);
 
 const languages = new Set(fs.readdirSync(locales));
@@ -97,23 +95,36 @@ export const language =
     .map((tag) => supportedLanguage(tag.split(/[.@]/)[0].replaceAll("_", "-")))
     .find(Boolean) ?? "en";
 
-const resources = Object.fromEntries(
-  [...new Set([language, "en"])].map((it) => [
-    it,
-    {
-      translation: JSON.parse(
-        fs.readFileSync(new URL(`${it}/translation.json`, locales), "utf8"),
-      ),
-    },
-  ]),
-);
+type TranslationNode = string | { readonly [key: string]: TranslationNode };
 
-i18next.init({
-  lng: language,
-  fallbackLng: "en",
-  resources,
-  initAsync: false,
-  interpolation: { escapeValue: false },
-});
+const loadTable = (code: string): TranslationNode =>
+  JSON.parse(
+    fs.readFileSync(new URL(`${code}/translation.json`, locales), "utf8"),
+  );
 
-export const t = i18next.getFixedT(language);
+const primaryTable = loadTable(language);
+const fallbackTable = language === "en" ? primaryTable : loadTable("en");
+
+function lookup(table: TranslationNode, key: string): string | undefined {
+  let current: TranslationNode | undefined = table;
+  for (const part of key.split(".")) {
+    if (typeof current !== "object" || current === null) {
+      return undefined;
+    }
+    current = current[part];
+  }
+  return typeof current === "string" ? current : undefined;
+}
+
+export function t(key: string, values?: Record<string, unknown>): string {
+  const template =
+    lookup(primaryTable, key) ?? lookup(fallbackTable, key) ?? key;
+  if (!values) {
+    return template;
+  }
+  return template.replace(/\{\{(\w+)\}\}/g, (match, name: string) =>
+    Object.hasOwn(values, name) && values[name] !== undefined
+      ? String(values[name])
+      : match,
+  );
+}

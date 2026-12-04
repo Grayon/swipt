@@ -16,6 +16,7 @@ import (
 )
 
 const (
+	cliPackage         = "./cmd/swipt"
 	driverPackage      = "./cmd/swipt-driver"
 	cliManifest        = "cli/package.json"
 	driverEntitlements = "cmd/swipt-driver/swipt-driver.entitlements"
@@ -26,7 +27,7 @@ func main() {
 	targets := flag.String("target", host, "comma-separated driver packages, such as darwin-arm64 or win32-x64, or all")
 	flag.Usage = func() {
 		fmt.Fprintln(flag.CommandLine.Output(), "usage: build_driver [-target TARGET,...|all]")
-		fmt.Fprintln(flag.CommandLine.Output(), "Builds swipt-driver into build/driver/TARGET.")
+		fmt.Fprintln(flag.CommandLine.Output(), "Builds swipt and swipt-driver into build/driver/TARGET.")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -36,11 +37,21 @@ func main() {
 	buildDirectory := toolchain.BuildDirectory()
 	toolchain.PruneDownloads(buildDirectory)
 	for _, t := range selectTargets(*targets) {
-		executable := "swipt-driver"
+		suffix := ""
 		if t.OS == "windows" {
-			executable += ".exe"
+			suffix = ".exe"
 		}
-		output := filepath.Join(buildDirectory, "driver", t.Published(), executable)
+		targetDir := filepath.Join(buildDirectory, "driver", t.Published())
+
+		cliOutput := filepath.Join(targetDir, "swipt"+suffix)
+		cliCommand := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w -buildid=", "-o", cliOutput, cliPackage)
+		cliCommand.Env = append(os.Environ(), "GOOS="+t.OS, "GOARCH="+t.Arch, "CGO_ENABLED=0")
+		run(cliCommand)
+		if t.OS == "darwin" {
+			run(exec.Command("codesign", "--force", "--sign", "-", cliOutput))
+		}
+
+		output := filepath.Join(targetDir, "swipt-driver"+suffix)
 		command := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w -buildid=", "-o", output, driverPackage)
 		command.Env = append(os.Environ(), toolchain.Environment(buildDirectory, t)...)
 		run(command)

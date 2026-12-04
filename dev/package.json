@@ -2,9 +2,6 @@
   "name": "swipt-dev",
   "private": true,
   "type": "module",
-  "dependencies": {
-    "@swipt/cli": "workspace:*"
-  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },

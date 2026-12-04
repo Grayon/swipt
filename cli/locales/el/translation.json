@@ -18,7 +18,6 @@
     "helpHint": "Εκτελέστε \"swipt help\" για οδηγίες χρήσης.",
     "minimumArgs_one": "δέχεται τουλάχιστον {{count}} όρισμα, δόθηκαν: {{received}}",
     "minimumArgs_other": "δέχεται τουλάχιστον {{count}} ορίσματα, δόθηκαν: {{received}}",
-    "missingCommand": "Λείπει μια εντολή.",
     "options": "επιλογές:",
     "rangeArgs_one": "δέχεται από {{least}} έως {{count}} όρισμα, δόθηκαν: {{received}}",
     "rangeArgs_other": "δέχεται από {{least}} έως {{count}} ορίσματα, δόθηκαν: {{received}}",
@@ -65,6 +64,7 @@
         "enabled": "Το JIT ενεργοποιήθηκε για το {{bundleId}}"
       },
       "list": {
+        "all": "εμφάνιση και των συσκευών εκτός σύνδεσης",
         "description": "Εμφάνιση λίστας των συσκευών με προσθήκη όσων βρέθηκαν στο τοπικό δίκτυο"
       },
       "logs": {
@@ -218,6 +218,7 @@
     "invalidURL": "Το {{text}} δεν είναι διεύθυνση URL.",
     "none": "Δεν υπάρχει συσκευή· ενεργοποιήστε την επιλογή Swipt › Προγραμματιστής › Τοπικό δίκτυο ή συνδέστε μία με \"swipt device add URL\".",
     "noneOnNetwork": "Καμία συσκευή δεν δημοσιεύει το Swipt στο τοπικό δίκτυο· ενεργοποιήστε την επιλογή Swipt › Προγραμματιστής › Τοπικό δίκτυο ή συνδέστε μία με \"swipt device add URL\".",
+    "noneOnline": "Καμία συσκευή δεν είναι σε σύνδεση· εμφανίστε τις συσκευές εκτός σύνδεσης με \"swipt device list --all\".",
     "notFound": "Δεν υπάρχει συσκευή {{device}}.",
     "notFoundHint": "Δεν υπάρχει συσκευή {{device}}· η εντολή \"swipt device list\" τις εμφανίζει σε λίστα.",
     "offline": "εκτός σύνδεσης",
@@ -234,6 +235,7 @@
     "removed": "αφαιρέθηκε η συσκευή {{name}}",
     "requiresToken": "απαιτείται διακριτικό",
     "requiresTokenHint": "Η συσκευή {{device}} απαιτεί διακριτικό: swipt device add {{url}}",
+    "requiresUpdate": "απαιτείται ενημέρωση",
     "state": {
       "connecting": "σε σύνδεση",
       "failed": "απέτυχε",

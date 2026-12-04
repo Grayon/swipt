@@ -20,7 +20,6 @@
     "minimumArgs_many": "accepte au moins {{count}} d’arguments, nombre reçu : {{received}}",
     "minimumArgs_one": "accepte au moins {{count}} argument, nombre reçu : {{received}}",
     "minimumArgs_other": "accepte au moins {{count}} arguments, nombre reçu : {{received}}",
-    "missingCommand": "Il manque une commande.",
     "options": "options :",
     "rangeArgs_many": "accepte entre {{least}} et {{count}} d’arguments, nombre reçu : {{received}}",
     "rangeArgs_one": "accepte entre {{least}} et {{count}} argument, nombre reçu : {{received}}",
@@ -69,6 +68,7 @@
         "enabled": "JIT activé pour {{bundleId}}"
       },
       "list": {
+        "all": "répertorier aussi les appareils hors ligne",
         "description": "Répertorier les appareils, en ajoutant ceux détectés sur le réseau local"
       },
       "logs": {
@@ -222,6 +222,7 @@
     "invalidURL": "{{text}} n’est pas une URL.",
     "none": "Il n’y a aucun appareil ; activez Swipt > Développeur > Réseau local ou connectez-en un avec \"swipt device add URL\".",
     "noneOnNetwork": "Aucun appareil ne publie Swipt sur le réseau local ; activez Swipt > Développeur > Réseau local ou connectez-en un avec \"swipt device add URL\".",
+    "noneOnline": "Aucun appareil n’est en ligne ; répertoriez les appareils hors ligne avec \"swipt device list --all\".",
     "notFound": "L’appareil {{device}} n’existe pas.",
     "notFoundHint": "L’appareil {{device}} n’existe pas ; \"swipt device list\" répertorie les appareils.",
     "offline": "hors ligne",
@@ -238,6 +239,7 @@
     "removed": "{{name}} supprimé",
     "requiresToken": "nécessite un jeton",
     "requiresTokenHint": "{{device}} nécessite un jeton : swipt device add {{url}}",
+    "requiresUpdate": "nécessite une mise à jour",
     "state": {
       "connecting": "connexion en cours",
       "failed": "en échec",

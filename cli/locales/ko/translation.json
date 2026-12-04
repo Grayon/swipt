@@ -16,7 +16,6 @@
     "help": "도움말",
     "helpHint": "사용법을 보려면 \"swipt help\"를 실행하십시오.",
     "minimumArgs_other": "인수가 {{count}}개 이상 필요하지만 {{received}}개를 받았습니다.",
-    "missingCommand": "명령이 지정되지 않았습니다.",
     "options": "옵션:",
     "rangeArgs_other": "인수가 {{least}}~{{count}}개 필요하지만 {{received}}개를 받았습니다.",
     "unauthenticated": "{{message}}. Swipt > ‘개발자’ 또는 \"swipt driver\"에 표시되는 URL로 연결하십시오. swipt device add {{url}}",
@@ -61,6 +60,7 @@
         "enabled": "{{bundleId}}의 JIT 활성화됨"
       },
       "list": {
+        "all": "오프라인 기기도 나열",
         "description": "기기를 나열하고 로컬 네트워크에서 발견된 기기 추가"
       },
       "logs": {
@@ -214,6 +214,7 @@
     "invalidURL": "{{text}}은(는) URL이 아닙니다.",
     "none": "기기가 없습니다. Swipt > ‘개발자’ > ‘로컬 네트워크’를 켜거나 \"swipt device add URL\"로 기기를 연결하십시오.",
     "noneOnNetwork": "Swipt를 로컬 네트워크에 게시하는 기기가 없습니다. Swipt > ‘개발자’ > ‘로컬 네트워크’를 켜거나 \"swipt device add URL\"로 기기를 연결하십시오.",
+    "noneOnline": "온라인 기기가 없습니다. 오프라인 기기 목록은 \"swipt device list --all\"로 확인하십시오.",
     "notFound": "기기 {{device}}이(가) 없습니다.",
     "notFoundHint": "기기 {{device}}이(가) 없습니다. \"swipt device list\"로 기기 목록을 확인하십시오.",
     "offline": "오프라인",
@@ -230,6 +231,7 @@
     "removed": "{{name}} 삭제됨",
     "requiresToken": "토큰 필요",
     "requiresTokenHint": "{{device}}에 토큰이 필요합니다. swipt device add {{url}}",
+    "requiresUpdate": "업데이트 필요",
     "state": {
       "connecting": "연결 중",
       "failed": "실패",

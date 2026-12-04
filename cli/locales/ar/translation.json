@@ -26,7 +26,6 @@
     "minimumArgs_other": "يقبل {{count}} وسيطة على الأقل، وتم تلقي {{received}}",
     "minimumArgs_two": "يقبل وسيطتين على الأقل، وتم تلقي {{received}}",
     "minimumArgs_zero": "يقبل أي عدد من الوسيطات، وتم تلقي {{received}}",
-    "missingCommand": "لم يتم تحديد أمر.",
     "options": "الخيارات:",
     "rangeArgs_few": "يقبل من {{least}} إلى {{count}} وسيطات، وتم تلقي {{received}}",
     "rangeArgs_many": "يقبل من {{least}} إلى {{count}} وسيطة، وتم تلقي {{received}}",
@@ -81,6 +80,7 @@
         "enabled": "تم تفعيل JIT لـ {{bundleId}}"
       },
       "list": {
+        "all": "عرض الأجهزة غير المتصلة أيضًا",
         "description": "عرض قائمة الأجهزة، مع إضافة الأجهزة التي يُعثر عليها على الشبكة المحلية"
       },
       "logs": {
@@ -234,6 +234,7 @@
     "invalidURL": "{{text}} ليس عنوان URL.",
     "none": "لا يوجد جهاز؛ يرجى تشغيل Swipt > المطور > الشبكة المحلية، أو توصيل جهاز باستخدام \"swipt device add URL\".",
     "noneOnNetwork": "لا يوجد جهاز ينشر Swipt على الشبكة المحلية؛ يرجى تشغيل Swipt > المطور > الشبكة المحلية، أو توصيل جهاز باستخدام \"swipt device add URL\".",
+    "noneOnline": "لا يوجد جهاز متصل؛ يمكنك عرض الأجهزة غير المتصلة باستخدام \"swipt device list --all\".",
     "notFound": "لا يوجد جهاز {{device}}.",
     "notFoundHint": "لا يوجد جهاز {{device}}؛ يمكنك عرض الأجهزة باستخدام \"swipt device list\".",
     "offline": "غير متصل",
@@ -250,6 +251,7 @@
     "removed": "تمت إزالة {{name}}",
     "requiresToken": "يتطلب رمزًا مميزًا",
     "requiresTokenHint": "يتطلب {{device}} رمزًا مميزًا: swipt device add {{url}}",
+    "requiresUpdate": "يتطلب تحديثًا",
     "state": {
       "connecting": "يجري الاتصال",
       "failed": "فشل",

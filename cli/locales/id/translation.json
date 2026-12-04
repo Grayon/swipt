@@ -16,7 +16,6 @@
     "help": "tampilkan bantuan",
     "helpHint": "Jalankan \"swipt help\" untuk melihat penggunaan.",
     "minimumArgs_other": "menerima minimal {{count}} argumen, diterima {{received}}",
-    "missingCommand": "Perintah tidak ditentukan.",
     "options": "opsi:",
     "rangeArgs_other": "menerima antara {{least}} dan {{count}} argumen, diterima {{received}}",
     "unauthenticated": "{{message}}; hubungkan dengan URL yang ditampilkan Swipt › Pengembang atau \"swipt driver\": swipt device add {{url}}",
@@ -61,6 +60,7 @@
         "enabled": "JIT diaktifkan untuk {{bundleId}}"
       },
       "list": {
+        "all": "tampilkan juga perangkat yang offline",
         "description": "Tampilkan daftar perangkat, dan tambahkan yang ditemukan di jaringan lokal"
       },
       "logs": {
@@ -214,6 +214,7 @@
     "invalidURL": "{{text}} bukan URL.",
     "none": "Tidak ada perangkat; nyalakan Swipt › Pengembang › Jaringan Lokal, atau hubungkan perangkat dengan \"swipt device add URL\".",
     "noneOnNetwork": "Tidak ada perangkat yang memublikasikan Swipt di jaringan lokal; nyalakan Swipt › Pengembang › Jaringan Lokal, atau hubungkan perangkat dengan \"swipt device add URL\".",
+    "noneOnline": "Tidak ada perangkat yang online; tampilkan perangkat yang offline dengan \"swipt device list --all\".",
     "notFound": "Tidak ada perangkat {{device}}.",
     "notFoundHint": "Tidak ada perangkat {{device}}; \"swipt device list\" menampilkan daftarnya.",
     "offline": "offline",
@@ -230,6 +231,7 @@
     "removed": "{{name}} dihapus",
     "requiresToken": "memerlukan token",
     "requiresTokenHint": "{{device}} memerlukan token: swipt device add {{url}}",
+    "requiresUpdate": "memerlukan pembaruan",
     "state": {
       "connecting": "menghubungkan",
       "failed": "gagal",

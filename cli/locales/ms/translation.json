@@ -16,7 +16,6 @@
     "help": "bantuan",
     "helpHint": "Jalankan \"swipt help\" untuk melihat cara penggunaan.",
     "minimumArgs_other": "memerlukan sekurang-kurangnya {{count}} argumen, tetapi {{received}} diterima",
-    "missingCommand": "Tiada arahan diberikan.",
     "options": "pilihan:",
     "rangeArgs_other": "memerlukan antara {{least}} hingga {{count}} argumen, tetapi {{received}} diterima",
     "unauthenticated": "{{message}}; sambung dengan URL yang ditunjukkan oleh Swipt › Pembangun atau \"swipt driver\": swipt device add {{url}}",
@@ -61,6 +60,7 @@
         "enabled": "JIT didayakan untuk {{bundleId}}"
       },
       "list": {
+        "all": "senaraikan juga peranti yang luar talian",
         "description": "Senaraikan peranti, serta tambah peranti yang ditemui pada rangkaian setempat"
       },
       "logs": {
@@ -214,6 +214,7 @@
     "invalidURL": "{{text}} bukan URL.",
     "none": "Tiada peranti; hidupkan Swipt › Pembangun › Rangkaian Setempat, atau sambungkan satu peranti dengan \"swipt device add URL\".",
     "noneOnNetwork": "Tiada peranti yang menerbitkan Swipt pada rangkaian setempat; hidupkan Swipt › Pembangun › Rangkaian Setempat, atau sambungkan satu peranti dengan \"swipt device add URL\".",
+    "noneOnline": "Tiada peranti dalam talian; \"swipt device list --all\" menyenaraikan peranti luar talian.",
     "notFound": "Tiada peranti {{device}}.",
     "notFoundHint": "Tiada peranti {{device}}; \"swipt device list\" menyenaraikan semua peranti.",
     "offline": "luar talian",
@@ -230,6 +231,7 @@
     "removed": "{{name}} dikeluarkan",
     "requiresToken": "memerlukan token",
     "requiresTokenHint": "{{device}} memerlukan token: swipt device add {{url}}",
+    "requiresUpdate": "memerlukan kemas kini",
     "state": {
       "connecting": "menyambung",
       "failed": "gagal",

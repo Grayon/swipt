@@ -18,7 +18,6 @@
     "helpHint": "ઉપયોગની રીત જોવા \"swipt help\" ચલાવો.",
     "minimumArgs_one": "ઓછામાં ઓછો {{count}} આર્ગ્યુમેન્ટ જરૂરી છે, {{received}} મળ્યા",
     "minimumArgs_other": "ઓછામાં ઓછા {{count}} આર્ગ્યુમેન્ટ જરૂરી છે, {{received}} મળ્યા",
-    "missingCommand": "કમાંડ આપેલો નથી.",
     "options": "વિકલ્પો :",
     "rangeArgs_one": "{{least}} થી {{count}} આર્ગ્યુમેન્ટ જરૂરી છે, {{received}} મળ્યા",
     "rangeArgs_other": "{{least}} થી {{count}} આર્ગ્યુમેન્ટ જરૂરી છે, {{received}} મળ્યા",
@@ -65,6 +64,7 @@
         "enabled": "{{bundleId}} માટે JIT ચાલુ કર્યું"
       },
       "list": {
+        "all": "ઑફલાઇન ડિવાઇસ પણ સૂચિમાં બતાવો",
         "description": "ડિવાઇસની સૂચિ બતાવો અને સ્થાનિક નેટવર્ક પર મળેલા ડિવાઇસ ઉમેરો"
       },
       "logs": {
@@ -218,6 +218,7 @@
     "invalidURL": "{{text}} URL નથી.",
     "none": "કોઈ ડિવાઇસ નથી; Swipt › ડેવલપર › સ્થાનિક નેટવર્ક ચાલુ કરો, અથવા \"swipt device add URL\" દ્વારા ડિવાઇસ કનેક્ટ કરો.",
     "noneOnNetwork": "સ્થાનિક નેટવર્ક પર કોઈ ડિવાઇસ Swipt પબ્લિશ કરતું નથી; Swipt › ડેવલપર › સ્થાનિક નેટવર્ક ચાલુ કરો, અથવા \"swipt device add URL\" દ્વારા ડિવાઇસ કનેક્ટ કરો.",
+    "noneOnline": "કોઈ ડિવાઇસ ઑનલાઇન નથી; \"swipt device list --all\" દ્વારા ઑફલાઇન ડિવાઇસની સૂચિ જુઓ.",
     "notFound": "કોઈ ડિવાઇસ {{device}} નથી.",
     "notFoundHint": "કોઈ ડિવાઇસ {{device}} નથી; \"swipt device list\" તેમની સૂચિ બતાવે છે.",
     "offline": "ઑફલાઇન",
@@ -234,6 +235,7 @@
     "removed": "{{name}} દૂર કર્યું",
     "requiresToken": "ટોકન આવશ્યક છે",
     "requiresTokenHint": "{{device}} માટે ટોકન આવશ્યક છે : swipt device add {{url}}",
+    "requiresUpdate": "અપડેટ આવશ્યક છે",
     "state": {
       "connecting": "કનેક્ટ થઈ રહ્યું છે",
       "failed": "નિષ્ફળ",

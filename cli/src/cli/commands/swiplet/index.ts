@@ -1,1 +1,0 @@
-export { swiplet } from "./swiplet";

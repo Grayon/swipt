@@ -11,12 +11,17 @@ for target in "${TARGETS[@]}"; do
   os=${target%-*}
   cpu=${target#*-}
   package=build/driver/$target
-  executable=$(cd "$package" && echo swipt-driver*)
-  chmod 755 "$package/$executable"
-  jq -n --arg target "$target" --arg os "$os" --arg cpu "$cpu" --arg executable "$executable" --arg version "$VERSION" '{name: "@swipt/driver-\($target)", version: $version, license: "GPL-3.0-or-later",
+  if [ "$os" = win32 ]; then
+    cli_executable=swipt.exe
+    driver_executable=swipt-driver.exe
+  else
+    cli_executable=swipt
+    driver_executable=swipt-driver
+  fi
+  chmod 755 "$package/$cli_executable" "$package/$driver_executable"
+  jq -n --arg target "$target" --arg os "$os" --arg cpu "$cpu" --arg cli "$cli_executable" --arg driver "$driver_executable" --arg version "$VERSION" '{name: "@swipt/driver-\($target)", version: $version, license: "GPL-3.0-or-later",
     repository: {type: "git", url: "https://github.com/swipt-automation/swipt.git", directory: "cmd/swipt-driver"},
-    os: [$os], cpu: [$cpu], bin: {"swipt-driver": $executable}, files: [$executable], publishConfig: {access: "public"}}
-    + if $os == "linux" then {libc: ["glibc"]} else {} end' \
+    os: [$os], cpu: [$cpu], bin: {swipt: $cli, "swipt-driver": $driver}, files: [$cli, $driver], publishConfig: {access: "public"}}' \
     > "$package/package.json"
   optional+=("optionalDependencies.@swipt/driver-$target=$VERSION")
 done

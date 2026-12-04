@@ -20,7 +20,6 @@
     "minimumArgs_one": "הפקודה מקבלת ארגומנט אחד לפחות, התקבלו: {{received}}",
     "minimumArgs_other": "הפקודה מקבלת לפחות {{count}} ארגומנטים, התקבלו: {{received}}",
     "minimumArgs_two": "הפקודה מקבלת לפחות שני ארגומנטים, התקבלו: {{received}}",
-    "missingCommand": "חסרה פקודה.",
     "options": "אפשרויות:",
     "rangeArgs_one": "הפקודה מקבלת בין {{least}} לארגומנט אחד, התקבלו: {{received}}",
     "rangeArgs_other": "הפקודה מקבלת בין {{least}} ל-{{count}} ארגומנטים, התקבלו: {{received}}",
@@ -69,6 +68,7 @@
         "enabled": "JIT הופעל עבור {{bundleId}}"
       },
       "list": {
+        "all": "הצגה גם של המכשירים הלא מקוונים",
         "description": "הצגת רשימת המכשירים והוספת אלה שנמצאו ברשת המקומית"
       },
       "logs": {
@@ -222,6 +222,7 @@
     "invalidURL": "‏{{text}} אינו כתובת URL.",
     "none": "אין מכשיר; יש להפעיל את ״Swipt״ › ״מפתחים״ › ״רשת מקומית״ או לחבר מכשיר באמצעות \"swipt device add URL\".",
     "noneOnNetwork": "אף מכשיר לא מפרסם את Swipt ברשת המקומית; יש להפעיל את ״Swipt״ › ״מפתחים״ › ״רשת מקומית״ או לחבר מכשיר באמצעות \"swipt device add URL\".",
+    "noneOnline": "אף מכשיר לא מקוון; הפקודה \"swipt device list --all\" מציגה את המכשירים הלא מקוונים.",
     "notFound": "אין מכשיר בשם {{device}}.",
     "notFoundHint": "אין מכשיר בשם {{device}}; הפקודה \"swipt device list\" מציגה את רשימת המכשירים.",
     "offline": "לא מקוון",
@@ -238,6 +239,7 @@
     "removed": "‏{{name}} הוסר",
     "requiresToken": "נדרש אסימון",
     "requiresTokenHint": "‏{{device}} דורש אסימון: swipt device add {{url}}",
+    "requiresUpdate": "נדרש עדכון",
     "state": {
       "connecting": "מתחבר",
       "failed": "נכשל",

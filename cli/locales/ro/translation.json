@@ -20,7 +20,6 @@
     "minimumArgs_few": "acceptă cel puțin {{count}} argumente, primite: {{received}}",
     "minimumArgs_one": "acceptă cel puțin {{count}} argument, primite: {{received}}",
     "minimumArgs_other": "acceptă cel puțin {{count}} de argumente, primite: {{received}}",
-    "missingCommand": "Lipsește o comandă.",
     "options": "opțiuni:",
     "rangeArgs_few": "acceptă între {{least}} și {{count}} argumente, primite: {{received}}",
     "rangeArgs_one": "acceptă între {{least}} și {{count}} argument, primite: {{received}}",
@@ -69,6 +68,7 @@
         "enabled": "JIT activat pentru {{bundleId}}"
       },
       "list": {
+        "all": "listează și dispozitivele offline",
         "description": "Listează dispozitivele și adaugă-le pe cele găsite în rețeaua locală"
       },
       "logs": {
@@ -222,6 +222,7 @@
     "invalidURL": "{{text}} nu este un URL.",
     "none": "Nu există niciun dispozitiv; activați Swipt › Dezvoltator › Rețea locală sau conectați unul cu \"swipt device add URL\".",
     "noneOnNetwork": "Niciun dispozitiv nu publică Swipt în rețeaua locală; activați Swipt › Dezvoltator › Rețea locală sau conectați unul cu \"swipt device add URL\".",
+    "noneOnline": "Niciun dispozitiv nu este online; listați dispozitivele offline cu \"swipt device list --all\".",
     "notFound": "Nu există dispozitivul {{device}}.",
     "notFoundHint": "Nu există dispozitivul {{device}}; \"swipt device list\" listează dispozitivele.",
     "offline": "offline",
@@ -238,6 +239,7 @@
     "removed": "s-a eliminat {{name}}",
     "requiresToken": "necesită un token",
     "requiresTokenHint": "{{device}} necesită un token: swipt device add {{url}}",
+    "requiresUpdate": "necesită o actualizare",
     "state": {
       "connecting": "în curs de conectare",
       "failed": "eșuată",

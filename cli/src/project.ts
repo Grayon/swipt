@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -1243,12 +1242,12 @@ export async function buildProject(
   if (checker === undefined) {
     const owned = new AvailabilityChecker();
     try {
-      owned.check(project, builds);
+      await owned.check(project, builds);
     } finally {
-      owned.close();
+      await owned.close();
     }
   } else {
-    checker.check(project, builds);
+    await checker.check(project, builds);
   }
   const manifest = swipletManifest(project, builds);
   const dist = path.join(root, "dist");

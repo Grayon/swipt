@@ -81,7 +81,7 @@ import {
   type Project as TypeScriptProject,
   type Symbol as TypeScriptSymbol,
   type Type,
-} from "typescript/unstable/sync";
+} from "typescript/unstable/async";
 
 import { language, t } from "./i18n";
 import { type OS, type Platform, systems } from "./platform";
@@ -682,11 +682,11 @@ const writtenName = (member: ObjectLiteralElementLike) => {
   return name.text;
 };
 
-const constituentsOf = (type: Type) =>
+const constituentsOf = async (type: Type) =>
   type.isUnionType() ||
   type.isIntersectionType() ||
   type.isTemplateLiteralType()
-    ? type.getTypes()
+    ? ((await type.getTypes()) ?? [])
     : [];
 
 const literals = new Set([
@@ -757,7 +757,7 @@ export class AvailabilityChecker {
   #api: API | undefined;
   #open: string[] = [];
 
-  check(project: Project, builds: readonly Build[]) {
+  async check(project: Project, builds: readonly Build[]) {
     const targets = builds.map((build) => ({
       build,
       files: sourceFilesOf(project.root, build.metafiles),
@@ -770,7 +770,7 @@ export class AvailabilityChecker {
     const files = [...new Set(targets.flatMap((target) => target.files))];
     this.#api ??= new API({ cwd: project.root });
     if (this.#open.length > 0) {
-      this.#api.updateSnapshot({ closeProjects: this.#open });
+      await this.#api.updateSnapshot({ closeProjects: this.#open });
     }
     this.#open = [];
     if (files.length === 0) {
@@ -784,7 +784,7 @@ export class AvailabilityChecker {
       );
     }
     this.#open = targets.map((target) => target.config);
-    const snapshot = this.#api.updateSnapshot({
+    const snapshot = await this.#api.updateSnapshot({
       openProjects: this.#open,
       fileChanges: { invalidateAll: true },
     });
@@ -794,15 +794,17 @@ export class AvailabilityChecker {
       if (typescript === undefined) {
         throw new Error(`TypeScript opened no project for ${config}`);
       }
-      new Checker(typescript, project, build, files, problems).check(included);
+      await new Checker(typescript, project, build, files, problems).check(
+        included,
+      );
     }
     if (problems.size > 0) {
       throw new Error([...problems].join("\n"));
     }
   }
 
-  close() {
-    this.#api?.close();
+  async close() {
+    await this.#api?.close();
   }
 }
 
@@ -810,6 +812,7 @@ class Checker {
   #project: TypeScriptProject;
   #checker: TypeScriptChecker;
   #root: string;
+  #apiDirectory: string;
   #files: Set<string>;
   #problems: Set<string>;
   #minimum: ClauseSet;
@@ -835,6 +838,7 @@ class Checker {
     this.#project = typescript;
     this.#checker = typescript.checker;
     this.#root = project.root;
+    this.#apiDirectory = project.apiDirectory;
     this.#files = new Set(files);
     this.#problems = problems;
     this.#minimum = clausesOfPlatform(project.minimumAPILevel, build.platform);
@@ -842,31 +846,31 @@ class Checker {
     this.#entries = new Set(
       build.entries.map((entry) => fs.realpathSync(entry)),
     );
-    this.#available = this.#availableSymbol(project.apiDirectory);
   }
 
-  check(files: readonly string[]) {
+  async check(files: readonly string[]) {
+    this.#available = await this.#availableSymbol(this.#apiDirectory);
     for (const file of files) {
-      const source = this.#project.program.getSourceFile(file);
+      const source = await this.#project.program.getSourceFile(file);
       if (source === undefined) {
         throw new Error(`the TypeScript program has no ${file}`);
       }
       const { identifiers, properties, values } = this.#collect(source);
-      const symbols = this.#checker.getSymbolAtLocation(identifiers);
+      const symbols = await this.#checker.getSymbolAtLocation(identifiers);
       for (const [index, node] of identifiers.entries()) {
-        this.#use(
+        await this.#use(
           node,
           isShorthandPropertyAssignment(node.parent)
-            ? this.#checker.getShorthandAssignmentValueSymbol(node.parent)
+            ? await this.#checker.getShorthandAssignmentValueSymbol(node.parent)
             : symbols[index],
           node.text,
         );
       }
       for (const node of properties) {
-        this.#use(node, this.#propertySymbol(node), node.text);
+        await this.#use(node, await this.#propertySymbol(node), node.text);
       }
       for (const node of values) {
-        this.#useValue(node);
+        await this.#useValue(node);
       }
       for (const statement of source.statements) {
         if (!isExportDeclaration(statement) || statement.isTypeOnly) {
@@ -883,13 +887,15 @@ class Checker {
         if (statement.moduleSpecifier === undefined) {
           for (const specifier of exported) {
             const local =
-              this.#checker.getExportSpecifierLocalTargetSymbol(specifier);
+              await this.#checker.getExportSpecifierLocalTargetSymbol(
+                specifier,
+              );
             if (local !== undefined) {
-              this.#useImport(local);
+              await this.#useImport(local);
             }
           }
         } else if (exported.length > 0 || elements === undefined) {
-          this.#importModule(statement);
+          await this.#importModule(statement);
         }
       }
       if (this.#entries.has(file)) {
@@ -901,7 +907,7 @@ class Checker {
             statement.name !== undefined &&
             hasModifier(statement, SyntaxKind.DefaultKeyword)
           ) {
-            this.#useEntry(statement.name);
+            await this.#useEntry(statement.name);
           }
         }
       }
@@ -994,17 +1000,19 @@ class Checker {
     return { identifiers, properties, values };
   }
 
-  #useValue(node: Expression) {
-    const expected = this.#checker.getContextualType(node);
+  async #useValue(node: Expression) {
+    const expected = await this.#checker.getContextualType(node);
     if (expected === undefined) {
       return;
     }
     let annotated = this.#annotated.get(expected.id);
     if (annotated === undefined) {
       const found = new Map<string, TypeScriptSymbol>();
-      for (const candidate of [expected, ...constituentsOf(expected)]) {
-        for (const property of this.#checker.getPropertiesOfType(candidate)) {
-          if (!isUniverse(this.#requirementOf(property))) {
+      for (const candidate of [expected, ...(await constituentsOf(expected))]) {
+        for (const property of await this.#checker.getPropertiesOfType(
+          candidate,
+        )) {
+          if (!isUniverse(await this.#requirementOf(property))) {
             found.set(property.name, property);
           }
         }
@@ -1013,7 +1021,9 @@ class Checker {
       this.#annotated.set(expected.id, annotated);
     }
     const type =
-      annotated.length > 0 ? this.#checker.getTypeAtLocation(node) : undefined;
+      annotated.length > 0
+        ? await this.#checker.getTypeAtLocation(node)
+        : undefined;
     if (type === undefined) {
       return;
     }
@@ -1021,28 +1031,29 @@ class Checker {
       (isObjectLiteralExpression(node) ? node.properties : []).map(writtenName),
     );
     for (const property of annotated) {
-      const own = this.#checker.getPropertyOfType(type, property.name);
+      const own = await this.#checker.getPropertyOfType(type, property.name);
       if (
         !named.has(property.name) &&
         own !== undefined &&
-        this.#target(own).id !== this.#target(property).id
+        (await this.#target(own)).id !== (await this.#target(property)).id
       ) {
-        this.#use(node, property, property.name);
+        await this.#use(node, property, property.name);
       }
     }
   }
 
-  #use(node: Node, symbol: TypeScriptSymbol | undefined, name: string) {
+  async #use(node: Node, symbol: TypeScriptSymbol | undefined, name: string) {
     if (symbol === undefined) {
       return;
     }
-    this.#useImport(symbol);
+    await this.#useImport(symbol);
     const needed =
-      this.#callRequirement(node, symbol) ?? this.#requirementOf(symbol);
+      (await this.#callRequirement(node, symbol)) ??
+      (await this.#requirementOf(symbol));
     if (isUniverse(needed)) {
       return;
     }
-    const proven = this.#factsAt(node);
+    const proven = await this.#factsAt(node);
     if (proven.length === 0 || subtract(proven, needed).length === 0) {
       return;
     }
@@ -1057,20 +1068,20 @@ class Checker {
     );
   }
 
-  #useImport(symbol: TypeScriptSymbol) {
+  async #useImport(symbol: TypeScriptSymbol) {
     let declaration =
       symbol.flags & SymbolFlags.Alias
-        ? symbol.declarations.at(0)?.resolve(this.#project)
+        ? await symbol.declarations.at(0)?.resolve(this.#project)
         : undefined;
     while (declaration !== undefined && !isImportDeclaration(declaration)) {
       declaration = isSourceFile(declaration) ? undefined : declaration.parent;
     }
     if (declaration !== undefined) {
-      this.#importModule(declaration);
+      await this.#importModule(declaration);
     }
   }
 
-  #importModule(declaration: ImportDeclaration | ExportDeclaration) {
+  async #importModule(declaration: ImportDeclaration | ExportDeclaration) {
     const name = declaration.moduleSpecifier;
     if (
       this.#imports.has(declaration) ||
@@ -1080,10 +1091,8 @@ class Checker {
       return;
     }
     this.#imports.add(declaration);
-    const module = this.#checker
-      .getSymbolAtLocation(name)
-      ?.declarations.at(0)
-      ?.resolve(this.#project);
+    const symbol = await this.#checker.getSymbolAtLocation(name);
+    const module = await symbol?.declarations.at(0)?.resolve(this.#project);
     if (
       module === undefined ||
       !isSourceFile(module) ||
@@ -1110,10 +1119,10 @@ class Checker {
     );
   }
 
-  #useEntry(name: Identifier) {
-    const symbol = this.#checker.getSymbolAtLocation(name);
+  async #useEntry(name: Identifier) {
+    const symbol = await this.#checker.getSymbolAtLocation(name);
     this.#requireMinimum(
-      symbol === undefined ? universe : this.#requirementOf(symbol),
+      symbol === undefined ? universe : await this.#requirementOf(symbol),
       name,
       name.text,
       (options) => t("availability.entryNeeds", options),
@@ -1234,42 +1243,41 @@ class Checker {
     return clauses.length === 0 ? universe : normalizeSet(clauses);
   }
 
-  #target(symbol: TypeScriptSymbol) {
+  async #target(symbol: TypeScriptSymbol) {
     return symbol.flags & SymbolFlags.Alias
-      ? this.#checker.getAliasedSymbol(symbol)
+      ? await this.#checker.getAliasedSymbol(symbol)
       : symbol;
   }
 
-  #symbolOf(node: Node) {
+  async #symbolOf(node: Node) {
     if (!this.#symbols.has(node)) {
-      const symbol = this.#checker.getSymbolAtLocation(node);
+      const symbol = await this.#checker.getSymbolAtLocation(node);
       this.#symbols.set(
         node,
-        symbol === undefined ? undefined : this.#target(symbol),
+        symbol === undefined ? undefined : await this.#target(symbol),
       );
     }
     return this.#symbols.get(node);
   }
 
-  #requirementOf(symbol: TypeScriptSymbol) {
-    const target = this.#target(symbol);
+  async #requirementOf(symbol: TypeScriptSymbol) {
+    const target = await this.#target(symbol);
     let requirement = this.#requirements.get(target.id);
     if (requirement === undefined) {
-      const declaration = (
+      const declaration = await (
         target.valueDeclaration ?? target.declarations.at(0)
       )?.resolve(this.#project);
       const external =
         declaration !== undefined &&
         !this.#files.has(sourceFileOf(declaration).fileName);
-      const overloads = this.#overloadsOf(target);
+      const overloads = await this.#overloadsOf(target);
       if (overloads.length > 1) {
         requirement = emptySet;
         for (const overload of overloads) {
           requirement = either(requirement, this.#declared(overload));
         }
       } else {
-        const tags = this.#checker
-          .getJsDocTagsOfSymbol(target)
+        const tags = (await this.#checker.getJsDocTagsOfSymbol(target))
           .filter((tag) => tag.name === "available")
           .map((tag) => ({ text: tag.text ?? "", node: declaration }));
         requirement = this.#parseTags(tags, external);
@@ -1285,14 +1293,19 @@ class Checker {
     return requirement;
   }
 
-  #overloadsOf(symbol: TypeScriptSymbol) {
+  async #overloadsOf(symbol: TypeScriptSymbol) {
     let overloads = this.#overloads.get(symbol.id);
     if (overloads === undefined) {
       overloads =
         symbol.declarations.length < 2
           ? []
-          : symbol.declarations
-              .map((declaration) => declaration.resolve(this.#project))
+          : (
+              await Promise.all(
+                symbol.declarations.map((declaration) =>
+                  declaration.resolve(this.#project),
+                ),
+              )
+            )
               .filter((declaration) => declaration !== undefined)
               .filter(
                 (declaration) =>
@@ -1316,7 +1329,7 @@ class Checker {
     );
   }
 
-  #callRequirement(node: Node, symbol: TypeScriptSymbol) {
+  async #callRequirement(node: Node, symbol: TypeScriptSymbol) {
     const callee =
       isPropertyAccessExpression(node.parent) && node.parent.name === node
         ? node.parent
@@ -1325,19 +1338,18 @@ class Checker {
     if (
       !isCallOrNewExpression(call) ||
       call.expression !== callee ||
-      this.#overloadsOf(this.#target(symbol)).length < 2
+      (await this.#overloadsOf(await this.#target(symbol))).length < 2
     ) {
       return undefined;
     }
-    const declaration = this.#checker
-      .getResolvedSignature(call)
-      ?.declaration?.resolve(this.#project);
+    const signature = await this.#checker.getResolvedSignature(call);
+    const declaration = await signature?.declaration?.resolve(this.#project);
     return declaration === undefined
       ? undefined
-      : both(this.#requirementOf(symbol), this.#declared(declaration));
+      : both(await this.#requirementOf(symbol), this.#declared(declaration));
   }
 
-  #annotationOf(node: Annotated) {
+  async #annotationOf(node: Annotated) {
     let requirement = this.#annotations.get(node);
     if (requirement === undefined) {
       requirement = universe;
@@ -1347,10 +1359,10 @@ class Checker {
           : node.name;
       const symbol =
         name !== undefined && isIdentifier(name)
-          ? this.#checker.getSymbolAtLocation(name)
+          ? await this.#checker.getSymbolAtLocation(name)
           : undefined;
       if (symbol !== undefined) {
-        requirement = both(requirement, this.#requirementOf(symbol));
+        requirement = both(requirement, await this.#requirementOf(symbol));
       }
       requirement = both(
         requirement,
@@ -1367,7 +1379,7 @@ class Checker {
     return requirement;
   }
 
-  #propertySymbol(name: Identifier | StringLiteralLikeNode) {
+  async #propertySymbol(name: Identifier | StringLiteralLikeNode) {
     const member = isComputedPropertyName(name.parent)
       ? name.parent.parent
       : name.parent;
@@ -1376,9 +1388,9 @@ class Checker {
       this.#types.set(
         container,
         isObjectBindingPattern(container)
-          ? this.#checker.getTypeAtLocation(container)
+          ? await this.#checker.getTypeAtLocation(container)
           : isObjectLiteralExpression(container) || isJsxAttributes(container)
-            ? this.#checker.getContextualType(container)
+            ? await this.#checker.getContextualType(container)
             : undefined,
       );
     }
@@ -1386,8 +1398,11 @@ class Checker {
     if (type === undefined) {
       return undefined;
     }
-    for (const candidate of [type, ...constituentsOf(type)]) {
-      const property = this.#checker.getPropertyOfType(candidate, name.text);
+    for (const candidate of [type, ...(await constituentsOf(type))]) {
+      const property = await this.#checker.getPropertyOfType(
+        candidate,
+        name.text,
+      );
       if (property !== undefined) {
         return property;
       }
@@ -1395,12 +1410,12 @@ class Checker {
     return undefined;
   }
 
-  #factsAt(reference: Node): ClauseSet {
+  async #factsAt(reference: Node): Promise<ClauseSet> {
     let facts = this.#minimum;
     let crossed = false;
     for (let child = reference; !isSourceFile(child); child = child.parent) {
       const { parent } = child;
-      facts = both(facts, this.#provenBy(parent, child, crossed));
+      facts = both(facts, await this.#provenBy(parent, child, crossed));
       if (facts.length === 0) {
         return emptySet;
       }
@@ -1409,26 +1424,30 @@ class Checker {
     return facts;
   }
 
-  #provenBy(parent: Node, child: Node, crossed: boolean): ClauseSet {
+  async #provenBy(
+    parent: Node,
+    child: Node,
+    crossed: boolean,
+  ): Promise<ClauseSet> {
     let proven = universe;
     if (isIfStatement(parent)) {
       if (child === parent.thenStatement) {
-        proven = this.#factsOf(parent.expression, true);
+        proven = await this.#factsOf(parent.expression, true);
       } else if (child === parent.elseStatement) {
-        proven = this.#factsOf(parent.expression, false);
+        proven = await this.#factsOf(parent.expression, false);
       }
     } else if (isConditionalExpression(parent)) {
       if (child === parent.whenTrue) {
-        proven = this.#factsOf(parent.condition, true);
+        proven = await this.#factsOf(parent.condition, true);
       } else if (child === parent.whenFalse) {
-        proven = this.#factsOf(parent.condition, false);
+        proven = await this.#factsOf(parent.condition, false);
       }
     } else if (isBinaryExpression(parent) && child === parent.right) {
       const operator = parent.operatorToken.kind;
       if (operator === SyntaxKind.AmpersandAmpersandToken) {
-        proven = this.#factsOf(parent.left, true);
+        proven = await this.#factsOf(parent.left, true);
       } else if (operator === SyntaxKind.BarBarToken) {
-        proven = this.#factsOf(parent.left, false);
+        proven = await this.#factsOf(parent.left, false);
       }
     }
     for (const statement of statementsOf(parent)) {
@@ -1440,7 +1459,7 @@ class Checker {
         statement.elseStatement === undefined &&
         exits(statement.thenStatement)
       ) {
-        proven = both(proven, this.#factsOf(statement.expression, false));
+        proven = both(proven, await this.#factsOf(statement.expression, false));
       }
     }
     if (
@@ -1451,26 +1470,26 @@ class Checker {
             !hasModifier(child, SyntaxKind.StaticKeyword)))) ||
       (isValueHolder(parent) && crossed && child === parent.initializer)
     ) {
-      proven = both(proven, this.#annotationOf(parent));
+      proven = both(proven, await this.#annotationOf(parent));
     }
     return proven;
   }
 
-  #factsOf(node: Expression, outcome: boolean): ClauseSet {
+  async #factsOf(node: Expression, outcome: boolean): Promise<ClauseSet> {
     const cache = this.#facts[Number(outcome)];
     let facts = cache.get(node);
     if (facts === undefined) {
       cache.set(node, universe);
-      facts = this.#computeFacts(node, outcome);
+      facts = await this.#computeFacts(node, outcome);
       cache.set(node, facts);
     }
     return facts;
   }
 
-  #computeFacts(node: Expression, outcome: boolean): ClauseSet {
+  async #computeFacts(node: Expression, outcome: boolean): Promise<ClauseSet> {
     if (isIdentifier(node)) {
-      const value = this.#constant(node);
-      return value === node ? universe : this.#factsOf(value, outcome);
+      const value = await this.#constant(node);
+      return value === node ? universe : await this.#factsOf(value, outcome);
     }
     if (isParenthesizedExpression(node)) {
       return this.#factsOf(node.expression, outcome);
@@ -1481,10 +1500,10 @@ class Checker {
         : universe;
     }
     if (isCallExpression(node)) {
-      if (!this.#isAvailable(node.expression)) {
+      if (!(await this.#isAvailable(node.expression))) {
         return universe;
       }
-      const { clauses, certain } = this.#guardOf(node.arguments ?? []);
+      const { clauses, certain } = await this.#guardOf(node.arguments ?? []);
       if (outcome) {
         return clauses;
       }
@@ -1495,29 +1514,29 @@ class Checker {
       if (operator === SyntaxKind.AmpersandAmpersandToken) {
         return outcome
           ? both(
-              this.#factsOf(node.left, true),
-              this.#factsOf(node.right, true),
+              await this.#factsOf(node.left, true),
+              await this.#factsOf(node.right, true),
             )
           : either(
-              this.#factsOf(node.left, false),
+              await this.#factsOf(node.left, false),
               both(
-                this.#factsOf(node.left, true),
-                this.#factsOf(node.right, false),
+                await this.#factsOf(node.left, true),
+                await this.#factsOf(node.right, false),
               ),
             );
       }
       if (operator === SyntaxKind.BarBarToken) {
         return outcome
           ? either(
-              this.#factsOf(node.left, true),
+              await this.#factsOf(node.left, true),
               both(
-                this.#factsOf(node.left, false),
-                this.#factsOf(node.right, true),
+                await this.#factsOf(node.left, false),
+                await this.#factsOf(node.right, true),
               ),
             )
           : both(
-              this.#factsOf(node.left, false),
-              this.#factsOf(node.right, false),
+              await this.#factsOf(node.left, false),
+              await this.#factsOf(node.right, false),
             );
       }
       const negated =
@@ -1528,8 +1547,8 @@ class Checker {
         operator === SyntaxKind.EqualsEqualsEqualsToken ||
         operator === SyntaxKind.EqualsEqualsToken
       ) {
-        const left = this.#constant(node.left);
-        const right = this.#constant(node.right);
+        const left = await this.#constant(node.left);
+        const right = await this.#constant(node.right);
         const [system, literal] = isSystemReference(left)
           ? [left, right]
           : [right, left];
@@ -1542,9 +1561,10 @@ class Checker {
     return universe;
   }
 
-  #constant(node: Expression) {
+  async #constant(node: Expression) {
     for (const seen = new Set<Node>(); isIdentifier(node);) {
-      const declaration = this.#symbolOf(node)?.valueDeclaration?.resolve(
+      const symbol = await this.#symbolOf(node);
+      const declaration = await symbol?.valueDeclaration?.resolve(
         this.#project,
       );
       if (
@@ -1562,20 +1582,20 @@ class Checker {
     return node;
   }
 
-  #isAvailable(node: Expression) {
+  async #isAvailable(node: Expression) {
     const name = isPropertyAccessExpression(node) ? node.name : node;
     return (
       this.#available !== undefined &&
       isIdentifier(name) &&
-      this.#symbolOf(name)?.id === this.#available
+      (await this.#symbolOf(name))?.id === this.#available
     );
   }
 
-  #parseLiteralBound(
+  async #parseLiteralBound(
     node: Expression,
     parseBound: (text: string) => number[] | undefined,
-  ): number[] | undefined {
-    const value = this.#constant(node);
+  ): Promise<number[] | undefined> {
+    const value = await this.#constant(node);
     if (isNumericLiteral(value)) {
       return parseBound(String(Number(value.text)));
     }
@@ -1585,12 +1605,12 @@ class Checker {
     return undefined;
   }
 
-  #parseRangeExpression(
+  async #parseRangeExpression(
     node: Expression,
     parseBound: (text: string) => number[] | undefined,
     allowString: boolean,
-  ): { range?: Range; certain: boolean } {
-    const value = this.#constant(node);
+  ): Promise<{ range?: Range; certain: boolean }> {
+    const value = await this.#constant(node);
     if (value.kind === SyntaxKind.TrueKeyword) {
       return { range: { min: [] }, certain: true };
     }
@@ -1598,7 +1618,7 @@ class Checker {
       isNumericLiteral(value) ||
       (allowString && isStringLiteralLikeNode(value))
     ) {
-      const min = this.#parseLiteralBound(value, parseBound);
+      const min = await this.#parseLiteralBound(value, parseBound);
       return min === undefined
         ? { certain: false }
         : { range: { min }, certain: true };
@@ -1621,7 +1641,7 @@ class Checker {
       if (key !== "minimum" && key !== "below") {
         return { certain: false };
       }
-      const boundValue = this.#constant(property.initializer);
+      const boundValue = await this.#constant(property.initializer);
       if (
         !isNumericLiteral(boundValue) &&
         !(allowString && isStringLiteralLikeNode(boundValue))
@@ -1629,7 +1649,7 @@ class Checker {
         certain = false;
         continue;
       }
-      const parsed = this.#parseLiteralBound(boundValue, parseBound);
+      const parsed = await this.#parseLiteralBound(boundValue, parseBound);
       if (parsed === undefined) {
         return { certain: false };
       }
@@ -1651,8 +1671,8 @@ class Checker {
     return { range: { min: min ?? [], below }, certain };
   }
 
-  #guardItem(argument: Expression): Guard {
-    const object = this.#constant(argument);
+  async #guardItem(argument: Expression): Promise<Guard> {
+    const object = await this.#constant(argument);
     if (!isObjectLiteralExpression(object)) {
       return { clauses: universe, certain: false };
     }
@@ -1674,7 +1694,7 @@ class Checker {
         continue;
       }
       const kind = property.name.text;
-      const value = this.#constant(property.initializer);
+      const value = await this.#constant(property.initializer);
       switch (kind) {
         case "apiLevel": {
           const level = isNumericLiteral(value)
@@ -1697,7 +1717,11 @@ class Checker {
           }
           break;
         case "iOS": {
-          const parsed = this.#parseRangeExpression(value, parseVersion, true);
+          const parsed = await this.#parseRangeExpression(
+            value,
+            parseVersion,
+            true,
+          );
           certain &&= parsed.certain;
           if (parsed.range !== undefined) {
             hasIOS = true;
@@ -1711,7 +1735,7 @@ class Checker {
           break;
         }
         case "android": {
-          const parsed = this.#parseRangeExpression(
+          const parsed = await this.#parseRangeExpression(
             value,
             (part) => {
               const sdk = parsePositiveInteger(part);
@@ -1763,22 +1787,22 @@ class Checker {
     return { clauses: normalizeSet(clauses), certain };
   }
 
-  #guardOf(args: readonly Expression[]): Guard {
+  async #guardOf(args: readonly Expression[]): Promise<Guard> {
     if (args.length === 0) {
       return { clauses: emptySet, certain: false };
     }
     let clauses = emptySet;
     let certain = true;
     for (const argument of args) {
-      const item = this.#guardItem(argument);
+      const item = await this.#guardItem(argument);
       clauses = either(clauses, item.clauses);
       certain &&= item.certain;
     }
     return { clauses, certain };
   }
 
-  #availableSymbol(apiDirectory: string) {
-    const source = this.#project.program.getSourceFile(
+  async #availableSymbol(apiDirectory: string) {
+    const source = await this.#project.program.getSourceFile(
       fs.realpathSync(path.join(apiDirectory, "index.d.ts")),
     );
     const name = source?.statements
@@ -1787,7 +1811,7 @@ class Checker {
       .find((name) => name?.text === "available");
     return name === undefined
       ? undefined
-      : this.#checker.getSymbolAtLocation(name)?.id;
+      : (await this.#checker.getSymbolAtLocation(name))?.id;
   }
 }
 

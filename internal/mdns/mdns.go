@@ -18,6 +18,8 @@ import (
 const queryInterval = time.Second
 
 type Service struct {
+	Instance  string
+	Host      string
 	Port      uint16
 	Text      map[string]string
 	Addresses []netip.Addr
@@ -223,7 +225,81 @@ func (b *browser) resolve(it *instance) (Service, bool) {
 	if len(addresses) == 0 {
 		return Service{}, false
 	}
-	return Service{Port: it.service.Port, Text: it.text, Addresses: slices.Clone(addresses)}, true
+	fullName := rawName(it.name)
+	serviceSuffix := "." + rawName(b.service)
+	instanceName := fullName
+	if len(fullName) >= len(serviceSuffix) && strings.EqualFold(fullName[len(fullName)-len(serviceSuffix):], serviceSuffix) {
+		instanceName = fullName[:len(fullName)-len(serviceSuffix)]
+	}
+	return Service{
+		Instance:  instanceName,
+		Host:      rawName(it.service.Target),
+		Port:      it.service.Port,
+		Text:      it.text,
+		Addresses: slices.Clone(addresses),
+	}, true
+}
+
+func Resolve(ctx context.Context, host string) ([]netip.Addr, error) {
+	target, err := dnsmessage.NewName(strings.TrimSuffix(host, ".") + ".")
+	if err != nil {
+		return nil, E.Cause(err, "mdns: ", host)
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	tr := newTransport(0)
+	defer tr.close()
+	if err = tr.refresh(ctx); err != nil {
+		return nil, err
+	}
+	msg := &dnsmessage.Message{
+		Questions: []dnsmessage.Question{
+			{Name: target, Type: dnsmessage.TypeA, Class: dnsmessage.ClassINET},
+			{Name: target, Type: dnsmessage.TypeAAAA, Class: dnsmessage.ClassINET},
+		},
+	}
+	send := func() {
+		for _, it := range tr.links {
+			_ = tr.multicast(it, msg)
+		}
+	}
+	send()
+	ticker := time.NewTicker(300 * time.Millisecond)
+	defer ticker.Stop()
+	var found []netip.Addr
+	for {
+		select {
+		case <-ctx.Done():
+			return found, nil
+		case <-ticker.C:
+			send()
+		case received := <-tr.packets:
+			parsed, ok := parse(received.data)
+			if !ok || !parsed.header.Response {
+				continue
+			}
+			for _, rec := range parsed.records() {
+				if rec.Header.TTL == 0 || !sameName(rec.Header.Name, target) {
+					continue
+				}
+				switch body := rec.Body.(type) {
+				case *dnsmessage.AResource:
+					addr := netip.AddrFrom4(body.A)
+					if !slices.Contains(found, addr) {
+						found = append(found, addr)
+					}
+				case *dnsmessage.AAAAResource:
+					addr := netip.AddrFrom16(body.AAAA)
+					if !addr.IsLinkLocalUnicast() && !slices.Contains(found, addr) {
+						found = append(found, addr)
+					}
+				}
+			}
+			if slices.ContainsFunc(found, netip.Addr.Is4) {
+				return found, nil
+			}
+		}
+	}
 }
 
 func sameService(a Service, b Service) bool {

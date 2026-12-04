@@ -18,7 +18,6 @@
     "helpHint": "Voer \"swipt help\" uit voor gebruiksinformatie.",
     "minimumArgs_one": "accepteert minstens {{count}} argument, {{received}} ontvangen",
     "minimumArgs_other": "accepteert minstens {{count}} argumenten, {{received}} ontvangen",
-    "missingCommand": "Er ontbreekt een opdracht.",
     "options": "opties:",
     "rangeArgs_one": "accepteert {{least}} tot en met {{count}} argument, {{received}} ontvangen",
     "rangeArgs_other": "accepteert {{least}} tot en met {{count}} argumenten, {{received}} ontvangen",
@@ -65,6 +64,7 @@
         "enabled": "JIT ingeschakeld voor {{bundleId}}"
       },
       "list": {
+        "all": "toon ook de apparaten die offline zijn",
         "description": "Toon de apparaten en voeg de apparaten toe die op het lokale netwerk zijn gevonden"
       },
       "logs": {
@@ -218,6 +218,7 @@
     "invalidURL": "{{text}} is geen URL.",
     "none": "Er is geen apparaat. Schakel Swipt › 'Ontwikkelaar' › 'Lokaal netwerk' in of maak verbinding met een apparaat via \"swipt device add URL\".",
     "noneOnNetwork": "Geen enkel apparaat publiceert Swipt op het lokale netwerk. Schakel Swipt › 'Ontwikkelaar' › 'Lokaal netwerk' in of maak verbinding met een apparaat via \"swipt device add URL\".",
+    "noneOnline": "Geen enkel apparaat is online. Toon de offline apparaten met \"swipt device list --all\".",
     "notFound": "Er is geen apparaat {{device}}.",
     "notFoundHint": "Er is geen apparaat {{device}}. \"swipt device list\" toont de apparaten.",
     "offline": "offline",
@@ -234,6 +235,7 @@
     "removed": "{{name}} is verwijderd",
     "requiresToken": "token vereist",
     "requiresTokenHint": "{{device}} vereist een token: swipt device add {{url}}",
+    "requiresUpdate": "update vereist",
     "state": {
       "connecting": "verbinding maken",
       "failed": "mislukt",

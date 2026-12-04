@@ -22,7 +22,6 @@
     "minimumArgs_many": "přijímá alespoň {{count}} argumentu, zadáno: {{received}}",
     "minimumArgs_one": "přijímá alespoň {{count}} argument, zadáno: {{received}}",
     "minimumArgs_other": "přijímá alespoň {{count}} argumentů, zadáno: {{received}}",
-    "missingCommand": "Chybí příkaz.",
     "options": "volby:",
     "rangeArgs_few": "přijímá {{least}} až {{count}} argumenty, zadáno: {{received}}",
     "rangeArgs_many": "přijímá {{least}} až {{count}} argumentu, zadáno: {{received}}",
@@ -73,6 +72,7 @@
         "enabled": "JIT zapnut pro {{bundleId}}"
       },
       "list": {
+        "all": "vypsat i zařízení, která jsou offline",
         "description": "Vypsat zařízení a přidat ta, která se najdou v místní síti"
       },
       "logs": {
@@ -226,6 +226,7 @@
     "invalidURL": "{{text}} není URL adresa.",
     "none": "Žádné zařízení není k dispozici; zapněte Swipt › Vývojář › Místní síť nebo se k zařízení připojte pomocí \"swipt device add URL\".",
     "noneOnNetwork": "Žádné zařízení nezveřejňuje aplikaci Swipt v místní síti; zapněte Swipt › Vývojář › Místní síť nebo se k zařízení připojte pomocí \"swipt device add URL\".",
+    "noneOnline": "Žádné zařízení není online; zařízení offline vypíšete pomocí \"swipt device list --all\".",
     "notFound": "Zařízení {{device}} neexistuje.",
     "notFoundHint": "Zařízení {{device}} neexistuje; seznam zařízení vypíše \"swipt device list\".",
     "offline": "offline",
@@ -242,6 +243,7 @@
     "removed": "odstraněno zařízení {{name}}",
     "requiresToken": "vyžaduje token",
     "requiresTokenHint": "Zařízení {{device}} vyžaduje token: swipt device add {{url}}",
+    "requiresUpdate": "vyžaduje aktualizaci",
     "state": {
       "connecting": "připojování",
       "failed": "selhalo",

@@ -12,24 +12,24 @@
     "node": "^22.13.0 || >=23.5.0"
   },
   "bin": {
-    "swipt": "./dist/bin/swipt.js"
+    "swipt": "./bin/swipt"
   },
   "exports": {
-    "./*": {
-      "types": "./dist/*.d.ts",
-      "default": "./dist/*.js"
-    },
+    "./*": "./dist/*.js",
     "./package.json": "./package.json"
   },
   "files": [
+    "bin",
     "dist",
+    "install.mjs",
     "locales",
     "sideload"
   ],
   "scripts": {
+    "postinstall": "node ./install.mjs",
     "build": "tsdown",
     "typecheck": "tsc -p tsconfig.json",
-    "strings": "i18next-cli types && i18next-cli status && i18next-cli status --unused && i18next-cli lint"
+    "strings": "go run ../internal/cmd/check_cli_strings"
   },
   "publishConfig": {
     "access": "public"
@@ -38,21 +38,10 @@
     "@babel/core": "^7.29.7",
     "@babel/plugin-transform-block-scoping": "^7.29.12",
     "@babel/runtime": "^7.29.10",
-    "@bufbuild/protobuf": "^2.16.0",
-    "@expo/env": "^2.5.3",
-    "@inquirer/core": "^12.0.6",
-    "@inquirer/password": "^5.2.5",
-    "@inquirer/select": "^5.2.8",
     "@swipt/developer-disk-image": "workspace:*",
     "babel-preset-expo": "~58.0.23",
-    "bonjour-service": "^1.4.4",
     "esbuild": "^0.28.2",
-    "fflate": "^0.8.3",
-    "i18next": "^27.1.1",
-    "image-size": "^2.0.4",
-    "multicast-dns": "^7.2.5",
     "react-native-worklets": "0.13.0",
-    "string-width": "^8.1.0",
     "typescript": "7.0.2"
   },
   "peerDependencies": {
@@ -67,10 +56,11 @@
     "@swipt/driver-win32-x64": "0.1.0"
   },
   "devDependencies": {
+    "@expo/env": "^2.5.3",
     "@types/babel__core": "^7.20.5",
-    "@types/multicast-dns": "^7.2.4",
     "@types/node": "^24.19.2",
-    "i18next-cli": "^1.87.0",
+    "fflate": "^0.8.3",
+    "image-size": "^2.0.4",
     "tsdown": "^0.23.7"
   }
 }

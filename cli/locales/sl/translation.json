@@ -22,7 +22,6 @@
     "minimumArgs_one": "sprejme vsaj {{count}} argument, prejeto: {{received}}",
     "minimumArgs_other": "sprejme vsaj {{count}} argumentov, prejeto: {{received}}",
     "minimumArgs_two": "sprejme vsaj {{count}} argumenta, prejeto: {{received}}",
-    "missingCommand": "Manjka ukaz.",
     "options": "možnosti:",
     "rangeArgs_few": "sprejme od {{least}} do {{count}} argumentov, prejeto: {{received}}",
     "rangeArgs_one": "sprejme od {{least}} do {{count}} argumenta, prejeto: {{received}}",
@@ -73,6 +72,7 @@
         "enabled": "JIT vklopljen za {{bundleId}}"
       },
       "list": {
+        "all": "izpiši tudi naprave brez povezave",
         "description": "Izpiši naprave in dodaj tiste, ki so najdene v lokalnem omrežju"
       },
       "logs": {
@@ -226,6 +226,7 @@
     "invalidURL": "{{text}} ni URL.",
     "none": "Ni nobene naprave; vklopite možnost Swipt › Razvijalec › Lokalno omrežje ali povežite napravo z \"swipt device add URL\".",
     "noneOnNetwork": "Nobena naprava ne objavlja aplikacije Swipt v lokalnem omrežju; vklopite možnost Swipt › Razvijalec › Lokalno omrežje ali povežite napravo z \"swipt device add URL\".",
+    "noneOnline": "Nobena naprava nima povezave; naprave brez povezave izpiše \"swipt device list --all\".",
     "notFound": "Naprava {{device}} ne obstaja.",
     "notFoundHint": "Naprava {{device}} ne obstaja; naprave izpiše \"swipt device list\".",
     "offline": "brez povezave",
@@ -242,6 +243,7 @@
     "removed": "odstranjena naprava {{name}}",
     "requiresToken": "zahteva žeton",
     "requiresTokenHint": "Naprava {{device}} zahteva žeton: swipt device add {{url}}",
+    "requiresUpdate": "zahteva posodobitev",
     "state": {
       "connecting": "vzpostavljanje povezave",
       "failed": "neuspešna",

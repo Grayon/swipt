@@ -20,7 +20,6 @@
     "minimumArgs_many": "accetta almeno {{count}} di argomenti, ricevuti: {{received}}",
     "minimumArgs_one": "accetta almeno {{count}} argomento, ricevuti: {{received}}",
     "minimumArgs_other": "accetta almeno {{count}} argomenti, ricevuti: {{received}}",
-    "missingCommand": "Manca un comando.",
     "options": "opzioni:",
     "rangeArgs_many": "accetta da {{least}} a {{count}} di argomenti, ricevuti: {{received}}",
     "rangeArgs_one": "accetta da {{least}} a {{count}} argomento, ricevuti: {{received}}",
@@ -69,6 +68,7 @@
         "enabled": "JIT attivato per {{bundleId}}"
       },
       "list": {
+        "all": "elenca anche i dispositivi offline",
         "description": "Elenca i dispositivi, aggiungendo quelli trovati sulla rete locale"
       },
       "logs": {
@@ -222,6 +222,7 @@
     "invalidURL": "{{text}} non è un URL.",
     "none": "Nessun dispositivo; attiva Swipt › Sviluppatore › Rete locale o connettine uno con \"swipt device add URL\".",
     "noneOnNetwork": "Nessun dispositivo pubblica Swipt sulla rete locale; attiva Swipt › Sviluppatore › Rete locale o connettine uno con \"swipt device add URL\".",
+    "noneOnline": "Nessun dispositivo è online; elenca quelli offline con \"swipt device list --all\".",
     "notFound": "Nessun dispositivo {{device}}.",
     "notFoundHint": "Nessun dispositivo {{device}}; \"swipt device list\" elenca i dispositivi.",
     "offline": "offline",
@@ -238,6 +239,7 @@
     "removed": "{{name}} rimosso",
     "requiresToken": "richiede un token",
     "requiresTokenHint": "{{device}} richiede un token: swipt device add {{url}}",
+    "requiresUpdate": "richiede un aggiornamento",
     "state": {
       "connecting": "connessione in corso",
       "failed": "non riuscita",

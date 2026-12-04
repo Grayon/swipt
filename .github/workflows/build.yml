@@ -20,8 +20,8 @@ concurrency:
 
 env:
   PACKAGE_PATHS: >-
-    .github/publish_packages.sh api cli cmd/swipt-driver internal go.mod go.sum Swipt/Resources/DeveloperDiskImage
-    :!internal/automation/runtime :!internal/cmd/build_altstore_source :!internal/cmd/build_android_strings :!internal/cmd/build_libswipt :!internal/cmd/build_material_icons :!internal/cmd/format_xcstrings :!internal/cmd/with_toolchain :!*_test.go
+    .github/publish_packages.sh api cli cmd/swipt cmd/swipt-driver internal go.mod go.sum Swipt/Resources/DeveloperDiskImage
+    :!internal/automation/runtime :!internal/cmd/build_altstore_source :!internal/cmd/build_android_strings :!internal/cmd/build_libswipt :!internal/cmd/build_material_icons :!internal/cmd/check_cli_strings :!internal/cmd/dev_install :!internal/cmd/format_xcstrings :!internal/cmd/with_toolchain :!*_test.go
 
 jobs:
   calculate_version:
@@ -61,7 +61,7 @@ jobs:
             if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RELEASED" = "$VERSION $PREVIOUS" ] \
               && { [ "$ANDROID" != true ] || curl -fsSI --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/nightly/Swipt.apk" > /dev/null 2>&1; } \
               && git diff --quiet 'nightly^{commit}' HEAD -- . \
-                ':!.github' ':!cli' ':!cmd' ':!dev' ':!internal/cmd/build_android_strings' ':!internal/cmd/build_driver' ':!internal/cmd/build_material_icons' ':!internal/cmd/format_xcstrings' ':!internal/cmd/with_toolchain' ':!*.md' ':!LICENSE' ':!.gitignore' ':!.golangci.yml' ':!.prettierignore' ':!*_test.go'; then
+                ':!.github' ':!cli' ':!cmd' ':!dev' ':!internal/cli' ':!internal/cmd/build_android_strings' ':!internal/cmd/build_driver' ':!internal/cmd/build_material_icons' ':!internal/cmd/check_cli_strings' ':!internal/cmd/dev_install' ':!internal/cmd/format_xcstrings' ':!internal/cmd/with_toolchain' ':!*.md' ':!LICENSE' ':!.gitignore' ':!.golangci.yml' ':!.prettierignore' ':!*_test.go'; then
               APP_CHANGED=false
             fi
           fi
@@ -81,7 +81,7 @@ jobs:
           echo "stable=$STABLE" >> "$GITHUB_OUTPUT"
           echo "build_number=$((PREVIOUS + 1))"
           echo "build_number=$((PREVIOUS + 1))" >> "$GITHUB_OUTPUT"
-          echo "library_hash=${{ hashFiles('go.mod', 'go.sum', 'api/*.go', 'api/package.json', 'libswipt/**', 'internal/**', '!internal/automation/runtime/**', '!internal/cmd/**', 'internal/cmd/build_libswipt/**', 'internal/cmd/toolchain/**', '!**/*_test.go') }}" >> "$GITHUB_OUTPUT"
+          echo "library_hash=${{ hashFiles('go.mod', 'go.sum', 'api/*.go', 'api/package.json', 'libswipt/**', 'internal/**', '!internal/automation/runtime/**', '!internal/cli/**', '!internal/cmd/**', 'internal/cmd/build_libswipt/**', 'internal/cmd/toolchain/**', '!**/*_test.go') }}" >> "$GITHUB_OUTPUT"
         env:
           ANDROID: ${{ secrets.LOCAL_PROPERTIES != '' }}
           GH_TOKEN: ${{ github.token }}
@@ -431,7 +431,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/Library/Caches/go-build
-          key: go-build-driver-${{ matrix.target }}-${{ hashFiles('go.mod', 'go.sum', 'cmd/swipt-driver/**', 'internal/**', '!internal/automation/runtime/**', '!**/*_test.go') }}
+          key: go-build-driver-${{ matrix.target }}-${{ hashFiles('go.mod', 'go.sum', 'api/*.go', 'api/package.json', 'cli/embed.go', 'cli/locales/**', 'cli/package.json', 'cli/sideload/**', 'cli/src/material-icons.ts', 'cmd/swipt/**', 'cmd/swipt-driver/**', 'internal/**', '!internal/automation/runtime/**', '!**/*_test.go') }}
           restore-keys: go-build-driver-${{ matrix.target }}-
       - name: Install LLVM
         if: ${{ !startsWith(matrix.target, 'darwin-') }}
@@ -643,7 +643,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: android/app/libs/libswipt.aar
-          key: libswipt-android-${{ hashFiles('go.mod', 'go.sum', 'api/*.go', 'api/package.json', 'libswipt/**', 'internal/**', '!internal/automation/runtime/**', '!internal/cmd/**', 'internal/cmd/build_libswipt/**', 'internal/cmd/toolchain/**', '!**/*_test.go') }}
+          key: libswipt-android-${{ hashFiles('go.mod', 'go.sum', 'api/*.go', 'api/package.json', 'libswipt/**', 'internal/**', '!internal/automation/runtime/**', '!internal/cli/**', '!internal/cmd/**', 'internal/cmd/build_libswipt/**', 'internal/cmd/toolchain/**', '!**/*_test.go') }}
       - name: Setup Go
         if: steps.library.outputs.cache-hit != 'true'
         uses: actions/setup-go@v5

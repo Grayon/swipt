@@ -7,6 +7,8 @@ on:
     paths:
       - api/**
       - cli/**
+      - cmd/swipt/**
+      - internal/cli/**
       - package.json
       - bun.lock
   release:

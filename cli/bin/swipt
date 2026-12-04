@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const binFile = fs.realpathSync(fileURLToPath(import.meta.url));
+const cliDir = path.resolve(path.dirname(binFile), "..");
+const target = `${process.platform}-${process.arch}`;
+const exe = process.platform === "win32" ? "swipt.exe" : "swipt";
+const checkoutRoot = path.resolve(cliDir, "..");
+const inCheckout = fs.existsSync(path.join(checkoutRoot, "go.mod"));
+
+function resolveBinary() {
+  if (inCheckout) {
+    const built = path.join(checkoutRoot, "build", "driver", target, exe);
+    if (!fs.existsSync(built)) {
+      fs.mkdirSync(path.dirname(built), { recursive: true });
+      execFileSync("go", ["build", "-o", built, "./cmd/swipt"], {
+        cwd: checkoutRoot,
+        stdio: ["ignore", "ignore", "inherit"],
+        env: { ...process.env, CGO_ENABLED: "0" },
+      });
+    }
+    return built;
+  }
+  const pkg = `@swipt/driver-${target}`;
+  const require = createRequire(import.meta.url);
+  try {
+    return require.resolve(`${pkg}/${exe}`);
+  } catch {}
+  for (const candidate of [
+    path.join(cliDir, "..", `driver-${target}`, exe),
+    path.join(cliDir, "node_modules", "@swipt", `driver-${target}`, exe),
+  ]) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  console.error(
+    `error: ${pkg} is not installed; reinstall @swipt/cli with optional dependencies enabled.`,
+  );
+  process.exit(1);
+}
+
+const nativeBin = resolveBinary();
+
+if (process.platform !== "win32" && !inCheckout && !process.versions.pnp) {
+  const temp = path.join(path.dirname(binFile), `.swipt-${process.pid}`);
+  try {
+    try {
+      fs.linkSync(nativeBin, temp);
+    } catch {
+      fs.copyFileSync(nativeBin, temp);
+    }
+    fs.chmodSync(temp, 0o755);
+    fs.renameSync(temp, binFile);
+  } catch {
+    try {
+      fs.unlinkSync(temp);
+    } catch {}
+  }
+}
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {});
+}
+
+const result = spawnSync(nativeBin, process.argv.slice(2), {
+  stdio: "inherit",
+});
+if (result.error) {
+  console.error(`error: ${result.error.message}`);
+  process.exit(1);
+}
+process.exit(result.status ?? 1);

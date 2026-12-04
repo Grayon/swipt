@@ -20,7 +20,6 @@
     "minimumArgs_many": "accepta com a mínim {{count}} d’arguments, rebuts: {{received}}",
     "minimumArgs_one": "accepta com a mínim {{count}} argument, rebuts: {{received}}",
     "minimumArgs_other": "accepta com a mínim {{count}} arguments, rebuts: {{received}}",
-    "missingCommand": "Falta una ordre.",
     "options": "opcions:",
     "rangeArgs_many": "accepta entre {{least}} i {{count}} d’arguments, rebuts: {{received}}",
     "rangeArgs_one": "accepta entre {{least}} i {{count}} argument, rebuts: {{received}}",
@@ -69,6 +68,7 @@
         "enabled": "JIT activat per a {{bundleId}}"
       },
       "list": {
+        "all": "llista també els dispositius fora de línia",
         "description": "Llista els dispositius i afegeix els que es trobin a la xarxa local"
       },
       "logs": {
@@ -222,6 +222,7 @@
     "invalidURL": "{{text}} no és un URL.",
     "none": "No hi ha cap dispositiu; activa Swipt › Desenvolupador › Xarxa local o connecta’n un amb \"swipt device add URL\".",
     "noneOnNetwork": "Cap dispositiu no publica l’app Swipt a la xarxa local; activa Swipt › Desenvolupador › Xarxa local o connecta’n un amb \"swipt device add URL\".",
+    "noneOnline": "Cap dispositiu no està en línia; llista els que estan fora de línia amb \"swipt device list --all\".",
     "notFound": "No hi ha cap dispositiu {{device}}.",
     "notFoundHint": "No hi ha cap dispositiu {{device}}; \"swipt device list\" els mostra.",
     "offline": "fora de línia",
@@ -238,6 +239,7 @@
     "removed": "s’ha eliminat el dispositiu {{name}}",
     "requiresToken": "requereix un token",
     "requiresTokenHint": "El dispositiu {{device}} requereix un token: swipt device add {{url}}",
+    "requiresUpdate": "requereix una actualització",
     "state": {
       "connecting": "connectant-se",
       "failed": "fallida",

@@ -16,7 +16,6 @@
     "help": "วิธีใช้",
     "helpHint": "เรียกใช้ \"swipt help\" เพื่อดูวิธีใช้",
     "minimumArgs_other": "ต้องมีอาร์กิวเมนต์อย่างน้อย {{count}} ตัว แต่ได้รับ {{received}} ตัว",
-    "missingCommand": "ไม่ได้ระบุคำสั่ง",
     "options": "ตัวเลือก:",
     "rangeArgs_other": "ต้องมีอาร์กิวเมนต์ {{least}} ถึง {{count}} ตัว แต่ได้รับ {{received}} ตัว",
     "unauthenticated": "{{message}} เชื่อมต่อด้วย URL ที่ Swipt › นักพัฒนา หรือ \"swipt driver\" แสดง: swipt device add {{url}}",
@@ -61,6 +60,7 @@
         "enabled": "เปิดใช้ JIT สำหรับ {{bundleId}} แล้ว"
       },
       "list": {
+        "all": "แสดงรายการอุปกรณ์ที่ออฟไลน์ด้วย",
         "description": "แสดงรายการอุปกรณ์ และเพิ่มอุปกรณ์ที่พบบนเครือข่ายในพื้นที่"
       },
       "logs": {
@@ -214,6 +214,7 @@
     "invalidURL": "{{text}} ไม่ใช่ URL",
     "none": "ไม่มีอุปกรณ์ เปิด Swipt › นักพัฒนา › เครือข่ายในพื้นที่ หรือเชื่อมต่ออุปกรณ์โดยใช้ \"swipt device add URL\"",
     "noneOnNetwork": "ไม่มีอุปกรณ์ที่เผยแพร่ Swipt บนเครือข่ายในพื้นที่ เปิด Swipt › นักพัฒนา › เครือข่ายในพื้นที่ หรือเชื่อมต่ออุปกรณ์โดยใช้ \"swipt device add URL\"",
+    "noneOnline": "ไม่มีอุปกรณ์ที่ออนไลน์ ดูรายการอุปกรณ์ที่ออฟไลน์ได้ด้วย \"swipt device list --all\"",
     "notFound": "ไม่มีอุปกรณ์ {{device}}",
     "notFoundHint": "ไม่มีอุปกรณ์ {{device}} ดูรายการอุปกรณ์ได้ด้วย \"swipt device list\"",
     "offline": "ออฟไลน์",
@@ -230,6 +231,7 @@
     "removed": "ลบ {{name}} แล้ว",
     "requiresToken": "ต้องใช้โทเค็น",
     "requiresTokenHint": "{{device}} ต้องใช้โทเค็น: swipt device add {{url}}",
+    "requiresUpdate": "ต้องอัปเดต",
     "state": {
       "connecting": "กำลังเชื่อมต่อ",
       "failed": "ล้มเหลว",

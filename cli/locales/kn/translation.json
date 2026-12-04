@@ -18,7 +18,6 @@
     "helpHint": "ಬಳಕೆಯ ಮಾಹಿತಿಗಾಗಿ \"swipt help\" ಅನ್ನು ರನ್ ಮಾಡಿ.",
     "minimumArgs_one": "ಕನಿಷ್ಠ {{count}} ಆರ್ಗ್ಯುಮೆಂಟ್ ಅಗತ್ಯವಿದೆ, {{received}} ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
     "minimumArgs_other": "ಕನಿಷ್ಠ {{count}} ಆರ್ಗ್ಯುಮೆಂಟ್‌ಗಳು ಅಗತ್ಯವಿದೆ, {{received}} ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
-    "missingCommand": "ಕಮಾಂಡ್ ಇಲ್ಲ.",
     "options": "ಆಯ್ಕೆಗಳು:",
     "rangeArgs_one": "{{least}} ರಿಂದ {{count}} ಆರ್ಗ್ಯುಮೆಂಟ್ ಅಗತ್ಯವಿದೆ, {{received}} ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
     "rangeArgs_other": "{{least}} ರಿಂದ {{count}} ಆರ್ಗ್ಯುಮೆಂಟ್‌ಗಳು ಅಗತ್ಯವಿದೆ, {{received}} ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
@@ -65,6 +64,7 @@
         "enabled": "{{bundleId}} ಗೆ JIT ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ"
       },
       "list": {
+        "all": "ಆಫ್‌ಲೈನ್ ಸಾಧನಗಳನ್ನೂ ಪಟ್ಟಿ ಮಾಡಿ",
         "description": "ಸಾಧನಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡಿ ಮತ್ತು ಸ್ಥಳೀಯ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ಕಂಡುಬಂದವುಗಳನ್ನು ಸೇರಿಸಿ"
       },
       "logs": {
@@ -218,6 +218,7 @@
     "invalidURL": "{{text}} URL ಅಲ್ಲ.",
     "none": "ಯಾವುದೇ ಸಾಧನ ಇಲ್ಲ; Swipt › ಡೆವಲಪರ್ › ಸ್ಥಳೀಯ ನೆಟ್‌ವರ್ಕ್ ಅನ್ನು ಆನ್ ಮಾಡಿ, ಅಥವಾ \"swipt device add URL\" ಮೂಲಕ ಸಾಧನವನ್ನು ಕನೆಕ್ಟ್ ಮಾಡಿ.",
     "noneOnNetwork": "ಸ್ಥಳೀಯ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ಯಾವುದೇ ಸಾಧನ Swipt ಅನ್ನು ಪ್ರಕಟಿಸುತ್ತಿಲ್ಲ; Swipt › ಡೆವಲಪರ್ › ಸ್ಥಳೀಯ ನೆಟ್‌ವರ್ಕ್ ಅನ್ನು ಆನ್ ಮಾಡಿ, ಅಥವಾ \"swipt device add URL\" ಮೂಲಕ ಸಾಧನವನ್ನು ಕನೆಕ್ಟ್ ಮಾಡಿ.",
+    "noneOnline": "ಯಾವುದೇ ಸಾಧನ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಇಲ್ಲ; \"swipt device list --all\" ಆಫ್‌ಲೈನ್ ಸಾಧನಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ.",
     "notFound": "{{device}} ಎಂಬ ಸಾಧನ ಇಲ್ಲ.",
     "notFoundHint": "{{device}} ಎಂಬ ಸಾಧನ ಇಲ್ಲ; \"swipt device list\" ಅವುಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ.",
     "offline": "ಆಫ್‌ಲೈನ್",
@@ -234,6 +235,7 @@
     "removed": "{{name}} ಅನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
     "requiresToken": "ಟೋಕನ್ ಅಗತ್ಯವಿದೆ",
     "requiresTokenHint": "{{device}} ಸಾಧನಕ್ಕೆ ಟೋಕನ್ ಅಗತ್ಯವಿದೆ: swipt device add {{url}}",
+    "requiresUpdate": "ಅಪ್‌ಡೇಟ್ ಅಗತ್ಯವಿದೆ",
     "state": {
       "connecting": "ಕನೆಕ್ಟ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
       "failed": "ವಿಫಲವಾಗಿದೆ",

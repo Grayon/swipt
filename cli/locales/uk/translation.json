@@ -22,7 +22,6 @@
     "minimumArgs_many": "потрібно щонайменше {{count}} аргументів, отримано: {{received}}",
     "minimumArgs_one": "потрібен щонайменше {{count}} аргумент, отримано: {{received}}",
     "minimumArgs_other": "потрібно щонайменше {{count}} аргумента, отримано: {{received}}",
-    "missingCommand": "Не вказано команду.",
     "options": "параметри:",
     "rangeArgs_few": "потрібно від {{least}} до {{count}} аргументів, отримано: {{received}}",
     "rangeArgs_many": "потрібно від {{least}} до {{count}} аргументів, отримано: {{received}}",
@@ -73,6 +72,7 @@
         "enabled": "JIT увімкнено для {{bundleId}}"
       },
       "list": {
+        "all": "також показати пристрої, які не в мережі",
         "description": "Показати список пристроїв і додати ті, що знайдено в локальній мережі"
       },
       "logs": {
@@ -226,6 +226,7 @@
     "invalidURL": "{{text}} не є URL-адресою.",
     "none": "Немає пристроїв; увімкніть Swipt › Розробник › Локальна мережа або підʼєднайте пристрій за допомогою \"swipt device add URL\".",
     "noneOnNetwork": "Жоден пристрій не публікує Swipt у локальній мережі; увімкніть Swipt › Розробник › Локальна мережа або підʼєднайте пристрій за допомогою \"swipt device add URL\".",
+    "noneOnline": "Жоден пристрій не в мережі; \"swipt device list --all\" покаже список пристроїв, які не в мережі.",
     "notFound": "Немає пристрою {{device}}.",
     "notFoundHint": "Немає пристрою {{device}}; \"swipt device list\" покаже список пристроїв.",
     "offline": "не в мережі",
@@ -242,6 +243,7 @@
     "removed": "видалено пристрій {{name}}",
     "requiresToken": "потрібен токен",
     "requiresTokenHint": "Пристрій {{device}} потребує токена: swipt device add {{url}}",
+    "requiresUpdate": "потрібне оновлення",
     "state": {
       "connecting": "підʼєднання",
       "failed": "збій",

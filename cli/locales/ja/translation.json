@@ -16,7 +16,6 @@
     "help": "ヘルプ",
     "helpHint": "使用法を確認するには\"swipt help\"を実行してください。",
     "minimumArgs_other": "{{count}}個以上の引数が必要ですが、{{received}}個指定されました",
-    "missingCommand": "コマンドが指定されていません。",
     "options": "オプション:",
     "rangeArgs_other": "{{least}}〜{{count}}個の引数が必要ですが、{{received}}個指定されました",
     "unauthenticated": "{{message}}。Swipt＞“デベロッパ”または\"swipt driver\"に表示されるURLで接続してください: swipt device add {{url}}",
@@ -61,6 +60,7 @@
         "enabled": "{{bundleId}}のJITを有効化しました"
       },
       "list": {
+        "all": "オフラインのデバイスも一覧表示",
         "description": "デバイスの一覧を表示し、ローカルネットワークで見つかったデバイスを追加"
       },
       "logs": {
@@ -214,6 +214,7 @@
     "invalidURL": "{{text}}はURLではありません。",
     "none": "デバイスがありません。Swipt＞“デベロッパ”＞“ローカルネットワーク”をオンにするか、\"swipt device add URL\"で接続してください。",
     "noneOnNetwork": "ローカルネットワーク上でSwiptを公開しているデバイスがありません。Swipt＞“デベロッパ”＞“ローカルネットワーク”をオンにするか、\"swipt device add URL\"で接続してください。",
+    "noneOnline": "オンラインのデバイスがありません。オフラインのデバイスは\"swipt device list --all\"で一覧を表示できます。",
     "notFound": "デバイス{{device}}はありません。",
     "notFoundHint": "デバイス{{device}}はありません。\"swipt device list\"で一覧を表示できます。",
     "offline": "オフライン",
@@ -230,6 +231,7 @@
     "removed": "{{name}}の登録を解除しました",
     "requiresToken": "トークンが必要です",
     "requiresTokenHint": "{{device}}にはトークンが必要です: swipt device add {{url}}",
+    "requiresUpdate": "アップデートが必要です",
     "state": {
       "connecting": "接続中",
       "failed": "失敗",
