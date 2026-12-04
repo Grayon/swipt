@@ -702,88 +702,6 @@ func (x *PublicationStatus) GetLocalNetworkHostname() string {
 	return ""
 }
 
-type LogInCloudflareResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Types that are valid to be assigned to Step:
-	//
-	//	*LogInCloudflareResponse_Url
-	//	*LogInCloudflareResponse_Account
-	Step          isLogInCloudflareResponse_Step `protobuf_oneof:"step"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *LogInCloudflareResponse) Reset() {
-	*x = LogInCloudflareResponse{}
-	mi := &file_proto_settings_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *LogInCloudflareResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*LogInCloudflareResponse) ProtoMessage() {}
-
-func (x *LogInCloudflareResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_settings_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use LogInCloudflareResponse.ProtoReflect.Descriptor instead.
-func (*LogInCloudflareResponse) Descriptor() ([]byte, []int) {
-	return file_proto_settings_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *LogInCloudflareResponse) GetStep() isLogInCloudflareResponse_Step {
-	if x != nil {
-		return x.Step
-	}
-	return nil
-}
-
-func (x *LogInCloudflareResponse) GetUrl() string {
-	if x != nil {
-		if x, ok := x.Step.(*LogInCloudflareResponse_Url); ok {
-			return x.Url
-		}
-	}
-	return ""
-}
-
-func (x *LogInCloudflareResponse) GetAccount() *CloudflareAccount {
-	if x != nil {
-		if x, ok := x.Step.(*LogInCloudflareResponse_Account); ok {
-			return x.Account
-		}
-	}
-	return nil
-}
-
-type isLogInCloudflareResponse_Step interface {
-	isLogInCloudflareResponse_Step()
-}
-
-type LogInCloudflareResponse_Url struct {
-	Url string `protobuf:"bytes,1,opt,name=url,proto3,oneof"`
-}
-
-type LogInCloudflareResponse_Account struct {
-	Account *CloudflareAccount `protobuf:"bytes,2,opt,name=account,proto3,oneof"`
-}
-
-func (*LogInCloudflareResponse_Url) isLogInCloudflareResponse_Step() {}
-
-func (*LogInCloudflareResponse_Account) isLogInCloudflareResponse_Step() {}
-
 type LogInTailscaleResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Step:
@@ -797,7 +715,7 @@ type LogInTailscaleResponse struct {
 
 func (x *LogInTailscaleResponse) Reset() {
 	*x = LogInTailscaleResponse{}
-	mi := &file_proto_settings_proto_msgTypes[8]
+	mi := &file_proto_settings_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -809,7 +727,7 @@ func (x *LogInTailscaleResponse) String() string {
 func (*LogInTailscaleResponse) ProtoMessage() {}
 
 func (x *LogInTailscaleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_settings_proto_msgTypes[8]
+	mi := &file_proto_settings_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -822,7 +740,7 @@ func (x *LogInTailscaleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogInTailscaleResponse.ProtoReflect.Descriptor instead.
 func (*LogInTailscaleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_settings_proto_rawDescGZIP(), []int{8}
+	return file_proto_settings_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *LogInTailscaleResponse) GetStep() isLogInTailscaleResponse_Step {
@@ -918,11 +836,7 @@ const file_proto_settings_proto_rawDesc = "" +
 	"\x10cloudflare_error\x18\x04 \x01(\tR\x0fcloudflareError\x12<\n" +
 	"\ttailscale\x18\x05 \x01(\v2\x1e.swipt.android.TailscaleStatusR\ttailscale\x12'\n" +
 	"\x0ftailscale_error\x18\x06 \x01(\tR\x0etailscaleError\x124\n" +
-	"\x16local_network_hostname\x18\a \x01(\tR\x14localNetworkHostname\"s\n" +
-	"\x17LogInCloudflareResponse\x12\x12\n" +
-	"\x03url\x18\x01 \x01(\tH\x00R\x03url\x12<\n" +
-	"\aaccount\x18\x02 \x01(\v2 .swipt.android.CloudflareAccountH\x00R\aaccountB\x06\n" +
-	"\x04step\"l\n" +
+	"\x16local_network_hostname\x18\a \x01(\tR\x14localNetworkHostname\"l\n" +
 	"\x16LogInTailscaleResponse\x12\x12\n" +
 	"\x03url\x18\x01 \x01(\tH\x00R\x03url\x126\n" +
 	"\tcompleted\x18\x02 \x01(\v2\x16.google.protobuf.EmptyH\x00R\tcompletedB\x06\n" +
@@ -942,18 +856,16 @@ const file_proto_settings_proto_rawDesc = "" +
 	"\x17TAILSCALE_STATE_STOPPED\x10\x01\x12\x1f\n" +
 	"\x1bTAILSCALE_STATE_NEEDS_LOGIN\x10\x02\x12&\n" +
 	"\"TAILSCALE_STATE_NEEDS_MACHINE_AUTH\x10\x03\x12\x1b\n" +
-	"\x17TAILSCALE_STATE_RUNNING\x10\x042\xd2\x04\n" +
+	"\x17TAILSCALE_STATE_RUNNING\x10\x042\xfd\x03\n" +
 	"\x0fSettingsService\x12>\n" +
 	"\vGetSettings\x12\x16.google.protobuf.Empty\x1a\x17.swipt.android.Settings\x12B\n" +
 	"\x0eUpdateSettings\x12\x17.swipt.android.Settings\x1a\x17.swipt.android.Settings\x12<\n" +
 	"\n" +
 	"ApplySetup\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\x12B\n" +
 	"\rWatchSettings\x12\x16.google.protobuf.Empty\x1a\x17.swipt.android.Settings0\x01\x12N\n" +
-	"\x10WatchPublication\x12\x16.google.protobuf.Empty\x1a .swipt.android.PublicationStatus0\x01\x12S\n" +
-	"\x0fLogInCloudflare\x12\x16.google.protobuf.Empty\x1a&.swipt.android.LogInCloudflareResponse0\x01\x12Q\n" +
+	"\x10WatchPublication\x12\x16.google.protobuf.Empty\x1a .swipt.android.PublicationStatus0\x01\x12Q\n" +
 	"\x0eLogInTailscale\x12\x16.google.protobuf.Empty\x1a%.swipt.android.LogInTailscaleResponse0\x01\x12A\n" +
-	"\x0fLogOutTailscale\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.EmptyBX\n" +
-	"\x1aio.nekohasekai.swipt.protoP\x01Z8github.com/swipt-automation/swipt/internal/android/protob\x06proto3"
+	"\x0fLogOutTailscale\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.EmptyB:Z8github.com/swipt-automation/swipt/internal/android/protob\x06proto3"
 
 var (
 	file_proto_settings_proto_rawDescOnce sync.Once
@@ -968,21 +880,20 @@ func file_proto_settings_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_settings_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_proto_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_proto_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_proto_settings_proto_goTypes = []any{
-	(UnlockType)(0),                 // 0: swipt.android.UnlockType
-	(CloudflareMode)(0),             // 1: swipt.android.CloudflareMode
-	(TailscaleState)(0),             // 2: swipt.android.TailscaleState
-	(*Settings)(nil),                // 3: swipt.android.Settings
-	(*LocalNetworkSettings)(nil),    // 4: swipt.android.LocalNetworkSettings
-	(*CloudflareAccount)(nil),       // 5: swipt.android.CloudflareAccount
-	(*CloudflareSettings)(nil),      // 6: swipt.android.CloudflareSettings
-	(*TailscaleSettings)(nil),       // 7: swipt.android.TailscaleSettings
-	(*TailscaleStatus)(nil),         // 8: swipt.android.TailscaleStatus
-	(*PublicationStatus)(nil),       // 9: swipt.android.PublicationStatus
-	(*LogInCloudflareResponse)(nil), // 10: swipt.android.LogInCloudflareResponse
-	(*LogInTailscaleResponse)(nil),  // 11: swipt.android.LogInTailscaleResponse
-	(*emptypb.Empty)(nil),           // 12: google.protobuf.Empty
+	(UnlockType)(0),                // 0: swipt.android.UnlockType
+	(CloudflareMode)(0),            // 1: swipt.android.CloudflareMode
+	(TailscaleState)(0),            // 2: swipt.android.TailscaleState
+	(*Settings)(nil),               // 3: swipt.android.Settings
+	(*LocalNetworkSettings)(nil),   // 4: swipt.android.LocalNetworkSettings
+	(*CloudflareAccount)(nil),      // 5: swipt.android.CloudflareAccount
+	(*CloudflareSettings)(nil),     // 6: swipt.android.CloudflareSettings
+	(*TailscaleSettings)(nil),      // 7: swipt.android.TailscaleSettings
+	(*TailscaleStatus)(nil),        // 8: swipt.android.TailscaleStatus
+	(*PublicationStatus)(nil),      // 9: swipt.android.PublicationStatus
+	(*LogInTailscaleResponse)(nil), // 10: swipt.android.LogInTailscaleResponse
+	(*emptypb.Empty)(nil),          // 11: google.protobuf.Empty
 }
 var file_proto_settings_proto_depIdxs = []int32{
 	4,  // 0: swipt.android.Settings.local_network:type_name -> swipt.android.LocalNetworkSettings
@@ -993,29 +904,26 @@ var file_proto_settings_proto_depIdxs = []int32{
 	5,  // 5: swipt.android.CloudflareSettings.account:type_name -> swipt.android.CloudflareAccount
 	2,  // 6: swipt.android.TailscaleStatus.state:type_name -> swipt.android.TailscaleState
 	8,  // 7: swipt.android.PublicationStatus.tailscale:type_name -> swipt.android.TailscaleStatus
-	5,  // 8: swipt.android.LogInCloudflareResponse.account:type_name -> swipt.android.CloudflareAccount
-	12, // 9: swipt.android.LogInTailscaleResponse.completed:type_name -> google.protobuf.Empty
-	12, // 10: swipt.android.SettingsService.GetSettings:input_type -> google.protobuf.Empty
-	3,  // 11: swipt.android.SettingsService.UpdateSettings:input_type -> swipt.android.Settings
-	12, // 12: swipt.android.SettingsService.ApplySetup:input_type -> google.protobuf.Empty
-	12, // 13: swipt.android.SettingsService.WatchSettings:input_type -> google.protobuf.Empty
-	12, // 14: swipt.android.SettingsService.WatchPublication:input_type -> google.protobuf.Empty
-	12, // 15: swipt.android.SettingsService.LogInCloudflare:input_type -> google.protobuf.Empty
-	12, // 16: swipt.android.SettingsService.LogInTailscale:input_type -> google.protobuf.Empty
-	12, // 17: swipt.android.SettingsService.LogOutTailscale:input_type -> google.protobuf.Empty
-	3,  // 18: swipt.android.SettingsService.GetSettings:output_type -> swipt.android.Settings
-	3,  // 19: swipt.android.SettingsService.UpdateSettings:output_type -> swipt.android.Settings
-	12, // 20: swipt.android.SettingsService.ApplySetup:output_type -> google.protobuf.Empty
-	3,  // 21: swipt.android.SettingsService.WatchSettings:output_type -> swipt.android.Settings
-	9,  // 22: swipt.android.SettingsService.WatchPublication:output_type -> swipt.android.PublicationStatus
-	10, // 23: swipt.android.SettingsService.LogInCloudflare:output_type -> swipt.android.LogInCloudflareResponse
-	11, // 24: swipt.android.SettingsService.LogInTailscale:output_type -> swipt.android.LogInTailscaleResponse
-	12, // 25: swipt.android.SettingsService.LogOutTailscale:output_type -> google.protobuf.Empty
-	18, // [18:26] is the sub-list for method output_type
-	10, // [10:18] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	11, // 8: swipt.android.LogInTailscaleResponse.completed:type_name -> google.protobuf.Empty
+	11, // 9: swipt.android.SettingsService.GetSettings:input_type -> google.protobuf.Empty
+	3,  // 10: swipt.android.SettingsService.UpdateSettings:input_type -> swipt.android.Settings
+	11, // 11: swipt.android.SettingsService.ApplySetup:input_type -> google.protobuf.Empty
+	11, // 12: swipt.android.SettingsService.WatchSettings:input_type -> google.protobuf.Empty
+	11, // 13: swipt.android.SettingsService.WatchPublication:input_type -> google.protobuf.Empty
+	11, // 14: swipt.android.SettingsService.LogInTailscale:input_type -> google.protobuf.Empty
+	11, // 15: swipt.android.SettingsService.LogOutTailscale:input_type -> google.protobuf.Empty
+	3,  // 16: swipt.android.SettingsService.GetSettings:output_type -> swipt.android.Settings
+	3,  // 17: swipt.android.SettingsService.UpdateSettings:output_type -> swipt.android.Settings
+	11, // 18: swipt.android.SettingsService.ApplySetup:output_type -> google.protobuf.Empty
+	3,  // 19: swipt.android.SettingsService.WatchSettings:output_type -> swipt.android.Settings
+	9,  // 20: swipt.android.SettingsService.WatchPublication:output_type -> swipt.android.PublicationStatus
+	10, // 21: swipt.android.SettingsService.LogInTailscale:output_type -> swipt.android.LogInTailscaleResponse
+	11, // 22: swipt.android.SettingsService.LogOutTailscale:output_type -> google.protobuf.Empty
+	16, // [16:23] is the sub-list for method output_type
+	9,  // [9:16] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_proto_settings_proto_init() }
@@ -1024,10 +932,6 @@ func file_proto_settings_proto_init() {
 		return
 	}
 	file_proto_settings_proto_msgTypes[7].OneofWrappers = []any{
-		(*LogInCloudflareResponse_Url)(nil),
-		(*LogInCloudflareResponse_Account)(nil),
-	}
-	file_proto_settings_proto_msgTypes[8].OneofWrappers = []any{
 		(*LogInTailscaleResponse_Url)(nil),
 		(*LogInTailscaleResponse_Completed)(nil),
 	}
@@ -1037,7 +941,7 @@ func file_proto_settings_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_settings_proto_rawDesc), len(file_proto_settings_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   9,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -1,3 +1,5 @@
+//go:build android
+
 package libSwipt
 
 import (
@@ -8,7 +10,14 @@ import (
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/swipt-automation/swipt/internal/android"
 	"github.com/swipt-automation/swipt/internal/android/core"
+	"github.com/swipt-automation/swipt/internal/automation"
 )
+
+const deviceOS = automation.Android
+
+func init() {
+	_ = loadEnvironment()
+}
 
 const (
 	shellHome = "/data/local/tmp/swipt"

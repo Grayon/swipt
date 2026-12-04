@@ -204,13 +204,6 @@ func (c *ActionCall) Cancel() {
 	c.cancel()
 }
 
-type ServiceState struct {
-	Enabled bool
-	Status  string
-	Error   string
-	Since   int64
-}
-
 func (p *Platform) SetServiceEnabled(swiplet string, enabled bool) error {
 	return p.host.SetServiceEnabled(swiplet, enabled)
 }
@@ -270,4 +263,20 @@ func (p *Platform) FailDialog(dialogID int64, message string) {
 	if answers := p.takeDialog(dialogID); answers != nil {
 		answers <- dialogAnswer{failure: message}
 	}
+}
+
+type abstractIterator[T any] interface {
+	Next() T
+	HasNext() bool
+}
+
+func iteratorToArray[T any](iterator abstractIterator[T]) []T {
+	if iterator == nil {
+		return nil
+	}
+	var values []T
+	for iterator.HasNext() {
+		values = append(values, iterator.Next())
+	}
+	return values
 }

@@ -12,7 +12,6 @@ buildscript {
         classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.2.0")
         classpath("org.jetbrains.kotlin:kotlin-serialization:2.2.0")
         classpath("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.2.0-2.0.2")
-        classpath("com.google.protobuf:protobuf-gradle-plugin:0.10.1")
     }
 }
 

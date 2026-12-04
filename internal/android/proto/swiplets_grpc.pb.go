@@ -33,8 +33,6 @@ const (
 	SwipletService_ExportSwiplet_FullMethodName       = "/swipt.android.SwipletService/ExportSwiplet"
 	SwipletService_GetSwipletDataSize_FullMethodName  = "/swipt.android.SwipletService/GetSwipletDataSize"
 	SwipletService_ClearSwipletData_FullMethodName    = "/swipt.android.SwipletService/ClearSwipletData"
-	SwipletService_FetchRepository_FullMethodName     = "/swipt.android.SwipletService/FetchRepository"
-	SwipletService_DownloadSwiplet_FullMethodName     = "/swipt.android.SwipletService/DownloadSwiplet"
 	SwipletService_CheckCompatibility_FullMethodName  = "/swipt.android.SwipletService/CheckCompatibility"
 )
 
@@ -55,8 +53,6 @@ type SwipletServiceClient interface {
 	ExportSwiplet(ctx context.Context, in *ExportSwipletRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ExportSwipletResponse], error)
 	GetSwipletDataSize(ctx context.Context, in *GetSwipletDataSizeRequest, opts ...grpc.CallOption) (*GetSwipletDataSizeResponse, error)
 	ClearSwipletData(ctx context.Context, in *ClearSwipletDataRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	FetchRepository(ctx context.Context, in *FetchRepositoryRequest, opts ...grpc.CallOption) (*FetchRepositoryResponse, error)
-	DownloadSwiplet(ctx context.Context, in *DownloadSwipletRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[DownloadSwipletResponse], error)
 	CheckCompatibility(ctx context.Context, in *CheckCompatibilityRequest, opts ...grpc.CallOption) (*CheckCompatibilityResponse, error)
 }
 
@@ -249,35 +245,6 @@ func (c *swipletServiceClient) ClearSwipletData(ctx context.Context, in *ClearSw
 	return out, nil
 }
 
-func (c *swipletServiceClient) FetchRepository(ctx context.Context, in *FetchRepositoryRequest, opts ...grpc.CallOption) (*FetchRepositoryResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(FetchRepositoryResponse)
-	err := c.cc.Invoke(ctx, SwipletService_FetchRepository_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *swipletServiceClient) DownloadSwiplet(ctx context.Context, in *DownloadSwipletRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[DownloadSwipletResponse], error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &SwipletService_ServiceDesc.Streams[7], SwipletService_DownloadSwiplet_FullMethodName, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &grpc.GenericClientStream[DownloadSwipletRequest, DownloadSwipletResponse]{ClientStream: stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
-type SwipletService_DownloadSwipletClient = grpc.ServerStreamingClient[DownloadSwipletResponse]
-
 func (c *swipletServiceClient) CheckCompatibility(ctx context.Context, in *CheckCompatibilityRequest, opts ...grpc.CallOption) (*CheckCompatibilityResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CheckCompatibilityResponse)
@@ -305,8 +272,6 @@ type SwipletServiceServer interface {
 	ExportSwiplet(*ExportSwipletRequest, grpc.ServerStreamingServer[ExportSwipletResponse]) error
 	GetSwipletDataSize(context.Context, *GetSwipletDataSizeRequest) (*GetSwipletDataSizeResponse, error)
 	ClearSwipletData(context.Context, *ClearSwipletDataRequest) (*emptypb.Empty, error)
-	FetchRepository(context.Context, *FetchRepositoryRequest) (*FetchRepositoryResponse, error)
-	DownloadSwiplet(*DownloadSwipletRequest, grpc.ServerStreamingServer[DownloadSwipletResponse]) error
 	CheckCompatibility(context.Context, *CheckCompatibilityRequest) (*CheckCompatibilityResponse, error)
 	mustEmbedUnimplementedSwipletServiceServer()
 }
@@ -356,12 +321,6 @@ func (UnimplementedSwipletServiceServer) GetSwipletDataSize(context.Context, *Ge
 }
 func (UnimplementedSwipletServiceServer) ClearSwipletData(context.Context, *ClearSwipletDataRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method ClearSwipletData not implemented")
-}
-func (UnimplementedSwipletServiceServer) FetchRepository(context.Context, *FetchRepositoryRequest) (*FetchRepositoryResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method FetchRepository not implemented")
-}
-func (UnimplementedSwipletServiceServer) DownloadSwiplet(*DownloadSwipletRequest, grpc.ServerStreamingServer[DownloadSwipletResponse]) error {
-	return status.Error(codes.Unimplemented, "method DownloadSwiplet not implemented")
 }
 func (UnimplementedSwipletServiceServer) CheckCompatibility(context.Context, *CheckCompatibilityRequest) (*CheckCompatibilityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckCompatibility not implemented")
@@ -564,35 +523,6 @@ func _SwipletService_ClearSwipletData_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SwipletService_FetchRepository_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(FetchRepositoryRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SwipletServiceServer).FetchRepository(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SwipletService_FetchRepository_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SwipletServiceServer).FetchRepository(ctx, req.(*FetchRepositoryRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _SwipletService_DownloadSwiplet_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(DownloadSwipletRequest)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(SwipletServiceServer).DownloadSwiplet(m, &grpc.GenericServerStream[DownloadSwipletRequest, DownloadSwipletResponse]{ServerStream: stream})
-}
-
-// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
-type SwipletService_DownloadSwipletServer = grpc.ServerStreamingServer[DownloadSwipletResponse]
-
 func _SwipletService_CheckCompatibility_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CheckCompatibilityRequest)
 	if err := dec(in); err != nil {
@@ -643,10 +573,6 @@ var SwipletService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _SwipletService_ClearSwipletData_Handler,
 		},
 		{
-			MethodName: "FetchRepository",
-			Handler:    _SwipletService_FetchRepository_Handler,
-		},
-		{
 			MethodName: "CheckCompatibility",
 			Handler:    _SwipletService_CheckCompatibility_Handler,
 		},
@@ -685,11 +611,6 @@ var SwipletService_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "ExportSwiplet",
 			Handler:       _SwipletService_ExportSwiplet_Handler,
-			ServerStreams: true,
-		},
-		{
-			StreamName:    "DownloadSwiplet",
-			Handler:       _SwipletService_DownloadSwiplet_Handler,
 			ServerStreams: true,
 		},
 	},

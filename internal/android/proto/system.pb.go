@@ -239,8 +239,7 @@ const file_proto_system_proto_rawDesc = "" +
 	"\aGetInfo\x12\x16.google.protobuf.Empty\x1a\x1e.swipt.android.GetInfoResponse\x12=\n" +
 	"\vWatchAlerts\x12\x16.google.protobuf.Empty\x1a\x14.swipt.android.Alert0\x01\x12K\n" +
 	"\fGetCacheSize\x12\x16.google.protobuf.Empty\x1a#.swipt.android.GetCacheSizeResponse\x12=\n" +
-	"\vClearCaches\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.EmptyBX\n" +
-	"\x1aio.nekohasekai.swipt.protoP\x01Z8github.com/swipt-automation/swipt/internal/android/protob\x06proto3"
+	"\vClearCaches\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.EmptyB:Z8github.com/swipt-automation/swipt/internal/android/protob\x06proto3"
 
 var (
 	file_proto_system_proto_rawDescOnce sync.Once

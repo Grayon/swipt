@@ -24,7 +24,6 @@ import (
 	"github.com/swipt-automation/swipt/internal/api"
 	"github.com/swipt-automation/swipt/internal/automation"
 	"github.com/swipt-automation/swipt/internal/fault"
-	"github.com/swipt-automation/swipt/internal/repository"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -492,42 +491,6 @@ func (s *swipletService) ClearSwipletData(_ context.Context, request *androidpb.
 		return nil, api.StatusError(err)
 	}
 	return &emptypb.Empty{}, nil
-}
-
-func repositoryIconOf(icon repository.Icon) *androidpb.SwipletIcon {
-	return &androidpb.SwipletIcon{Color: icon.Color, Symbol: icon.Symbol, SymbolColor: icon.SymbolColor}
-}
-
-func (s *swipletService) FetchRepository(ctx context.Context, request *androidpb.FetchRepositoryRequest) (*androidpb.FetchRepositoryResponse, error) {
-	fetched, err := repository.Fetch(ctx, request.Url, request.EntityTag, s.host.OS())
-	if err != nil {
-		return nil, api.StatusError(err)
-	}
-	response := &androidpb.FetchRepositoryResponse{NotModified: fetched.NotModified, EntityTag: fetched.EntityTag}
-	if fetched.NotModified {
-		return response, nil
-	}
-	response.Repository = &androidpb.Repository{Name: fetched.Name, LocalizedNames: fetched.LocalizedNames, Image: fetched.Image}
-	if fetched.Icon != nil {
-		response.Repository.Icon = repositoryIconOf(*fetched.Icon)
-	}
-	for _, swiplet := range fetched.Swiplets {
-		response.Repository.Swiplets = append(response.Repository.Swiplets, &androidpb.RepositorySwiplet{
-			Id: swiplet.ID, Title: swiplet.Name, LocalizedTitles: swiplet.LocalizedNames, Description: swiplet.Description,
-			Version: swiplet.Version, VersionCode: swiplet.VersionCode, MinimumApiLevel: swiplet.MinimumAPILevel,
-			Platform: swiplet.Platform, Icon: repositoryIconOf(swiplet.Icon),
-			Url: swiplet.URL, Sha256: swiplet.SHA256,
-		})
-	}
-	return response, nil
-}
-
-func (s *swipletService) DownloadSwiplet(request *androidpb.DownloadSwipletRequest, stream grpc.ServerStreamingServer[androidpb.DownloadSwipletResponse]) error {
-	return api.StatusError(repository.Transfer(stream.Context(), request.Url, request.Sha256, func(total int64) (io.Writer, error) {
-		return chunkWriter(func(chunk []byte) error {
-			return stream.Send(&androidpb.DownloadSwipletResponse{Total: total, Chunk: chunk})
-		}), nil
-	}))
 }
 
 func (s *swipletService) CheckCompatibility(_ context.Context, request *androidpb.CheckCompatibilityRequest) (*androidpb.CheckCompatibilityResponse, error) {

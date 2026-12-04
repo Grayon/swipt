@@ -10,7 +10,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.google.protobuf.ByteString
+import io.nekohasekai.libSwipt.InstalledSwiplet
+import io.nekohasekai.libSwipt.LibSwipt
+import io.nekohasekai.libSwipt.SwipletInstall
 import io.nekohasekai.swipt.BuildConfig
 import io.nekohasekai.swipt.R
 import io.nekohasekai.swipt.app.AlertState
@@ -19,44 +21,28 @@ import io.nekohasekai.swipt.app.LocalizedException
 import io.nekohasekai.swipt.app.SwiptApplication
 import io.nekohasekai.swipt.app.description
 import io.nekohasekai.swipt.core.Core
-import io.nekohasekai.swipt.core.ProtoJson
+import io.nekohasekai.swipt.core.toList
+import io.nekohasekai.swipt.core.toMap
 import io.nekohasekai.swipt.model.AppDatabase
 import io.nekohasekai.swipt.model.AppDirectory
-import io.nekohasekai.swipt.proto.Incompatibility
-import io.nekohasekai.swipt.proto.InspectSwipletResponse
-import io.nekohasekai.swipt.proto.ServiceStatus
-import io.nekohasekai.swipt.proto.checkCompatibilityRequest
-import io.nekohasekai.swipt.proto.clearSwipletDataRequest
-import io.nekohasekai.swipt.proto.deploySwipletRequest
-import io.nekohasekai.swipt.proto.downloadSwipletRequest
-import io.nekohasekai.swipt.proto.exportSwipletRequest
-import io.nekohasekai.swipt.proto.fetchRepositoryRequest
-import io.nekohasekai.swipt.proto.getSwipletDataSizeRequest
-import io.nekohasekai.swipt.proto.getSwipletIconRequest
-import io.nekohasekai.swipt.proto.removeSwipletRequest
-import io.nekohasekai.swipt.proto.requirement
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.io.FileNotFoundException
-import java.io.InputStream
-import java.io.OutputStream
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
-import io.nekohasekai.swipt.proto.Swiplet as CoreSwiplet
-import io.nekohasekai.swipt.proto.SwipletIcon as CoreSwipletIcon
+import io.nekohasekai.libSwipt.SwipletIcon as CoreSwipletIcon
 
 class Swiplet(
     val id: String,
@@ -140,7 +126,6 @@ class SwiptOutdatedException : LocalizedException(SwiptApplication.application.g
 
 object SwipletStore {
     private const val TAG = "SwipletStore"
-    private const val CHUNK = 256 * 1024
     const val UPDATE_INTERVAL = 60 * 60 * 1000L
 
     private val scope = MainScope()
@@ -211,9 +196,9 @@ object SwipletStore {
             val reported = HashSet<String>()
             Core.services.collect { services ->
                 for ((id, service) in services) {
-                    if (!service.enabled || service.status == ServiceStatus.SERVICE_STATUS_RUNNING) {
+                    if (!service.enabled || service.status == "running") {
                         reported -= id
-                    } else if (service.status == ServiceStatus.SERVICE_STATUS_FAILED && reported.add(id)) {
+                    } else if (service.status == "failed" && reported.add(id)) {
                         val title = SwiptApplication.application.getString(R.string.swiplets_service_stopped, this@SwipletStore[id]?.title ?: id)
                         ErrorAlert.report(AlertState.failure(title, service.error.orEmpty()))
                     }
@@ -226,7 +211,7 @@ object SwipletStore {
         links.update { it + 1 }
     }
 
-    private suspend fun load(installed: List<CoreSwiplet>): List<Swiplet> {
+    private suspend fun load(installed: List<InstalledSwiplet>): List<Swiplet> {
         val stored = database.swiplets()
         val repositories = stored.associate { it.id to it.repository }
         val byID = installed.associate { it.id to swiplet(it, repositories[it.id].orEmpty()) }
@@ -238,14 +223,13 @@ object SwipletStore {
         return order.map(byID::getValue)
     }
 
-    private suspend fun swiplet(info: CoreSwiplet, repository: String): Swiplet {
-        val installed = info.installed.seconds
-        val image = if (!info.icon.hasImage) {
+    private suspend fun swiplet(info: InstalledSwiplet, repository: String): Swiplet {
+        val image = if (!info.hasIconImage) {
             null
         } else {
-            images.getOrPut(info.id to installed) {
+            images.getOrPut(info.id to info.installed) {
                 try {
-                    val data = Core.swiplets.getSwipletIcon(getSwipletIconRequest { swipletId = info.id }).image.toByteArray()
+                    val data = Core.swipletIcon(info.id)
                     BitmapFactory.decodeByteArray(data, 0, data.size)
                 } catch (e: Exception) {
                     Log.w(TAG, "read the icon of ${info.id}", e)
@@ -256,21 +240,29 @@ object SwipletStore {
         return swipletOf(info, image, repository)
     }
 
-    private fun swipletOf(info: CoreSwiplet, image: Bitmap?, repository: String) = Swiplet(
+    private fun swipletOf(info: InstalledSwiplet, image: Bitmap?, repository: String) = Swiplet(
         id = info.id,
-        title = preferredName(info.title, info.localizedTitlesMap).ifEmpty { info.id },
+        title = preferredName(info.title, info.localizedTitles().toMap()).ifEmpty { info.id },
         version = info.version,
         versionCode = info.versionCode,
         icon = iconOf(info.icon).copy(image = image),
-        actions = info.actionsList.map { SwipletAction(it.name, it.title, it.description, it.stream, if (it.hasInputSchema()) ProtoJson.element(it.inputSchema) else null) },
+        actions = info.actions().toList().map {
+            SwipletAction(
+                it.name,
+                it.title,
+                it.summary,
+                it.stream,
+                it.inputSchema.takeIf(String::isNotEmpty)?.let { schema -> Json.parseToJsonElement(schema).jsonObject },
+            )
+        },
         hasService = info.hasService && !info.needsUpdate,
         needsUpdate = info.needsUpdate,
         hasInterface = info.hasInterface,
-        installed = info.installed.seconds * 1000 + info.installed.nanos / 1_000_000,
+        installed = info.installed,
         repository = repository,
     )
 
-    private fun iconOf(icon: CoreSwipletIcon) = SwipletIcon(icon.color.ifEmpty { null }, icon.symbol, icon.symbolColor.ifEmpty { null })
+    private fun iconOf(icon: CoreSwipletIcon?) = SwipletIcon(icon?.color?.ifEmpty { null }, icon?.symbol.orEmpty(), icon?.symbolColor?.ifEmpty { null })
 
     fun reorder(ids: List<String>) {
         val byID = swiplets.associateBy(Swiplet::id)
@@ -338,17 +330,8 @@ object SwipletStore {
         scope.launch {
             val requirements = repositories.flatMap { it.swiplets }.map { it.minimumAPILevel to it.platform }.distinct()
             try {
-                val checked = Core.swiplets.checkCompatibility(
-                    checkCompatibilityRequest {
-                        this.requirements += requirements.map { (level, platform) ->
-                            requirement {
-                                minimumApiLevel = level
-                                this.platform = platform
-                            }
-                        }
-                    },
-                ).incompatibilitiesList
-                compatible = requirements.filterIndexed { index, _ -> checked.getOrNull(index) == Incompatibility.INCOMPATIBILITY_UNSPECIFIED }.toSet()
+                val checked = Core.checkCompatibility(requirements)
+                compatible = requirements.filterIndexed { index, _ -> checked.getOrNull(index) == true }.toSet()
             } catch (e: Exception) {
                 Log.w(TAG, "check the compatibility of the repositories", e)
             }
@@ -441,7 +424,7 @@ object SwipletStore {
         if (!folder.mkdirs()) throw FileSystemException(folder)
         val file = File(folder, "$id.swiplet")
         try {
-            file.outputStream().use { export(id, it) }
+            Core.exportSwiplet(id, file.path)
         } catch (e: Exception) {
             folder.deleteRecursively()
             throw e
@@ -449,19 +432,11 @@ object SwipletStore {
         file
     }
 
-    private suspend fun export(id: String, output: OutputStream) {
-        Core.swiplets.exportSwiplet(exportSwipletRequest { swipletId = id }).collect { output.write(it.chunk.toByteArray()) }
-    }
+    suspend fun remove(id: String) = Core.removeSwiplet(id)
 
-    suspend fun remove(id: String) {
-        Core.swiplets.removeSwiplet(removeSwipletRequest { swipletId = id })
-    }
+    suspend fun clearData(swiplet: Swiplet) = Core.clearSwipletData(swiplet.id)
 
-    suspend fun clearData(swiplet: Swiplet) {
-        Core.swiplets.clearSwipletData(clearSwipletDataRequest { swipletId = swiplet.id })
-    }
-
-    suspend fun dataSize(swiplet: Swiplet): Long = Core.swiplets.getSwipletDataSize(getSwipletDataSizeRequest { swipletId = swiplet.id }).bytes
+    suspend fun dataSize(swiplet: Swiplet): Long = Core.swipletDataSize(swiplet.id)
 
     fun preferredName(name: String, localized: Map<String, String>): String {
         if (localized.isEmpty()) return name
@@ -476,56 +451,46 @@ object SwipletStore {
         return name
     }
 
-    private fun chunks(file: File): Flow<io.nekohasekai.swipt.proto.DeploySwipletRequest> = flow {
-        file.inputStream().use { input: InputStream ->
-            val buffer = ByteArray(CHUNK)
-            while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                emit(deploySwipletRequest { chunk = ByteString.copyFrom(buffer, 0, count) })
-            }
-        }
-    }.flowOn(Dispatchers.IO)
-
-    private fun failure(inspected: InspectSwipletResponse): Exception? {
+    private fun failure(install: SwipletInstall): Exception? {
         val application = SwiptApplication.application
-        return when (inspected.incompatibility) {
-            Incompatibility.INCOMPATIBILITY_UNSPECIFIED -> null
-            Incompatibility.INCOMPATIBILITY_SWIPT_OUTDATED -> SwiptOutdatedException()
-            Incompatibility.INCOMPATIBILITY_OS_OUTDATED -> LocalizedException(application.getString(R.string.swiplets_requires_android, inspected.minimumOsVersion))
-            Incompatibility.INCOMPATIBILITY_OS_TOO_NEW -> LocalizedException(application.getString(R.string.swiplets_requires_android_below, inspected.belowOsVersion))
-            Incompatibility.INCOMPATIBILITY_OS_UNSUPPORTED -> LocalizedException(application.getString(R.string.swiplets_unsupported_android))
-            else -> LocalizedException(inspected.incompatibilityMessage)
+        return when (install.errorCode) {
+            LibSwipt.SwipletErrorNone -> null
+            LibSwipt.SwipletErrorOutdated -> SwiptOutdatedException()
+            LibSwipt.SwipletErrorOSOutdated -> if (install.belowOSVersion.isNotEmpty()) {
+                LocalizedException(application.getString(R.string.swiplets_requires_android_below, install.belowOSVersion))
+            } else {
+                LocalizedException(application.getString(R.string.swiplets_requires_android, install.minimumOSVersion))
+            }
+            LibSwipt.SwipletErrorUnsupportedOS -> LocalizedException(application.getString(R.string.swiplets_unsupported_android))
+            else -> LocalizedException(install.errorMessage)
         }
     }
 
     private suspend fun install(file: File, expected: String? = null): String {
-        val inspected = Core.swiplets.inspectSwiplet(chunks(file))
-        if (expected != null && inspected.swiplet.id != expected) {
+        val inspected = Core.inspectSwiplet(file.path)
+        if (inspected.invalid) {
+            throw LocalizedException(SwiptApplication.application.getString(R.string.swiplets_file_not_swiplet))
+        }
+        if (expected != null && inspected.id != expected) {
             throw LocalizedException(SwiptApplication.application.getString(R.string.swiplets_repository_sent_different))
         }
-        failure(inspected)?.let { throw it }
-        return Core.swiplets.deploySwiplet(chunks(file)).swiplet.id
+        failure(inspected.install)?.let { throw it }
+        return Core.deploySwiplet(file.path)
     }
 
     private suspend fun preview(file: File): SwipletPreview {
-        val inspected = try {
-            Core.swiplets.inspectSwiplet(chunks(file))
-        } catch (e: io.grpc.StatusException) {
-            if (e.status.code == io.grpc.Status.Code.INVALID_ARGUMENT) {
-                throw LocalizedException(SwiptApplication.application.getString(R.string.swiplets_file_not_swiplet), e)
-            }
-            throw e
+        val inspected = Core.inspectSwiplet(file.path)
+        if (inspected.invalid) {
+            throw LocalizedException(SwiptApplication.application.getString(R.string.swiplets_file_not_swiplet))
         }
-        failure(inspected)?.let { throw it }
-        val swiplet = inspected.swiplet
-        val image = inspected.icon.takeIf { !it.isEmpty }?.toByteArray()?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+        failure(inspected.install)?.let { throw it }
+        val image = inspected.iconImage?.takeIf { it.isNotEmpty() }?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
         return SwipletPreview(
             file,
-            swiplet.id,
-            preferredName(swiplet.title, swiplet.localizedTitlesMap).ifEmpty { swiplet.id },
-            swiplet.version,
-            iconOf(swiplet.icon).copy(image = image),
+            inspected.id,
+            preferredName(inspected.title, inspected.localizedTitles().toMap()).ifEmpty { inspected.id },
+            inspected.version,
+            iconOf(inspected.icon).copy(image = image),
         )
     }
 
@@ -562,32 +527,25 @@ object SwipletStore {
     )
 
     private suspend fun fetchRepository(url: String, etag: String): Repository? {
-        val fetched = Core.swiplets.fetchRepository(
-            fetchRepositoryRequest {
-                this.url = url
-                entityTag = etag
-            },
-        )
+        val downloader = LibSwipt.newSwipletDownloader()
+        val fetched = Core.runCancellable(downloader::cancel) { downloader.fetchRepository(url, etag) }
         if (fetched.notModified) return null
-        val index = fetched.repository
-        val icon = if (index.hasIcon()) {
-            iconOf(index.icon)
-        } else if (Repository.isOfficialURL(url)) {
-            Repository.official.icon
-        } else {
-            null
+        val icon = when {
+            fetched.icon != null -> iconOf(fetched.icon)
+            Repository.isOfficialURL(url) -> Repository.official.icon
+            else -> null
         }
         return Repository(
             url,
-            index.name,
-            index.localizedNamesMap,
+            fetched.name,
+            fetched.localizedNames().toMap(),
             icon,
-            index.image.takeIf { !it.isEmpty }?.toByteArray(),
+            fetched.image?.takeIf { it.isNotEmpty() },
             fetched.entityTag,
-            index.swipletsList.map {
+            fetched.swiplets().toList().map {
                 RepositorySwiplet(
-                    it.id, it.title, it.localizedTitlesMap, it.description, it.version, it.versionCode, it.minimumApiLevel,
-                    it.platform, iconOf(it.icon), it.url, it.sha256,
+                    it.id, it.name, it.localizedNames().toMap(), it.summary, it.version, it.versionCode, it.minimumAPILevel,
+                    it.platform, iconOf(it.icon), it.url, it.checksum,
                 )
             },
         )
@@ -595,21 +553,12 @@ object SwipletStore {
 
     private suspend fun download(link: String, file: File, checksum: String, progressOf: String?) {
         val latest = AtomicReference<DownloadProgress?>()
+        val downloader = LibSwipt.newSwipletDownloader()
         try {
-            withContext(Dispatchers.IO) {
-                file.outputStream().use { output ->
-                    var received = 0L
-                    Core.swiplets.downloadSwiplet(
-                        downloadSwipletRequest {
-                            url = link
-                            sha256 = checksum
-                        },
-                    ).collect { part ->
-                        part.chunk.writeTo(output)
-                        received += part.chunk.size()
-                        if (progressOf != null && latest.getAndSet(DownloadProgress(received, part.total)) == null) {
-                            scope.launch { latest.getAndSet(null)?.let { downloads = downloads + (progressOf to it) } }
-                        }
+            Core.runCancellable(downloader::cancel) {
+                downloader.download(link, file.path, checksum) { received, total ->
+                    if (progressOf != null && latest.getAndSet(DownloadProgress(received, total)) == null) {
+                        scope.launch { latest.getAndSet(null)?.let { downloads = downloads + (progressOf to it) } }
                     }
                 }
             }

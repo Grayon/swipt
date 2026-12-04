@@ -32,7 +32,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.google.protobuf.Empty
 import io.nekohasekai.swipt.R
 import io.nekohasekai.swipt.app.AlertHost
 import io.nekohasekai.swipt.app.AlertState
@@ -104,7 +103,7 @@ private fun AutoUnlockView(onSetup: () -> Unit, navigationIcon: @Composable () -
             SwitchRow(
                 stringResource(R.string.developer_enabled),
                 current.autoUnlock,
-                { enabled -> scope.launch { AutoUnlock.update { autoUnlock = enabled } } },
+                { enabled -> scope.launch { AutoUnlock.update { it.copy(autoUnlock = enabled) } } },
                 enabled = current.autoUnlock || current.isUnlockConfigured,
             )
         }
@@ -124,7 +123,7 @@ private suspend fun readCacheSize(): Long = withContext(Dispatchers.IO) {
     val appBytes = AppDirectory.size(AppDirectory.caches)
     val coreBytes = if (Core.state.value is Core.State.Running) {
         try {
-            Core.system.getCacheSize(Empty.getDefaultInstance()).bytes
+            Core.cacheSize()
         } catch (_: Exception) {
             0L
         }
@@ -172,7 +171,7 @@ private fun AppSettingsView(navigationIcon: @Composable () -> Unit) {
                                 withContext(Dispatchers.IO) {
                                     AppDirectory.clearCaches()
                                     if (Core.state.value is Core.State.Running) {
-                                        Core.system.clearCaches(Empty.getDefaultInstance())
+                                        Core.clearCaches()
                                     }
                                 }
                             } catch (error: Exception) {

@@ -24,7 +24,6 @@ import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import io.nekohasekai.swipt.core.Core
-import io.nekohasekai.swipt.proto.readSwipletFileRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -71,15 +70,7 @@ object SwipletSandbox {
         fileScope.launch {
             try {
                 ParcelFileDescriptor.AutoCloseOutputStream(writeEnd).use { output ->
-                    Core.swiplets.readSwipletFile(
-                        readSwipletFileRequest {
-                            swipletId = target.swipletId
-                            root = target.root
-                            path = target.path
-                        },
-                    ).collect { part ->
-                        part.chunk.writeTo(output)
-                    }
+                    Core.readSwipletFile(target.swipletId, target.root, target.path, output)
                 }
             } catch (e: Throwable) {
                 runCatching { writeEnd.closeWithError(e.message ?: e.toString()) }

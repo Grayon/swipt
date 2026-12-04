@@ -1,17 +1,12 @@
 package io.nekohasekai.swipt.developer
 
 import android.os.Build
-import com.google.protobuf.Empty
+import io.nekohasekai.libSwipt.LibSwipt
 import io.nekohasekai.swipt.R
 import io.nekohasekai.swipt.app.AlertState
 import io.nekohasekai.swipt.app.ErrorAlert
 import io.nekohasekai.swipt.app.SwiptApplication
 import io.nekohasekai.swipt.core.Core
-import io.nekohasekai.swipt.proto.LogInCloudflareResponse
-import io.nekohasekai.swipt.proto.LogInTailscaleResponse
-import io.nekohasekai.swipt.proto.PublicationStatus
-import io.nekohasekai.swipt.proto.TailscaleState
-import io.nekohasekai.swipt.proto.cloudflareAccount
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,11 +18,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.security.SecureRandom
-import io.nekohasekai.swipt.proto.CloudflareMode as CoreCloudflareMode
-import io.nekohasekai.swipt.proto.Settings as CoreSettings
 
 object API {
-    const val MCP_PATH = "/mcp"
+    const val MCP_PATH = LibSwipt.APIMCPPath
 
     val ports = 1..65535
 
@@ -75,7 +68,7 @@ object API {
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     val name: String
-        get() = (Core.state.value as? Core.State.Running)?.info?.deviceName ?: Build.MODEL
+        get() = (Core.state.value as? Core.State.Running)?.deviceName ?: Build.MODEL
 
     val hostLabel: String
         get() = name.filter { it != '\'' && it != '’' }
@@ -94,23 +87,22 @@ object API {
         }
     }
 
-    private fun stateOf(settings: CoreSettings?, status: PublicationStatus): State? {
+    private fun stateOf(settings: Core.Settings?, status: Core.Publication): State? {
         val stored = settings ?: return null
-        val account = stored.cloudflare.account.takeIf { stored.cloudflare.hasAccount() }
         return State(
             LocalNetwork(
                 stored.localNetwork.enabled,
-                stored.localNetwork.port.toInt(),
+                stored.localNetwork.port,
                 stored.localNetwork.authenticates,
                 stored.localNetwork.token,
                 status.localNetworkHostname,
             ),
             Cloudflare(
                 isEnabled = stored.cloudflare.enabled,
-                mode = if (stored.cloudflare.mode == CoreCloudflareMode.CLOUDFLARE_MODE_TUNNEL) CloudflareMode.Tunnel else CloudflareMode.QuickTunnel,
+                mode = if (stored.cloudflare.mode == LibSwipt.CloudflareModeTunnel) CloudflareMode.Tunnel else CloudflareMode.QuickTunnel,
                 path = stored.cloudflare.path.ifEmpty { "/" },
                 token = stored.cloudflare.token,
-                account = account?.let { CloudflareAccount(it.credential, it.name, it.zone) },
+                account = stored.cloudflare.account?.let { CloudflareAccount(it.credential, it.name, it.zone) },
                 hostname = stored.cloudflare.hostname,
                 runningHostname = status.cloudflareHostname,
             ),
@@ -118,19 +110,19 @@ object API {
                 isEnabled = stored.tailscale.enabled,
                 authenticates = stored.tailscale.authenticates,
                 token = stored.tailscale.token,
-                status = status.tailscale.takeIf { status.hasTailscale() }?.let {
+                status = status.tailscale?.let {
                     TailscaleStatus(
                         when (it.state) {
-                            TailscaleState.TAILSCALE_STATE_STOPPED -> TailscaleStatus.State.Stopped
-                            TailscaleState.TAILSCALE_STATE_NEEDS_LOGIN -> TailscaleStatus.State.NeedsLogin
-                            TailscaleState.TAILSCALE_STATE_NEEDS_MACHINE_AUTH -> TailscaleStatus.State.NeedsMachineAuth
-                            TailscaleState.TAILSCALE_STATE_RUNNING -> TailscaleStatus.State.Running
+                            LibSwipt.TailscaleStateStopped -> TailscaleStatus.State.Stopped
+                            LibSwipt.TailscaleStateNeedsLogin -> TailscaleStatus.State.NeedsLogin
+                            LibSwipt.TailscaleStateNeedsMachineAuth -> TailscaleStatus.State.NeedsMachineAuth
+                            LibSwipt.TailscaleStateRunning -> TailscaleStatus.State.Running
                             else -> TailscaleStatus.State.Starting
                         },
                         it.loginName,
                         it.tailnet,
                         it.dnsName,
-                        it.addressesList,
+                        it.addresses,
                     )
                 },
             ),
@@ -149,7 +141,7 @@ object API {
         return "/" + bytes.joinToString("") { "%02x".format(it) }
     }
 
-    private fun change(transform: CoreSettings.Builder.() -> Unit) {
+    private fun change(transform: (Core.Settings) -> Core.Settings) {
         scope.launch {
             try {
                 Core.updateSettings(transform)
@@ -159,66 +151,49 @@ object API {
         }
     }
 
-    fun setLocalNetworkEnabled(enabled: Boolean) = change { localNetwork = localNetwork.toBuilder().setEnabled(enabled).build() }
+    fun setLocalNetworkEnabled(enabled: Boolean) = change { it.copy(localNetwork = it.localNetwork.copy(enabled = enabled)) }
 
     fun setPort(port: Int) {
         require(port in ports) { "invalid port $port" }
-        change { localNetwork = localNetwork.toBuilder().setPort(port).build() }
+        change { it.copy(localNetwork = it.localNetwork.copy(port = port)) }
     }
 
-    fun setLocalAuthenticates(authenticates: Boolean) = change { localNetwork = localNetwork.toBuilder().setAuthenticates(authenticates).build() }
+    fun setLocalAuthenticates(authenticates: Boolean) = change { it.copy(localNetwork = it.localNetwork.copy(authenticates = authenticates)) }
 
-    fun setLocalToken(token: String) = change { localNetwork = localNetwork.toBuilder().setToken(token).build() }
+    fun setLocalToken(token: String) = change { it.copy(localNetwork = it.localNetwork.copy(token = token)) }
 
-    fun setCloudflareEnabled(enabled: Boolean) = change { cloudflare = cloudflare.toBuilder().setEnabled(enabled).build() }
+    fun setCloudflareEnabled(enabled: Boolean) = change { it.copy(cloudflare = it.cloudflare.copy(enabled = enabled)) }
 
-    fun setCloudflarePath(path: String) = change { cloudflare = cloudflare.toBuilder().setPath(path).build() }
+    fun setCloudflarePath(path: String) = change { it.copy(cloudflare = it.cloudflare.copy(path = path)) }
 
-    fun setCloudflareToken(token: String) = change { cloudflare = cloudflare.toBuilder().setToken(token).build() }
+    fun setCloudflareToken(token: String) = change { it.copy(cloudflare = it.cloudflare.copy(token = token)) }
 
     fun setCloudflareTunnel(mode: CloudflareMode, account: CloudflareAccount?, hostname: String) = change {
-        val tunnel = cloudflare.toBuilder()
-            .setMode(if (mode == CloudflareMode.Tunnel) CoreCloudflareMode.CLOUDFLARE_MODE_TUNNEL else CoreCloudflareMode.CLOUDFLARE_MODE_QUICK_TUNNEL)
-            .setHostname(hostname)
-        if (account == null) {
-            tunnel.clearAccount()
-        } else {
-            tunnel.account = cloudflareAccount {
-                credential = account.credential
-                name = account.name
-                zone = account.zone
-            }
-        }
-        cloudflare = tunnel.build()
+        it.copy(
+            cloudflare = it.cloudflare.copy(
+                mode = if (mode == CloudflareMode.Tunnel) LibSwipt.CloudflareModeTunnel else LibSwipt.CloudflareModeQuickTunnel,
+                account = account?.let { saved -> Core.CloudflareAccount(saved.credential, saved.name, saved.zone) },
+                hostname = hostname,
+            ),
+        )
     }
 
-    fun setTailscaleEnabled(enabled: Boolean) = change { tailscale = tailscale.toBuilder().setEnabled(enabled).build() }
+    fun setTailscaleEnabled(enabled: Boolean) = change { it.copy(tailscale = it.tailscale.copy(enabled = enabled)) }
 
-    fun setTailscaleAuthenticates(authenticates: Boolean) = change { tailscale = tailscale.toBuilder().setAuthenticates(authenticates).build() }
+    fun setTailscaleAuthenticates(authenticates: Boolean) = change { it.copy(tailscale = it.tailscale.copy(authenticates = authenticates)) }
 
-    fun setTailscaleToken(token: String) = change { tailscale = tailscale.toBuilder().setToken(token).build() }
+    fun setTailscaleToken(token: String) = change { it.copy(tailscale = it.tailscale.copy(token = token)) }
 
     suspend fun logInCloudflare(open: (String) -> Unit): CloudflareAccount {
-        var account: CloudflareAccount? = null
-        Core.settingsService.logInCloudflare(Empty.getDefaultInstance()).collect { step ->
-            when (step.stepCase) {
-                LogInCloudflareResponse.StepCase.URL -> open(step.url)
-                LogInCloudflareResponse.StepCase.ACCOUNT -> account = step.account.let { CloudflareAccount(it.credential, it.name, it.zone) }
-                else -> {}
-            }
-        }
-        return checkNotNull(account)
+        val login = LibSwipt.newCloudflareLogin()
+        open(login.loginURL())
+        val account = Core.runCancellable(login::cancel) { login.complete() }
+        return CloudflareAccount(account.credential, account.accountName, account.zoneName)
     }
 
-    suspend fun logInTailscale(open: (String) -> Unit) {
-        Core.settingsService.logInTailscale(Empty.getDefaultInstance()).collect { step ->
-            if (step.stepCase == LogInTailscaleResponse.StepCase.URL) open(step.url)
-        }
-    }
+    suspend fun logInTailscale(open: (String) -> Unit) = Core.logInTailscale(open)
 
-    suspend fun logOutTailscale() {
-        Core.settingsService.logOutTailscale(Empty.getDefaultInstance())
-    }
+    suspend fun logOutTailscale() = Core.logOutTailscale()
 
     internal fun failed(message: String) {
         val application = SwiptApplication.application

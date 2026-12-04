@@ -2,22 +2,21 @@ package io.nekohasekai.swipt.settings
 
 import android.content.Context
 import androidx.annotation.StringRes
+import io.nekohasekai.libSwipt.LibSwipt
 import io.nekohasekai.swipt.R
 import io.nekohasekai.swipt.app.ErrorAlert
 import io.nekohasekai.swipt.app.SwiptApplication
 import io.nekohasekai.swipt.core.Core
-import io.nekohasekai.swipt.proto.UnlockType
-import io.nekohasekai.swipt.proto.Settings as CoreSettings
 
 enum class AndroidUnlockType(
-    val proto: UnlockType,
+    val code: Int,
     @param:StringRes val titleRes: Int,
     @param:StringRes val subtitleRes: Int,
 ) {
-    Pattern(UnlockType.UNLOCK_TYPE_PATTERN, R.string.settings_lock_pattern, R.string.settings_lock_pattern_detail),
-    Pin(UnlockType.UNLOCK_TYPE_PIN, R.string.settings_lock_pin, R.string.settings_lock_pin_detail),
-    Password(UnlockType.UNLOCK_TYPE_PASSWORD, R.string.settings_lock_password, R.string.settings_lock_password_detail),
-    None(UnlockType.UNLOCK_TYPE_NONE, R.string.settings_lock_none, R.string.settings_lock_none_detail),
+    Pattern(LibSwipt.UnlockPattern, R.string.settings_lock_pattern, R.string.settings_lock_pattern_detail),
+    Pin(LibSwipt.UnlockPIN, R.string.settings_lock_pin, R.string.settings_lock_pin_detail),
+    Password(LibSwipt.UnlockPassword, R.string.settings_lock_password, R.string.settings_lock_password_detail),
+    None(LibSwipt.UnlockNone, R.string.settings_lock_none, R.string.settings_lock_none_detail),
     ;
 
     fun problem(credential: String, context: Context): String? = when (this) {
@@ -45,10 +44,10 @@ enum class AndroidUnlockType(
     }
 }
 
-val CoreSettings.androidUnlockType: AndroidUnlockType?
-    get() = AndroidUnlockType.entries.firstOrNull { it.proto == unlockType }
+val Core.Settings.androidUnlockType: AndroidUnlockType?
+    get() = AndroidUnlockType.entries.firstOrNull { it.code == unlockType }
 
-val CoreSettings.isUnlockConfigured: Boolean
+val Core.Settings.isUnlockConfigured: Boolean
     get() = when (androidUnlockType) {
         null -> false
         AndroidUnlockType.None -> true
@@ -60,7 +59,7 @@ object AutoUnlock {
     const val MAXIMUM_LENGTH = 16
     const val MAXIMUM_PATTERN = 9
 
-    suspend fun update(transform: CoreSettings.Builder.() -> Unit): Boolean = try {
+    suspend fun update(transform: (Core.Settings) -> Core.Settings): Boolean = try {
         Core.updateSettings(transform)
         true
     } catch (e: Exception) {

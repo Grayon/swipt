@@ -15,7 +15,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
@@ -34,14 +33,13 @@ import (
 )
 
 const (
-	settingsFile      = "settings.json"
-	setupRequestFile  = "/data/local/tmp/swipt-setup.json"
-	setupResultFile   = "/data/local/tmp/swipt-setup.done"
-	shellUID          = 2000
-	shellGID          = 2000
-	zoneLookupTimeout = 30 * time.Second
-	firstRandomPort   = 10000
-	lastRandomPort    = 49151
+	settingsFile     = "settings.json"
+	setupRequestFile = "/data/local/tmp/swipt-setup.json"
+	setupResultFile  = "/data/local/tmp/swipt-setup.done"
+	shellUID         = 2000
+	shellGID         = 2000
+	firstRandomPort  = 10000
+	lastRandomPort   = 49151
 )
 
 type setupRequest struct {
@@ -674,36 +672,6 @@ func (s *settingsService) publishFailed(network string, err error) {
 	if network == api.NetworkLocal {
 		s.advertise(localNetwork{}, false)
 	}
-}
-
-func (s *settingsService) LogInCloudflare(_ *emptypb.Empty, stream grpc.ServerStreamingServer[proto.LogInCloudflareResponse]) error {
-	login := cloudflare.NewLogin()
-	defer login.Cancel()
-	go func() {
-		<-stream.Context().Done()
-		login.Cancel()
-	}()
-	err := stream.Send(&proto.LogInCloudflareResponse{Step: &proto.LogInCloudflareResponse_Url{Url: login.URL()}})
-	if err != nil {
-		return err
-	}
-	account, err := login.Wait()
-	if err != nil {
-		return status.Error(codes.Unavailable, err.Error())
-	}
-	credential, err := json.Marshal(account)
-	if err != nil {
-		return err
-	}
-	ctx, cancel := context.WithTimeout(stream.Context(), zoneLookupTimeout)
-	defer cancel()
-	zone, err := account.Zone(ctx)
-	if err != nil {
-		return status.Error(codes.Unavailable, err.Error())
-	}
-	return stream.Send(&proto.LogInCloudflareResponse{Step: &proto.LogInCloudflareResponse_Account{Account: &proto.CloudflareAccount{
-		Credential: string(credential), Name: zone.Account.Name, Zone: zone.Name,
-	}}})
 }
 
 func (s *settingsService) LogInTailscale(_ *emptypb.Empty, stream grpc.ServerStreamingServer[proto.LogInTailscaleResponse]) error {

@@ -20,12 +20,11 @@ import com.facebook.react.runtime.JSRuntimeFactory
 import com.facebook.react.runtime.ReactHostDelegate
 import com.facebook.react.runtime.ReactHostImpl
 import com.facebook.react.runtime.hermes.HermesInstance
+import io.nekohasekai.libSwipt.LibSwipt
 import io.nekohasekai.swipt.R
 import io.nekohasekai.swipt.app.AlertState
 import io.nekohasekai.swipt.app.ErrorAlert
 import io.nekohasekai.swipt.core.Core
-import io.nekohasekai.swipt.proto.LogLevel
-import io.nekohasekai.swipt.proto.writeLogRequest
 import io.nekohasekai.swipt.runtime.JavaScriptInterrupter
 import io.nekohasekai.swipt.runtime.SwiptHostDelegate
 import io.nekohasekai.swipt.runtime.SwiptHostModule
@@ -97,7 +96,7 @@ class SwipletRuntime(private val application: Application, val entry: SwipletEnt
                 "service",
                 Bundle().apply {
                     putBoolean("enabled", service?.enabled ?: false)
-                    putString("status", service?.statusName ?: "stopped")
+                    putString("status", service?.status ?: "stopped")
                     putString("error", service?.error.orEmpty())
                     putDouble("since", service?.since?.toDouble() ?: 0.0)
                 },
@@ -154,19 +153,15 @@ class SwipletRuntime(private val application: Application, val entry: SwipletEnt
     }
 
     override fun log(level: String, message: String) {
-        val request = writeLogRequest {
-            swipletId = swiplet
-            this.level = when (level) {
-                "error" -> LogLevel.LOG_LEVEL_ERROR
-                "warn" -> LogLevel.LOG_LEVEL_WARN
-                "debug" -> LogLevel.LOG_LEVEL_DEBUG
-                else -> LogLevel.LOG_LEVEL_INFO
-            }
-            this.message = message
+        val code = when (level) {
+            "error" -> LibSwipt.LogLevelError
+            "warn" -> LibSwipt.LogLevelWarn
+            "debug" -> LibSwipt.LogLevelDebug
+            else -> LibSwipt.LogLevelInfo
         }
         scope.launch {
             try {
-                Core.interfaces.writeLog(request)
+                Core.writeLog(swiplet, code, message)
             } catch (e: Exception) {
                 Log.w(TAG, "$swiplet: $message", e)
             }

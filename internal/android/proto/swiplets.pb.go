@@ -1888,422 +1888,6 @@ func (x *ClearSwipletDataRequest) GetSwipletId() string {
 	return ""
 }
 
-type FetchRepositoryRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
-	EntityTag     string                 `protobuf:"bytes,2,opt,name=entity_tag,json=entityTag,proto3" json:"entity_tag,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FetchRepositoryRequest) Reset() {
-	*x = FetchRepositoryRequest{}
-	mi := &file_proto_swiplets_proto_msgTypes[29]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FetchRepositoryRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FetchRepositoryRequest) ProtoMessage() {}
-
-func (x *FetchRepositoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_swiplets_proto_msgTypes[29]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FetchRepositoryRequest.ProtoReflect.Descriptor instead.
-func (*FetchRepositoryRequest) Descriptor() ([]byte, []int) {
-	return file_proto_swiplets_proto_rawDescGZIP(), []int{29}
-}
-
-func (x *FetchRepositoryRequest) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *FetchRepositoryRequest) GetEntityTag() string {
-	if x != nil {
-		return x.EntityTag
-	}
-	return ""
-}
-
-type FetchRepositoryResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NotModified   bool                   `protobuf:"varint,1,opt,name=not_modified,json=notModified,proto3" json:"not_modified,omitempty"`
-	EntityTag     string                 `protobuf:"bytes,2,opt,name=entity_tag,json=entityTag,proto3" json:"entity_tag,omitempty"`
-	Repository    *Repository            `protobuf:"bytes,3,opt,name=repository,proto3" json:"repository,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FetchRepositoryResponse) Reset() {
-	*x = FetchRepositoryResponse{}
-	mi := &file_proto_swiplets_proto_msgTypes[30]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FetchRepositoryResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FetchRepositoryResponse) ProtoMessage() {}
-
-func (x *FetchRepositoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_swiplets_proto_msgTypes[30]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FetchRepositoryResponse.ProtoReflect.Descriptor instead.
-func (*FetchRepositoryResponse) Descriptor() ([]byte, []int) {
-	return file_proto_swiplets_proto_rawDescGZIP(), []int{30}
-}
-
-func (x *FetchRepositoryResponse) GetNotModified() bool {
-	if x != nil {
-		return x.NotModified
-	}
-	return false
-}
-
-func (x *FetchRepositoryResponse) GetEntityTag() string {
-	if x != nil {
-		return x.EntityTag
-	}
-	return ""
-}
-
-func (x *FetchRepositoryResponse) GetRepository() *Repository {
-	if x != nil {
-		return x.Repository
-	}
-	return nil
-}
-
-type DownloadSwipletRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
-	Sha256        string                 `protobuf:"bytes,2,opt,name=sha256,proto3" json:"sha256,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DownloadSwipletRequest) Reset() {
-	*x = DownloadSwipletRequest{}
-	mi := &file_proto_swiplets_proto_msgTypes[31]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DownloadSwipletRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DownloadSwipletRequest) ProtoMessage() {}
-
-func (x *DownloadSwipletRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_swiplets_proto_msgTypes[31]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DownloadSwipletRequest.ProtoReflect.Descriptor instead.
-func (*DownloadSwipletRequest) Descriptor() ([]byte, []int) {
-	return file_proto_swiplets_proto_rawDescGZIP(), []int{31}
-}
-
-func (x *DownloadSwipletRequest) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *DownloadSwipletRequest) GetSha256() string {
-	if x != nil {
-		return x.Sha256
-	}
-	return ""
-}
-
-type DownloadSwipletResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Total         int64                  `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
-	Chunk         []byte                 `protobuf:"bytes,2,opt,name=chunk,proto3" json:"chunk,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DownloadSwipletResponse) Reset() {
-	*x = DownloadSwipletResponse{}
-	mi := &file_proto_swiplets_proto_msgTypes[32]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DownloadSwipletResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DownloadSwipletResponse) ProtoMessage() {}
-
-func (x *DownloadSwipletResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_swiplets_proto_msgTypes[32]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DownloadSwipletResponse.ProtoReflect.Descriptor instead.
-func (*DownloadSwipletResponse) Descriptor() ([]byte, []int) {
-	return file_proto_swiplets_proto_rawDescGZIP(), []int{32}
-}
-
-func (x *DownloadSwipletResponse) GetTotal() int64 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
-func (x *DownloadSwipletResponse) GetChunk() []byte {
-	if x != nil {
-		return x.Chunk
-	}
-	return nil
-}
-
-type Repository struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Name           string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	LocalizedNames map[string]string      `protobuf:"bytes,2,rep,name=localized_names,json=localizedNames,proto3" json:"localized_names,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Icon           *SwipletIcon           `protobuf:"bytes,3,opt,name=icon,proto3" json:"icon,omitempty"`
-	Image          []byte                 `protobuf:"bytes,4,opt,name=image,proto3" json:"image,omitempty"`
-	Swiplets       []*RepositorySwiplet   `protobuf:"bytes,5,rep,name=swiplets,proto3" json:"swiplets,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *Repository) Reset() {
-	*x = Repository{}
-	mi := &file_proto_swiplets_proto_msgTypes[33]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Repository) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Repository) ProtoMessage() {}
-
-func (x *Repository) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_swiplets_proto_msgTypes[33]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Repository.ProtoReflect.Descriptor instead.
-func (*Repository) Descriptor() ([]byte, []int) {
-	return file_proto_swiplets_proto_rawDescGZIP(), []int{33}
-}
-
-func (x *Repository) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *Repository) GetLocalizedNames() map[string]string {
-	if x != nil {
-		return x.LocalizedNames
-	}
-	return nil
-}
-
-func (x *Repository) GetIcon() *SwipletIcon {
-	if x != nil {
-		return x.Icon
-	}
-	return nil
-}
-
-func (x *Repository) GetImage() []byte {
-	if x != nil {
-		return x.Image
-	}
-	return nil
-}
-
-func (x *Repository) GetSwiplets() []*RepositorySwiplet {
-	if x != nil {
-		return x.Swiplets
-	}
-	return nil
-}
-
-type RepositorySwiplet struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Title           string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	LocalizedTitles map[string]string      `protobuf:"bytes,3,rep,name=localized_titles,json=localizedTitles,proto3" json:"localized_titles,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Description     string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
-	Version         string                 `protobuf:"bytes,5,opt,name=version,proto3" json:"version,omitempty"`
-	VersionCode     int64                  `protobuf:"varint,6,opt,name=version_code,json=versionCode,proto3" json:"version_code,omitempty"`
-	MinimumApiLevel int64                  `protobuf:"varint,7,opt,name=minimum_api_level,json=minimumApiLevel,proto3" json:"minimum_api_level,omitempty"`
-	Platform        string                 `protobuf:"bytes,8,opt,name=platform,proto3" json:"platform,omitempty"`
-	Icon            *SwipletIcon           `protobuf:"bytes,9,opt,name=icon,proto3" json:"icon,omitempty"`
-	Url             string                 `protobuf:"bytes,10,opt,name=url,proto3" json:"url,omitempty"`
-	Sha256          string                 `protobuf:"bytes,11,opt,name=sha256,proto3" json:"sha256,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *RepositorySwiplet) Reset() {
-	*x = RepositorySwiplet{}
-	mi := &file_proto_swiplets_proto_msgTypes[34]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RepositorySwiplet) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RepositorySwiplet) ProtoMessage() {}
-
-func (x *RepositorySwiplet) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_swiplets_proto_msgTypes[34]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RepositorySwiplet.ProtoReflect.Descriptor instead.
-func (*RepositorySwiplet) Descriptor() ([]byte, []int) {
-	return file_proto_swiplets_proto_rawDescGZIP(), []int{34}
-}
-
-func (x *RepositorySwiplet) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *RepositorySwiplet) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *RepositorySwiplet) GetLocalizedTitles() map[string]string {
-	if x != nil {
-		return x.LocalizedTitles
-	}
-	return nil
-}
-
-func (x *RepositorySwiplet) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
-func (x *RepositorySwiplet) GetVersion() string {
-	if x != nil {
-		return x.Version
-	}
-	return ""
-}
-
-func (x *RepositorySwiplet) GetVersionCode() int64 {
-	if x != nil {
-		return x.VersionCode
-	}
-	return 0
-}
-
-func (x *RepositorySwiplet) GetMinimumApiLevel() int64 {
-	if x != nil {
-		return x.MinimumApiLevel
-	}
-	return 0
-}
-
-func (x *RepositorySwiplet) GetPlatform() string {
-	if x != nil {
-		return x.Platform
-	}
-	return ""
-}
-
-func (x *RepositorySwiplet) GetIcon() *SwipletIcon {
-	if x != nil {
-		return x.Icon
-	}
-	return nil
-}
-
-func (x *RepositorySwiplet) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *RepositorySwiplet) GetSha256() string {
-	if x != nil {
-		return x.Sha256
-	}
-	return ""
-}
-
 type Requirement struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	MinimumApiLevel int64                  `protobuf:"varint,1,opt,name=minimum_api_level,json=minimumApiLevel,proto3" json:"minimum_api_level,omitempty"`
@@ -2314,7 +1898,7 @@ type Requirement struct {
 
 func (x *Requirement) Reset() {
 	*x = Requirement{}
-	mi := &file_proto_swiplets_proto_msgTypes[35]
+	mi := &file_proto_swiplets_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2326,7 +1910,7 @@ func (x *Requirement) String() string {
 func (*Requirement) ProtoMessage() {}
 
 func (x *Requirement) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_swiplets_proto_msgTypes[35]
+	mi := &file_proto_swiplets_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2339,7 +1923,7 @@ func (x *Requirement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Requirement.ProtoReflect.Descriptor instead.
 func (*Requirement) Descriptor() ([]byte, []int) {
-	return file_proto_swiplets_proto_rawDescGZIP(), []int{35}
+	return file_proto_swiplets_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *Requirement) GetMinimumApiLevel() int64 {
@@ -2365,7 +1949,7 @@ type CheckCompatibilityRequest struct {
 
 func (x *CheckCompatibilityRequest) Reset() {
 	*x = CheckCompatibilityRequest{}
-	mi := &file_proto_swiplets_proto_msgTypes[36]
+	mi := &file_proto_swiplets_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2377,7 +1961,7 @@ func (x *CheckCompatibilityRequest) String() string {
 func (*CheckCompatibilityRequest) ProtoMessage() {}
 
 func (x *CheckCompatibilityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_swiplets_proto_msgTypes[36]
+	mi := &file_proto_swiplets_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2390,7 +1974,7 @@ func (x *CheckCompatibilityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckCompatibilityRequest.ProtoReflect.Descriptor instead.
 func (*CheckCompatibilityRequest) Descriptor() ([]byte, []int) {
-	return file_proto_swiplets_proto_rawDescGZIP(), []int{36}
+	return file_proto_swiplets_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *CheckCompatibilityRequest) GetRequirements() []*Requirement {
@@ -2409,7 +1993,7 @@ type CheckCompatibilityResponse struct {
 
 func (x *CheckCompatibilityResponse) Reset() {
 	*x = CheckCompatibilityResponse{}
-	mi := &file_proto_swiplets_proto_msgTypes[37]
+	mi := &file_proto_swiplets_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2421,7 +2005,7 @@ func (x *CheckCompatibilityResponse) String() string {
 func (*CheckCompatibilityResponse) ProtoMessage() {}
 
 func (x *CheckCompatibilityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_swiplets_proto_msgTypes[37]
+	mi := &file_proto_swiplets_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2434,7 +2018,7 @@ func (x *CheckCompatibilityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckCompatibilityResponse.ProtoReflect.Descriptor instead.
 func (*CheckCompatibilityResponse) Descriptor() ([]byte, []int) {
-	return file_proto_swiplets_proto_rawDescGZIP(), []int{37}
+	return file_proto_swiplets_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CheckCompatibilityResponse) GetIncompatibilities() []Incompatibility {
@@ -2570,50 +2154,7 @@ const file_proto_swiplets_proto_rawDesc = "" +
 	"\x05bytes\x18\x01 \x01(\x03R\x05bytes\"8\n" +
 	"\x17ClearSwipletDataRequest\x12\x1d\n" +
 	"\n" +
-	"swiplet_id\x18\x01 \x01(\tR\tswipletId\"I\n" +
-	"\x16FetchRepositoryRequest\x12\x10\n" +
-	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1d\n" +
-	"\n" +
-	"entity_tag\x18\x02 \x01(\tR\tentityTag\"\x96\x01\n" +
-	"\x17FetchRepositoryResponse\x12!\n" +
-	"\fnot_modified\x18\x01 \x01(\bR\vnotModified\x12\x1d\n" +
-	"\n" +
-	"entity_tag\x18\x02 \x01(\tR\tentityTag\x129\n" +
-	"\n" +
-	"repository\x18\x03 \x01(\v2\x19.swipt.android.RepositoryR\n" +
-	"repository\"B\n" +
-	"\x16DownloadSwipletRequest\x12\x10\n" +
-	"\x03url\x18\x01 \x01(\tR\x03url\x12\x16\n" +
-	"\x06sha256\x18\x02 \x01(\tR\x06sha256\"E\n" +
-	"\x17DownloadSwipletResponse\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\x03R\x05total\x12\x14\n" +
-	"\x05chunk\x18\x02 \x01(\fR\x05chunk\"\xbf\x02\n" +
-	"\n" +
-	"Repository\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12V\n" +
-	"\x0flocalized_names\x18\x02 \x03(\v2-.swipt.android.Repository.LocalizedNamesEntryR\x0elocalizedNames\x12.\n" +
-	"\x04icon\x18\x03 \x01(\v2\x1a.swipt.android.SwipletIconR\x04icon\x12\x14\n" +
-	"\x05image\x18\x04 \x01(\fR\x05image\x12<\n" +
-	"\bswiplets\x18\x05 \x03(\v2 .swipt.android.RepositorySwipletR\bswiplets\x1aA\n" +
-	"\x13LocalizedNamesEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe0\x03\n" +
-	"\x11RepositorySwiplet\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\x12`\n" +
-	"\x10localized_titles\x18\x03 \x03(\v25.swipt.android.RepositorySwiplet.LocalizedTitlesEntryR\x0flocalizedTitles\x12 \n" +
-	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x18\n" +
-	"\aversion\x18\x05 \x01(\tR\aversion\x12!\n" +
-	"\fversion_code\x18\x06 \x01(\x03R\vversionCode\x12*\n" +
-	"\x11minimum_api_level\x18\a \x01(\x03R\x0fminimumApiLevel\x12\x1a\n" +
-	"\bplatform\x18\b \x01(\tR\bplatform\x12.\n" +
-	"\x04icon\x18\t \x01(\v2\x1a.swipt.android.SwipletIconR\x04icon\x12\x10\n" +
-	"\x03url\x18\n" +
-	" \x01(\tR\x03url\x12\x16\n" +
-	"\x06sha256\x18\v \x01(\tR\x06sha256\x1aB\n" +
-	"\x14LocalizedTitlesEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"U\n" +
+	"swiplet_id\x18\x01 \x01(\tR\tswipletId\"U\n" +
 	"\vRequirement\x12*\n" +
 	"\x11minimum_api_level\x18\x01 \x01(\x03R\x0fminimumApiLevel\x12\x1a\n" +
 	"\bplatform\x18\x02 \x01(\tR\bplatform\"[\n" +
@@ -2639,7 +2180,8 @@ const file_proto_swiplets_proto_rawDesc = "" +
 	" INCOMPATIBILITY_SWIPLET_OUTDATED\x10\x02\x12\x1f\n" +
 	"\x1bINCOMPATIBILITY_OS_OUTDATED\x10\x03\x12\"\n" +
 	"\x1eINCOMPATIBILITY_OS_UNSUPPORTED\x10\x04\x12\x1e\n" +
-	"\x1aINCOMPATIBILITY_OS_TOO_NEW\x10\x052\x86\f\n" +
+	"\x1aINCOMPATIBILITY_OS_TOO_NEW\x10\x052\xc0\n" +
+	"\n" +
 	"\x0eSwipletService\x12N\n" +
 	"\rWatchSwiplets\x12\x16.google.protobuf.Empty\x1a#.swipt.android.ListSwipletsResponse0\x01\x12S\n" +
 	"\n" +
@@ -2654,11 +2196,8 @@ const file_proto_swiplets_proto_rawDesc = "" +
 	"\x0fReadSwipletFile\x12%.swipt.android.ReadSwipletFileRequest\x1a&.swipt.android.ReadSwipletFileResponse0\x01\x12\\\n" +
 	"\rExportSwiplet\x12#.swipt.android.ExportSwipletRequest\x1a$.swipt.android.ExportSwipletResponse0\x01\x12i\n" +
 	"\x12GetSwipletDataSize\x12(.swipt.android.GetSwipletDataSizeRequest\x1a).swipt.android.GetSwipletDataSizeResponse\x12R\n" +
-	"\x10ClearSwipletData\x12&.swipt.android.ClearSwipletDataRequest\x1a\x16.google.protobuf.Empty\x12`\n" +
-	"\x0fFetchRepository\x12%.swipt.android.FetchRepositoryRequest\x1a&.swipt.android.FetchRepositoryResponse\x12b\n" +
-	"\x0fDownloadSwiplet\x12%.swipt.android.DownloadSwipletRequest\x1a&.swipt.android.DownloadSwipletResponse0\x01\x12i\n" +
-	"\x12CheckCompatibility\x12(.swipt.android.CheckCompatibilityRequest\x1a).swipt.android.CheckCompatibilityResponseBX\n" +
-	"\x1aio.nekohasekai.swipt.protoP\x01Z8github.com/swipt-automation/swipt/internal/android/protob\x06proto3"
+	"\x10ClearSwipletData\x12&.swipt.android.ClearSwipletDataRequest\x1a\x16.google.protobuf.Empty\x12i\n" +
+	"\x12CheckCompatibility\x12(.swipt.android.CheckCompatibilityRequest\x1a).swipt.android.CheckCompatibilityResponseB:Z8github.com/swipt-automation/swipt/internal/android/protob\x06proto3"
 
 var (
 	file_proto_swiplets_proto_rawDescOnce sync.Once
@@ -2673,7 +2212,7 @@ func file_proto_swiplets_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_swiplets_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_proto_swiplets_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_proto_swiplets_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_proto_swiplets_proto_goTypes = []any{
 	(LogLevel)(0),                       // 0: swipt.android.LogLevel
 	(ServiceStatus)(0),                  // 1: swipt.android.ServiceStatus
@@ -2707,91 +2246,73 @@ var file_proto_swiplets_proto_goTypes = []any{
 	(*GetSwipletDataSizeRequest)(nil),   // 29: swipt.android.GetSwipletDataSizeRequest
 	(*GetSwipletDataSizeResponse)(nil),  // 30: swipt.android.GetSwipletDataSizeResponse
 	(*ClearSwipletDataRequest)(nil),     // 31: swipt.android.ClearSwipletDataRequest
-	(*FetchRepositoryRequest)(nil),      // 32: swipt.android.FetchRepositoryRequest
-	(*FetchRepositoryResponse)(nil),     // 33: swipt.android.FetchRepositoryResponse
-	(*DownloadSwipletRequest)(nil),      // 34: swipt.android.DownloadSwipletRequest
-	(*DownloadSwipletResponse)(nil),     // 35: swipt.android.DownloadSwipletResponse
-	(*Repository)(nil),                  // 36: swipt.android.Repository
-	(*RepositorySwiplet)(nil),           // 37: swipt.android.RepositorySwiplet
-	(*Requirement)(nil),                 // 38: swipt.android.Requirement
-	(*CheckCompatibilityRequest)(nil),   // 39: swipt.android.CheckCompatibilityRequest
-	(*CheckCompatibilityResponse)(nil),  // 40: swipt.android.CheckCompatibilityResponse
-	nil,                                 // 41: swipt.android.Swiplet.LocalizedTitlesEntry
-	nil,                                 // 42: swipt.android.Repository.LocalizedNamesEntry
-	nil,                                 // 43: swipt.android.RepositorySwiplet.LocalizedTitlesEntry
-	(*structpb.Value)(nil),              // 44: google.protobuf.Value
-	(*structpb.Struct)(nil),             // 45: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil),       // 46: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),               // 47: google.protobuf.Empty
+	(*Requirement)(nil),                 // 32: swipt.android.Requirement
+	(*CheckCompatibilityRequest)(nil),   // 33: swipt.android.CheckCompatibilityRequest
+	(*CheckCompatibilityResponse)(nil),  // 34: swipt.android.CheckCompatibilityResponse
+	nil,                                 // 35: swipt.android.Swiplet.LocalizedTitlesEntry
+	(*structpb.Value)(nil),              // 36: google.protobuf.Value
+	(*structpb.Struct)(nil),             // 37: google.protobuf.Struct
+	(*timestamppb.Timestamp)(nil),       // 38: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),               // 39: google.protobuf.Empty
 }
 var file_proto_swiplets_proto_depIdxs = []int32{
 	3,  // 0: swipt.android.ScriptError.stack:type_name -> swipt.android.StackFrame
-	44, // 1: swipt.android.ActionResult.output:type_name -> google.protobuf.Value
+	36, // 1: swipt.android.ActionResult.output:type_name -> google.protobuf.Value
 	4,  // 2: swipt.android.ActionResult.error:type_name -> swipt.android.ScriptError
-	45, // 3: swipt.android.SwipletAction.input_schema:type_name -> google.protobuf.Struct
-	45, // 4: swipt.android.SwipletAction.output_schema:type_name -> google.protobuf.Struct
+	37, // 3: swipt.android.SwipletAction.input_schema:type_name -> google.protobuf.Struct
+	37, // 4: swipt.android.SwipletAction.output_schema:type_name -> google.protobuf.Struct
 	1,  // 5: swipt.android.ServiceState.status:type_name -> swipt.android.ServiceStatus
 	4,  // 6: swipt.android.ServiceState.error:type_name -> swipt.android.ScriptError
-	46, // 7: swipt.android.ServiceState.since:type_name -> google.protobuf.Timestamp
+	38, // 7: swipt.android.ServiceState.since:type_name -> google.protobuf.Timestamp
 	8,  // 8: swipt.android.Swiplet.service:type_name -> swipt.android.ServiceState
 	6,  // 9: swipt.android.Swiplet.actions:type_name -> swipt.android.SwipletAction
-	41, // 10: swipt.android.Swiplet.localized_titles:type_name -> swipt.android.Swiplet.LocalizedTitlesEntry
+	35, // 10: swipt.android.Swiplet.localized_titles:type_name -> swipt.android.Swiplet.LocalizedTitlesEntry
 	7,  // 11: swipt.android.Swiplet.icon:type_name -> swipt.android.SwipletIcon
-	46, // 12: swipt.android.Swiplet.installed:type_name -> google.protobuf.Timestamp
+	38, // 12: swipt.android.Swiplet.installed:type_name -> google.protobuf.Timestamp
 	9,  // 13: swipt.android.ListSwipletsResponse.swiplets:type_name -> swipt.android.Swiplet
-	44, // 14: swipt.android.CallActionRequest.input:type_name -> google.protobuf.Value
+	36, // 14: swipt.android.CallActionRequest.input:type_name -> google.protobuf.Value
 	5,  // 15: swipt.android.CallActionResponse.result:type_name -> swipt.android.ActionResult
-	44, // 16: swipt.android.CallActionResponse.value:type_name -> google.protobuf.Value
+	36, // 16: swipt.android.CallActionResponse.value:type_name -> google.protobuf.Value
 	8,  // 17: swipt.android.SetServiceEnabledResponse.service:type_name -> swipt.android.ServiceState
 	8,  // 18: swipt.android.WatchServicesResponse.service:type_name -> swipt.android.ServiceState
 	9,  // 19: swipt.android.DeploySwipletResponse.swiplet:type_name -> swipt.android.Swiplet
 	9,  // 20: swipt.android.InspectSwipletResponse.swiplet:type_name -> swipt.android.Swiplet
 	2,  // 21: swipt.android.InspectSwipletResponse.incompatibility:type_name -> swipt.android.Incompatibility
-	36, // 22: swipt.android.FetchRepositoryResponse.repository:type_name -> swipt.android.Repository
-	42, // 23: swipt.android.Repository.localized_names:type_name -> swipt.android.Repository.LocalizedNamesEntry
-	7,  // 24: swipt.android.Repository.icon:type_name -> swipt.android.SwipletIcon
-	37, // 25: swipt.android.Repository.swiplets:type_name -> swipt.android.RepositorySwiplet
-	43, // 26: swipt.android.RepositorySwiplet.localized_titles:type_name -> swipt.android.RepositorySwiplet.LocalizedTitlesEntry
-	7,  // 27: swipt.android.RepositorySwiplet.icon:type_name -> swipt.android.SwipletIcon
-	38, // 28: swipt.android.CheckCompatibilityRequest.requirements:type_name -> swipt.android.Requirement
-	2,  // 29: swipt.android.CheckCompatibilityResponse.incompatibilities:type_name -> swipt.android.Incompatibility
-	47, // 30: swipt.android.SwipletService.WatchSwiplets:input_type -> google.protobuf.Empty
-	11, // 31: swipt.android.SwipletService.CallAction:input_type -> swipt.android.CallActionRequest
-	13, // 32: swipt.android.SwipletService.SetServiceEnabled:input_type -> swipt.android.SetServiceEnabledRequest
-	15, // 33: swipt.android.SwipletService.WatchServices:input_type -> swipt.android.WatchServicesRequest
-	17, // 34: swipt.android.SwipletService.InspectSwiplet:input_type -> swipt.android.DeploySwipletRequest
-	17, // 35: swipt.android.SwipletService.DeploySwiplet:input_type -> swipt.android.DeploySwipletRequest
-	19, // 36: swipt.android.SwipletService.RemoveSwiplet:input_type -> swipt.android.RemoveSwipletRequest
-	21, // 37: swipt.android.SwipletService.GetSwipletIcon:input_type -> swipt.android.GetSwipletIconRequest
-	23, // 38: swipt.android.SwipletService.GetSwipletInterface:input_type -> swipt.android.GetSwipletInterfaceRequest
-	25, // 39: swipt.android.SwipletService.ReadSwipletFile:input_type -> swipt.android.ReadSwipletFileRequest
-	27, // 40: swipt.android.SwipletService.ExportSwiplet:input_type -> swipt.android.ExportSwipletRequest
-	29, // 41: swipt.android.SwipletService.GetSwipletDataSize:input_type -> swipt.android.GetSwipletDataSizeRequest
-	31, // 42: swipt.android.SwipletService.ClearSwipletData:input_type -> swipt.android.ClearSwipletDataRequest
-	32, // 43: swipt.android.SwipletService.FetchRepository:input_type -> swipt.android.FetchRepositoryRequest
-	34, // 44: swipt.android.SwipletService.DownloadSwiplet:input_type -> swipt.android.DownloadSwipletRequest
-	39, // 45: swipt.android.SwipletService.CheckCompatibility:input_type -> swipt.android.CheckCompatibilityRequest
-	10, // 46: swipt.android.SwipletService.WatchSwiplets:output_type -> swipt.android.ListSwipletsResponse
-	12, // 47: swipt.android.SwipletService.CallAction:output_type -> swipt.android.CallActionResponse
-	14, // 48: swipt.android.SwipletService.SetServiceEnabled:output_type -> swipt.android.SetServiceEnabledResponse
-	16, // 49: swipt.android.SwipletService.WatchServices:output_type -> swipt.android.WatchServicesResponse
-	20, // 50: swipt.android.SwipletService.InspectSwiplet:output_type -> swipt.android.InspectSwipletResponse
-	18, // 51: swipt.android.SwipletService.DeploySwiplet:output_type -> swipt.android.DeploySwipletResponse
-	47, // 52: swipt.android.SwipletService.RemoveSwiplet:output_type -> google.protobuf.Empty
-	22, // 53: swipt.android.SwipletService.GetSwipletIcon:output_type -> swipt.android.GetSwipletIconResponse
-	24, // 54: swipt.android.SwipletService.GetSwipletInterface:output_type -> swipt.android.GetSwipletInterfaceResponse
-	26, // 55: swipt.android.SwipletService.ReadSwipletFile:output_type -> swipt.android.ReadSwipletFileResponse
-	28, // 56: swipt.android.SwipletService.ExportSwiplet:output_type -> swipt.android.ExportSwipletResponse
-	30, // 57: swipt.android.SwipletService.GetSwipletDataSize:output_type -> swipt.android.GetSwipletDataSizeResponse
-	47, // 58: swipt.android.SwipletService.ClearSwipletData:output_type -> google.protobuf.Empty
-	33, // 59: swipt.android.SwipletService.FetchRepository:output_type -> swipt.android.FetchRepositoryResponse
-	35, // 60: swipt.android.SwipletService.DownloadSwiplet:output_type -> swipt.android.DownloadSwipletResponse
-	40, // 61: swipt.android.SwipletService.CheckCompatibility:output_type -> swipt.android.CheckCompatibilityResponse
-	46, // [46:62] is the sub-list for method output_type
-	30, // [30:46] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	32, // 22: swipt.android.CheckCompatibilityRequest.requirements:type_name -> swipt.android.Requirement
+	2,  // 23: swipt.android.CheckCompatibilityResponse.incompatibilities:type_name -> swipt.android.Incompatibility
+	39, // 24: swipt.android.SwipletService.WatchSwiplets:input_type -> google.protobuf.Empty
+	11, // 25: swipt.android.SwipletService.CallAction:input_type -> swipt.android.CallActionRequest
+	13, // 26: swipt.android.SwipletService.SetServiceEnabled:input_type -> swipt.android.SetServiceEnabledRequest
+	15, // 27: swipt.android.SwipletService.WatchServices:input_type -> swipt.android.WatchServicesRequest
+	17, // 28: swipt.android.SwipletService.InspectSwiplet:input_type -> swipt.android.DeploySwipletRequest
+	17, // 29: swipt.android.SwipletService.DeploySwiplet:input_type -> swipt.android.DeploySwipletRequest
+	19, // 30: swipt.android.SwipletService.RemoveSwiplet:input_type -> swipt.android.RemoveSwipletRequest
+	21, // 31: swipt.android.SwipletService.GetSwipletIcon:input_type -> swipt.android.GetSwipletIconRequest
+	23, // 32: swipt.android.SwipletService.GetSwipletInterface:input_type -> swipt.android.GetSwipletInterfaceRequest
+	25, // 33: swipt.android.SwipletService.ReadSwipletFile:input_type -> swipt.android.ReadSwipletFileRequest
+	27, // 34: swipt.android.SwipletService.ExportSwiplet:input_type -> swipt.android.ExportSwipletRequest
+	29, // 35: swipt.android.SwipletService.GetSwipletDataSize:input_type -> swipt.android.GetSwipletDataSizeRequest
+	31, // 36: swipt.android.SwipletService.ClearSwipletData:input_type -> swipt.android.ClearSwipletDataRequest
+	33, // 37: swipt.android.SwipletService.CheckCompatibility:input_type -> swipt.android.CheckCompatibilityRequest
+	10, // 38: swipt.android.SwipletService.WatchSwiplets:output_type -> swipt.android.ListSwipletsResponse
+	12, // 39: swipt.android.SwipletService.CallAction:output_type -> swipt.android.CallActionResponse
+	14, // 40: swipt.android.SwipletService.SetServiceEnabled:output_type -> swipt.android.SetServiceEnabledResponse
+	16, // 41: swipt.android.SwipletService.WatchServices:output_type -> swipt.android.WatchServicesResponse
+	20, // 42: swipt.android.SwipletService.InspectSwiplet:output_type -> swipt.android.InspectSwipletResponse
+	18, // 43: swipt.android.SwipletService.DeploySwiplet:output_type -> swipt.android.DeploySwipletResponse
+	39, // 44: swipt.android.SwipletService.RemoveSwiplet:output_type -> google.protobuf.Empty
+	22, // 45: swipt.android.SwipletService.GetSwipletIcon:output_type -> swipt.android.GetSwipletIconResponse
+	24, // 46: swipt.android.SwipletService.GetSwipletInterface:output_type -> swipt.android.GetSwipletInterfaceResponse
+	26, // 47: swipt.android.SwipletService.ReadSwipletFile:output_type -> swipt.android.ReadSwipletFileResponse
+	28, // 48: swipt.android.SwipletService.ExportSwiplet:output_type -> swipt.android.ExportSwipletResponse
+	30, // 49: swipt.android.SwipletService.GetSwipletDataSize:output_type -> swipt.android.GetSwipletDataSizeResponse
+	39, // 50: swipt.android.SwipletService.ClearSwipletData:output_type -> google.protobuf.Empty
+	34, // 51: swipt.android.SwipletService.CheckCompatibility:output_type -> swipt.android.CheckCompatibilityResponse
+	38, // [38:52] is the sub-list for method output_type
+	24, // [24:38] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_proto_swiplets_proto_init() }
@@ -2813,7 +2334,7 @@ func file_proto_swiplets_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_swiplets_proto_rawDesc), len(file_proto_swiplets_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   41,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

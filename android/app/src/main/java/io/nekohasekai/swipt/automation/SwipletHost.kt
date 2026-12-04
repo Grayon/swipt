@@ -13,13 +13,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import com.facebook.react.interfaces.fabric.ReactSurface
+import io.nekohasekai.libSwipt.SwipletInterface
 import io.nekohasekai.swipt.core.Core
-import io.nekohasekai.swipt.proto.GetSwipletInterfaceResponse
-import io.nekohasekai.swipt.proto.getSwipletInterfaceRequest
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
-class SwipletEntry(val swiplet: Swiplet, val source: GetSwipletInterfaceResponse) {
+class SwipletEntry(val swiplet: Swiplet, val source: SwipletInterface) {
     val id: String get() = swiplet.id
 
     override fun equals(other: Any?): Boolean = other is SwipletEntry && other.id == id && other.swiplet.installed == swiplet.installed
@@ -111,7 +110,7 @@ object SwipletHost {
                 interfaces = swiplets.filter(Swiplet::hasInterface).mapNotNull { swiplet ->
                     interfaces[swiplet.id]?.takeIf { it.swiplet.installed == swiplet.installed }?.let { SwipletEntry(swiplet, it.source) }
                         ?: try {
-                            SwipletEntry(swiplet, Core.swiplets.getSwipletInterface(getSwipletInterfaceRequest { swipletId = swiplet.id }))
+                            SwipletEntry(swiplet, Core.swipletInterface(swiplet.id))
                         } catch (e: Exception) {
                             Log.w(TAG, "read the interface of ${swiplet.id}", e)
                             null

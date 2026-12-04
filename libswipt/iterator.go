@@ -1,5 +1,3 @@
-//go:build !android
-
 package libSwipt
 
 import "github.com/sagernet/sing/common"
@@ -22,12 +20,6 @@ type SwipletActionIterator interface {
 	Next() *SwipletAction
 }
 
-type SwipletInfoIterator interface {
-	Len() int32
-	HasNext() bool
-	Next() *SwipletInfo
-}
-
 type RepositorySwipletIterator interface {
 	Len() int32
 	HasNext() bool
@@ -38,7 +30,6 @@ var (
 	_ StringIterator            = (*iterator[string])(nil)
 	_ LocalizedNameIterator     = (*iterator[*LocalizedName])(nil)
 	_ SwipletActionIterator     = (*iterator[*SwipletAction])(nil)
-	_ SwipletInfoIterator       = (*iterator[*SwipletInfo])(nil)
 	_ RepositorySwipletIterator = (*iterator[*RepositorySwiplet])(nil)
 )
 
@@ -65,20 +56,4 @@ func (i *iterator[T]) Next() T {
 	nextValue := i.values[0]
 	i.values = i.values[1:]
 	return nextValue
-}
-
-type abstractIterator[T any] interface {
-	Next() T
-	HasNext() bool
-}
-
-func iteratorToArray[T any](iterator abstractIterator[T]) []T {
-	if iterator == nil {
-		return nil
-	}
-	var values []T
-	for iterator.HasNext() {
-		values = append(values, iterator.Next())
-	}
-	return values
 }

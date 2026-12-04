@@ -101,9 +101,11 @@ internal fun AutoUnlockSetupScreen(onSaved: () -> Unit, navigationIcon: @Composa
         saving = true
         scope.launch {
             val saved = AutoUnlock.update {
-                unlockType = type.proto
-                unlockPasscode = if (type == AndroidUnlockType.None) "" else activeCredential
-                autoUnlock = true
+                it.copy(
+                    unlockType = type.code,
+                    unlockPasscode = if (type == AndroidUnlockType.None) "" else activeCredential,
+                    autoUnlock = true,
+                )
             }
             saving = false
             if (saved) onSaved()

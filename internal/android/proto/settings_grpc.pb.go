@@ -25,7 +25,6 @@ const (
 	SettingsService_ApplySetup_FullMethodName       = "/swipt.android.SettingsService/ApplySetup"
 	SettingsService_WatchSettings_FullMethodName    = "/swipt.android.SettingsService/WatchSettings"
 	SettingsService_WatchPublication_FullMethodName = "/swipt.android.SettingsService/WatchPublication"
-	SettingsService_LogInCloudflare_FullMethodName  = "/swipt.android.SettingsService/LogInCloudflare"
 	SettingsService_LogInTailscale_FullMethodName   = "/swipt.android.SettingsService/LogInTailscale"
 	SettingsService_LogOutTailscale_FullMethodName  = "/swipt.android.SettingsService/LogOutTailscale"
 )
@@ -39,7 +38,6 @@ type SettingsServiceClient interface {
 	ApplySetup(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	WatchSettings(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Settings], error)
 	WatchPublication(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[PublicationStatus], error)
-	LogInCloudflare(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogInCloudflareResponse], error)
 	LogInTailscale(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogInTailscaleResponse], error)
 	LogOutTailscale(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
@@ -120,28 +118,9 @@ func (c *settingsServiceClient) WatchPublication(ctx context.Context, in *emptyp
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type SettingsService_WatchPublicationClient = grpc.ServerStreamingClient[PublicationStatus]
 
-func (c *settingsServiceClient) LogInCloudflare(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogInCloudflareResponse], error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &SettingsService_ServiceDesc.Streams[2], SettingsService_LogInCloudflare_FullMethodName, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	x := &grpc.GenericClientStream[emptypb.Empty, LogInCloudflareResponse]{ClientStream: stream}
-	if err := x.ClientStream.SendMsg(in); err != nil {
-		return nil, err
-	}
-	if err := x.ClientStream.CloseSend(); err != nil {
-		return nil, err
-	}
-	return x, nil
-}
-
-// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
-type SettingsService_LogInCloudflareClient = grpc.ServerStreamingClient[LogInCloudflareResponse]
-
 func (c *settingsServiceClient) LogInTailscale(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogInTailscaleResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &SettingsService_ServiceDesc.Streams[3], SettingsService_LogInTailscale_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &SettingsService_ServiceDesc.Streams[2], SettingsService_LogInTailscale_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -177,7 +156,6 @@ type SettingsServiceServer interface {
 	ApplySetup(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	WatchSettings(*emptypb.Empty, grpc.ServerStreamingServer[Settings]) error
 	WatchPublication(*emptypb.Empty, grpc.ServerStreamingServer[PublicationStatus]) error
-	LogInCloudflare(*emptypb.Empty, grpc.ServerStreamingServer[LogInCloudflareResponse]) error
 	LogInTailscale(*emptypb.Empty, grpc.ServerStreamingServer[LogInTailscaleResponse]) error
 	LogOutTailscale(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	mustEmbedUnimplementedSettingsServiceServer()
@@ -204,9 +182,6 @@ func (UnimplementedSettingsServiceServer) WatchSettings(*emptypb.Empty, grpc.Ser
 }
 func (UnimplementedSettingsServiceServer) WatchPublication(*emptypb.Empty, grpc.ServerStreamingServer[PublicationStatus]) error {
 	return status.Error(codes.Unimplemented, "method WatchPublication not implemented")
-}
-func (UnimplementedSettingsServiceServer) LogInCloudflare(*emptypb.Empty, grpc.ServerStreamingServer[LogInCloudflareResponse]) error {
-	return status.Error(codes.Unimplemented, "method LogInCloudflare not implemented")
 }
 func (UnimplementedSettingsServiceServer) LogInTailscale(*emptypb.Empty, grpc.ServerStreamingServer[LogInTailscaleResponse]) error {
 	return status.Error(codes.Unimplemented, "method LogInTailscale not implemented")
@@ -311,17 +286,6 @@ func _SettingsService_WatchPublication_Handler(srv interface{}, stream grpc.Serv
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type SettingsService_WatchPublicationServer = grpc.ServerStreamingServer[PublicationStatus]
 
-func _SettingsService_LogInCloudflare_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(emptypb.Empty)
-	if err := stream.RecvMsg(m); err != nil {
-		return err
-	}
-	return srv.(SettingsServiceServer).LogInCloudflare(m, &grpc.GenericServerStream[emptypb.Empty, LogInCloudflareResponse]{ServerStream: stream})
-}
-
-// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
-type SettingsService_LogInCloudflareServer = grpc.ServerStreamingServer[LogInCloudflareResponse]
-
 func _SettingsService_LogInTailscale_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(emptypb.Empty)
 	if err := stream.RecvMsg(m); err != nil {
@@ -384,11 +348,6 @@ var SettingsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "WatchPublication",
 			Handler:       _SettingsService_WatchPublication_Handler,
-			ServerStreams: true,
-		},
-		{
-			StreamName:    "LogInCloudflare",
-			Handler:       _SettingsService_LogInCloudflare_Handler,
 			ServerStreams: true,
 		},
 		{

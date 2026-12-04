@@ -1042,8 +1042,7 @@ const file_proto_interface_proto_rawDesc = "" +
 	"ReleaseWeb\x12 .swipt.android.ReleaseWebRequest\x1a\x16.google.protobuf.Empty\x12T\n" +
 	"\vOpenWebFile\x12!.swipt.android.OpenWebFileRequest\x1a\".swipt.android.OpenWebFileResponse\x12i\n" +
 	"\x12OpenWebCompression\x12(.swipt.android.OpenWebCompressionRequest\x1a).swipt.android.OpenWebCompressionResponse\x12B\n" +
-	"\bWriteLog\x12\x1e.swipt.android.WriteLogRequest\x1a\x16.google.protobuf.EmptyBX\n" +
-	"\x1aio.nekohasekai.swipt.protoP\x01Z8github.com/swipt-automation/swipt/internal/android/protob\x06proto3"
+	"\bWriteLog\x12\x1e.swipt.android.WriteLogRequest\x1a\x16.google.protobuf.EmptyB:Z8github.com/swipt-automation/swipt/internal/android/protob\x06proto3"
 
 var (
 	file_proto_interface_proto_rawDescOnce sync.Once

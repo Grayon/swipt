@@ -275,14 +275,6 @@ func Download(ctx context.Context, link string, destination string, checksum str
 	return contents.Manifest.ID, nil
 }
 
-func Transfer(ctx context.Context, link string, checksum string, open func(total int64) (io.Writer, error)) error {
-	_, err := transfer(ctx, link, checksum, open)
-	if err != nil {
-		return E.Cause(err, "download ", link)
-	}
-	return nil
-}
-
 func transfer(ctx context.Context, link string, checksum string, open func(total int64) (io.Writer, error)) (int64, error) {
 	response, err := get(ctx, link, http.Header{})
 	if err != nil {

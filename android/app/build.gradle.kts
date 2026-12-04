@@ -1,4 +1,3 @@
-import com.google.protobuf.gradle.proto
 import java.io.ByteArrayInputStream
 import java.io.FileInputStream
 import java.util.Base64
@@ -15,7 +14,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
     id("com.facebook.react")
-    id("com.google.protobuf")
     id("com.diffplug.spotless")
 }
 
@@ -40,10 +38,6 @@ fun getProps(propName: String): String {
     }
     return ""
 }
-
-val grpcVersion = "1.85.1"
-val grpcKotlinVersion = "1.5.0"
-val protobufVersion = "4.36.2"
 
 val runtime = file("../../internal/automation/runtime")
 
@@ -129,33 +123,6 @@ android {
 
     sourceSets["main"].assets.srcDir("../../build/runtime/android")
     sourceSets["main"].res.srcDir("../../build/runtime/android-res")
-    sourceSets["main"].proto { srcDir("../../internal/android") }
-}
-
-protobuf {
-    protoc {
-        artifact = "com.google.protobuf:protoc:$protobufVersion"
-    }
-    plugins {
-        create("grpc") {
-            artifact = "io.grpc:protoc-gen-grpc-java:$grpcVersion"
-        }
-        create("grpckt") {
-            artifact = "io.grpc:protoc-gen-grpc-kotlin:$grpcKotlinVersion:jdk8@jar"
-        }
-    }
-    generateProtoTasks {
-        all().forEach { task ->
-            task.builtins {
-                create("java") { option("lite") }
-                create("kotlin") { option("lite") }
-            }
-            task.plugins {
-                create("grpc") { option("lite") }
-                create("grpckt") { option("lite") }
-            }
-        }
-    }
 }
 
 ksp {
@@ -242,11 +209,6 @@ dependencies {
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
-    implementation("io.grpc:grpc-okhttp:$grpcVersion")
-    implementation("io.grpc:grpc-protobuf-lite:$grpcVersion")
-    implementation("io.grpc:grpc-stub:$grpcVersion")
-    implementation("io.grpc:grpc-kotlin-stub:$grpcKotlinVersion")
-    implementation("com.google.protobuf:protobuf-kotlin-lite:$protobufVersion")
 }
 
 spotless {

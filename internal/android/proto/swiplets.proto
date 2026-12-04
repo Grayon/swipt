@@ -2,8 +2,6 @@ syntax = "proto3";
 
 package swipt.android;
 option go_package = "github.com/swipt-automation/swipt/internal/android/proto";
-option java_package = "io.nekohasekai.swipt.proto";
-option java_multiple_files = true;
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/struct.proto";
@@ -23,8 +21,6 @@ service SwipletService {
   rpc ExportSwiplet(ExportSwipletRequest) returns (stream ExportSwipletResponse);
   rpc GetSwipletDataSize(GetSwipletDataSizeRequest) returns (GetSwipletDataSizeResponse);
   rpc ClearSwipletData(ClearSwipletDataRequest) returns (google.protobuf.Empty);
-  rpc FetchRepository(FetchRepositoryRequest) returns (FetchRepositoryResponse);
-  rpc DownloadSwiplet(DownloadSwipletRequest) returns (stream DownloadSwipletResponse);
   rpc CheckCompatibility(CheckCompatibilityRequest) returns (CheckCompatibilityResponse);
 }
 
@@ -216,49 +212,6 @@ message GetSwipletDataSizeResponse {
 
 message ClearSwipletDataRequest {
   string swiplet_id = 1;
-}
-
-message FetchRepositoryRequest {
-  string url = 1;
-  string entity_tag = 2;
-}
-
-message FetchRepositoryResponse {
-  bool not_modified = 1;
-  string entity_tag = 2;
-  Repository repository = 3;
-}
-
-message DownloadSwipletRequest {
-  string url = 1;
-  string sha256 = 2;
-}
-
-message DownloadSwipletResponse {
-  int64 total = 1;
-  bytes chunk = 2;
-}
-
-message Repository {
-  string name = 1;
-  map<string, string> localized_names = 2;
-  SwipletIcon icon = 3;
-  bytes image = 4;
-  repeated RepositorySwiplet swiplets = 5;
-}
-
-message RepositorySwiplet {
-  string id = 1;
-  string title = 2;
-  map<string, string> localized_titles = 3;
-  string description = 4;
-  string version = 5;
-  int64 version_code = 6;
-  int64 minimum_api_level = 7;
-  string platform = 8;
-  SwipletIcon icon = 9;
-  string url = 10;
-  string sha256 = 11;
 }
 
 message Requirement {
