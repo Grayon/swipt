@@ -4,6 +4,7 @@ package core
 
 import (
 	"context"
+	"math"
 	"net"
 	"path/filepath"
 	"strconv"
@@ -27,11 +28,10 @@ import (
 )
 
 const (
-	swipletsFolder    = "Swiplets"
-	cachesFolder      = "Caches"
-	tailscaleFolder   = "Tailscale"
-	apiCloseGrace     = time.Second
-	keepaliveInterval = 30 * time.Second
+	swipletsFolder  = "Swiplets"
+	cachesFolder    = "Caches"
+	tailscaleFolder = "Tailscale"
+	apiCloseGrace   = time.Second
 )
 
 type Options struct {
@@ -122,7 +122,8 @@ func Start(options Options) (*Core, error) {
 		OnStatus:  c.settings.tailscaleStatus,
 		OnError:   c.settings.tailscaleFailed,
 	})
-	c.local = grpc.NewServer(grpc.KeepaliveParams(keepalive.ServerParameters{Time: keepaliveInterval}))
+	// google.golang.org/grpc/internal/transport uses time.Duration(math.MaxInt64) as its unexported infinity sentinel.
+	c.local = grpc.NewServer(grpc.KeepaliveParams(keepalive.ServerParameters{Time: math.MaxInt64}))
 	androidpb.RegisterSystemServiceServer(c.local, &systemService{Core: c})
 	androidpb.RegisterSettingsServiceServer(c.local, c.settings)
 	androidpb.RegisterSwipletServiceServer(c.local, &swipletService{Core: c})
