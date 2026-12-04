@@ -14,10 +14,12 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -185,10 +187,23 @@ type driverLine struct {
 
 type driverProcess struct {
 	first      chan driverLine
-	exited     chan error
+	done       chan struct{}
+	exitErr    error
 	lastResult json.RawMessage
 	stop       func()
-	stderr     io.Reader
+	forwardMu  sync.Mutex
+	stderrDst  io.Writer
+}
+
+func (p *driverProcess) forwardStderr(w io.Writer) {
+	p.forwardMu.Lock()
+	p.stderrDst = w
+	p.forwardMu.Unlock()
+}
+
+func (p *driverProcess) wait() error {
+	<-p.done
+	return p.exitErr
 }
 
 func startDriver(ctx context.Context, args []string, input any, onResult func(json.RawMessage)) (*driverProcess, error) {
@@ -213,6 +228,9 @@ func startDriver(ctx context.Context, args []string, input any, onResult func(js
 		return nil, err
 	}
 	if err = cmd.Start(); err != nil {
+		if runtime.GOOS == "linux" && errors.Is(err, os.ErrNotExist) {
+			return nil, E.New("swipt-driver requires glibc on Linux (", err.Error(), ")")
+		}
 		return nil, err
 	}
 
@@ -233,22 +251,18 @@ func startDriver(ctx context.Context, args []string, input any, onResult func(js
 			_, _ = stdinPipe.Write(append(encoded, '\n'))
 		}
 	}
-	stopCancel := func() bool { return true }
-	if ctx != nil {
-		if ctx.Err() != nil {
-			stop()
-		} else {
-			stopCancel = context.AfterFunc(ctx, stop)
-		}
-	}
+	stopCancel := context.AfterFunc(ctx, stop)
 
-	stderrForwardR, stderrForwardW := io.Pipe()
 	var logMu sync.Mutex
 	var logs string
 	stderrDone := make(chan struct{})
+	proc := &driverProcess{
+		first: make(chan driverLine, 1),
+		done:  make(chan struct{}),
+		stop:  stop,
+	}
 	go func() {
 		defer close(stderrDone)
-		defer stderrForwardW.Close()
 		buf := make([]byte, 4096)
 		for {
 			n, readErr := stderrPipe.Read(buf)
@@ -260,7 +274,12 @@ func startDriver(ctx context.Context, args []string, input any, onResult func(js
 					logs = logs[len(logs)-driverCrashLogLimit:]
 				}
 				logMu.Unlock()
-				_, _ = stderrForwardW.Write(buf[:n])
+				proc.forwardMu.Lock()
+				dst := proc.stderrDst
+				proc.forwardMu.Unlock()
+				if dst != nil {
+					_, _ = dst.Write(buf[:n])
+				}
 			}
 			if readErr != nil {
 				return
@@ -268,12 +287,6 @@ func startDriver(ctx context.Context, args []string, input any, onResult func(js
 		}
 	}()
 
-	proc := &driverProcess{
-		first:  make(chan driverLine, 1),
-		exited: make(chan error, 1),
-		stop:   stop,
-		stderr: stderrForwardR,
-	}
 	var firstOnce sync.Once
 	sendFirst := func(line driverLine) {
 		firstOnce.Do(func() {
@@ -322,37 +335,33 @@ func startDriver(ctx context.Context, args []string, input any, onResult func(js
 		wasStopped := stopped
 		stateMu.Unlock()
 
-		if last != nil && last.failure != nil {
-			proc.exited <- newDriverError(*last.failure)
-			return
-		}
-		if waitErr == nil || wasStopped {
-			proc.exited <- nil
-			return
-		}
-		logMu.Lock()
-		trimmed := strings.TrimSpace(logs)
-		logMu.Unlock()
-		exitDesc := waitErr.Error()
-		if exitErr, ok := errors.AsType[*exec.ExitError](waitErr); ok {
-			exitDesc = exitErr.String()
-			if code := exitErr.ExitCode(); code >= 0 {
-				exitDesc = jsonNumberString(code)
+		switch {
+		case last != nil && last.failure != nil:
+			proc.exitErr = newDriverError(*last.failure)
+		case ctx.Err() != nil:
+			proc.exitErr = ctx.Err()
+		case waitErr == nil || wasStopped:
+		default:
+			logMu.Lock()
+			trimmed := strings.TrimSpace(logs)
+			logMu.Unlock()
+			exitDesc := waitErr.Error()
+			if exitErr, ok := errors.AsType[*exec.ExitError](waitErr); ok {
+				exitDesc = exitErr.String()
+				if code := exitErr.ExitCode(); code >= 0 {
+					exitDesc = strconv.Itoa(code)
+				}
+			}
+			if trimmed != "" {
+				proc.exitErr = E.New("swipt-driver exited with ", exitDesc, ":\n", trimmed)
+			} else {
+				proc.exitErr = E.New("swipt-driver exited with ", exitDesc)
 			}
 		}
-		if trimmed != "" {
-			proc.exited <- E.New("swipt-driver exited with ", exitDesc, ":\n", trimmed)
-		} else {
-			proc.exited <- E.New("swipt-driver exited with ", exitDesc)
-		}
+		close(proc.done)
 	}()
 
 	return proc, nil
-}
-
-func jsonNumberString(n int) string {
-	b, _ := json.Marshal(n)
-	return string(b)
 }
 
 func runDriver[Result any](ctx context.Context, args []string, input any, onResult func(json.RawMessage)) (Result, error) {
@@ -361,10 +370,7 @@ func runDriver[Result any](ctx context.Context, args []string, input any, onResu
 	if err != nil {
 		return zero, err
 	}
-	go func() {
-		_, _ = io.Copy(io.Discard, proc.stderr)
-	}()
-	if err = <-proc.exited; err != nil {
+	if err = proc.wait(); err != nil {
 		return zero, err
 	}
 	if len(proc.lastResult) == 0 || string(proc.lastResult) == "null" {
@@ -375,11 +381,6 @@ func runDriver[Result any](ctx context.Context, args []string, input any, onResu
 		return zero, err
 	}
 	return out, nil
-}
-
-func runDriverVoid(ctx context.Context, args []string, input any) error {
-	_, err := runDriver[struct{}](ctx, args, input, nil)
-	return err
 }
 
 type iosDevice struct {
@@ -443,7 +444,7 @@ func serveDriverProcess(ctx context.Context, udid string, passcode *passcodeConf
 func (h *runningDriverHandle) waitServing(ctx context.Context, token string) (driverServingInfo, error) {
 	line, ok := <-h.proc.first
 	if !ok || !line.hasResult {
-		if exitErr := <-h.proc.exited; exitErr != nil {
+		if exitErr := h.proc.wait(); exitErr != nil {
 			return driverServingInfo{}, exitErr
 		}
 		if ctx.Err() != nil {
@@ -470,8 +471,7 @@ func (h *runningDriverHandle) waitServing(ctx context.Context, token string) (dr
 
 func (h *runningDriverHandle) stopAndWait() {
 	h.proc.stop()
-	_, _ = io.Copy(io.Discard, h.proc.stderr)
-	<-h.proc.exited
+	_ = h.proc.wait()
 }
 
 func listIOSDevices(ctx context.Context, virtual bool, onDevice func(iosDevice)) error {
@@ -497,8 +497,8 @@ func onIOSDevice[Result any](ctx context.Context, device iosDevice, subcommand s
 }
 
 func onIOSDeviceVoid(ctx context.Context, device iosDevice, subcommand string, args []string, input any) error {
-	fullArgs := append([]string{"device", subcommand, "-d", device.UDID}, args...)
-	return runDriverVoid(ctx, fullArgs, input)
+	_, err := onIOSDevice[struct{}](ctx, device, subcommand, args, input)
+	return err
 }
 
 func trustIOSDevice(ctx context.Context, device iosDevice) (iosDevice, error) {
@@ -545,20 +545,15 @@ func findIOSDevice(ctx context.Context, opts promptOptions, required bool, virtu
 			return iosDevice{}, err
 		}
 		if given != "" {
-			for _, dev := range devices {
-				if sameName(dev.UDID, given) {
-					return dev, nil
-				}
+			if dev := common.Find(devices, func(dev iosDevice) bool { return sameName(dev.UDID, given) }); dev.UDID != "" {
+				return dev, nil
 			}
 		}
 		matches := devices
 		if given != "" {
-			matches = nil
-			for _, dev := range devices {
-				if sameName(labelName(dev.Name), labelName(given)) {
-					matches = append(matches, dev)
-				}
-			}
+			matches = common.Filter(devices, func(dev iosDevice) bool {
+				return sameName(labelName(dev.Name), labelName(given))
+			})
 		}
 		if (given != "" || !required) && len(matches) == 1 {
 			return matches[0], nil
@@ -575,10 +570,9 @@ func findIOSDevice(ctx context.Context, opts promptOptions, required bool, virtu
 		default:
 			reason = tr("driver.ambiguousName", vars{"name": given})
 		}
-		lines := make([]string, len(devices))
-		for i, dev := range devices {
-			lines[i] = "  " + dev.Name + "  " + dev.UDID
-		}
+		lines := common.Map(devices, func(dev iosDevice) string {
+			return "  " + dev.Name + "  " + dev.UDID
+		})
 		return iosDevice{}, E.New(tr("driver.connectedDevices", vars{"reason": reason}), "\n", strings.Join(lines, "\n"))
 	}
 

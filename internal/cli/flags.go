@@ -15,11 +15,11 @@ func (p *passcodeFlags) bind(fs *pflag.FlagSet, help string, typeHelp string) {
 }
 
 func (p *passcodeFlags) hasPasscode() bool {
-	return p.flags != nil && p.flags.Changed("passcode")
+	return p.flags.Changed("passcode")
 }
 
 func (p *passcodeFlags) hasType() bool {
-	return p.flags != nil && p.flags.Changed("passcode-type")
+	return p.flags.Changed("passcode-type")
 }
 
 type setupFlags struct {

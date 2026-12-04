@@ -59,8 +59,5 @@ func encodeURIComponent(text string) string {
 }
 
 func withToken(rawURL string, token string) string {
-	if token == "" {
-		token = "TOKEN"
-	}
 	return strings.Replace(rawURL, "://", "://"+encodeURIComponent(token)+"@", 1)
 }

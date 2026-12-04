@@ -15,14 +15,12 @@ const inCheckout = fs.existsSync(path.join(checkoutRoot, "go.mod"));
 function resolveBinary() {
   if (inCheckout) {
     const built = path.join(checkoutRoot, "build", "driver", target, exe);
-    if (!fs.existsSync(built)) {
-      fs.mkdirSync(path.dirname(built), { recursive: true });
-      execFileSync("go", ["build", "-o", built, "./cmd/swipt"], {
-        cwd: checkoutRoot,
-        stdio: ["ignore", "ignore", "inherit"],
-        env: { ...process.env, CGO_ENABLED: "0" },
-      });
-    }
+    fs.mkdirSync(path.dirname(built), { recursive: true });
+    execFileSync("go", ["build", "-o", built, "./cmd/swipt"], {
+      cwd: checkoutRoot,
+      stdio: ["ignore", "ignore", "inherit"],
+      env: { ...process.env, CGO_ENABLED: "0" },
+    });
     return built;
   }
   const pkg = `@swipt/driver-${target}`;
@@ -46,21 +44,25 @@ function resolveBinary() {
 
 const nativeBin = resolveBinary();
 
-if (process.platform !== "win32" && !inCheckout && !process.versions.pnp) {
-  const temp = path.join(path.dirname(binFile), `.swipt-${process.pid}`);
+if (process.platform !== "win32" && !inCheckout && process.argv[1]) {
   try {
-    try {
-      fs.linkSync(nativeBin, temp);
-    } catch {
-      fs.copyFileSync(nativeBin, temp);
+    const entry = path.resolve(process.argv[1]);
+    if (
+      entry !== binFile &&
+      fs.lstatSync(entry).isSymbolicLink() &&
+      fs.realpathSync(entry) === binFile
+    ) {
+      const temp = path.join(path.dirname(entry), `.swipt-${process.pid}`);
+      try {
+        fs.symlinkSync(path.relative(path.dirname(entry), nativeBin), temp);
+        fs.renameSync(temp, entry);
+      } catch {
+        try {
+          fs.unlinkSync(temp);
+        } catch {}
+      }
     }
-    fs.chmodSync(temp, 0o755);
-    fs.renameSync(temp, binFile);
-  } catch {
-    try {
-      fs.unlinkSync(temp);
-    } catch {}
-  }
+  } catch {}
 }
 
 for (const signal of ["SIGINT", "SIGTERM"]) {

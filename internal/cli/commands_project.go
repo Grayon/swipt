@@ -3,13 +3,14 @@ package cli
 import (
 	"archive/zip"
 	"bufio"
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
-	"maps"
+	"io/fs"
 	"net/url"
 	"os"
 	"os/exec"
@@ -51,6 +52,256 @@ var (
 		return set
 	})
 )
+
+type orderedField struct {
+	key string
+	val any
+}
+
+type orderedObject []orderedField
+
+func (o orderedObject) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	buf.WriteByte('{')
+	for i, field := range o {
+		if i > 0 {
+			buf.WriteByte(',')
+		}
+		k, err := json.Marshal(field.key)
+		if err != nil {
+			return nil, err
+		}
+		v, err := json.Marshal(field.val)
+		if err != nil {
+			return nil, err
+		}
+		buf.Write(k)
+		buf.WriteByte(':')
+		buf.Write(v)
+	}
+	buf.WriteByte('}')
+	return buf.Bytes(), nil
+}
+
+func parseOrderedObject(data []byte) (orderedObject, error) {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	tok, err := dec.Token()
+	if err != nil || tok != json.Delim('{') {
+		return nil, E.New("expected JSON object")
+	}
+	var out orderedObject
+	for dec.More() {
+		keyTok, kErr := dec.Token()
+		if kErr != nil {
+			return nil, kErr
+		}
+		key, ok := keyTok.(string)
+		if !ok {
+			return nil, E.New("expected string key")
+		}
+		var raw json.RawMessage
+		if err = dec.Decode(&raw); err != nil {
+			return nil, err
+		}
+		out = append(out, orderedField{key: key, val: raw})
+	}
+	return out, nil
+}
+
+func expandGlobBraces(pattern string) []string {
+	inClass := false
+	depth := 0
+	openIdx := -1
+	var commas []int
+	for i := 0; i < len(pattern); i++ {
+		switch pattern[i] {
+		case '\\':
+			i++
+		case '[':
+			if depth == 0 {
+				inClass = true
+			}
+		case ']':
+			if depth == 0 {
+				inClass = false
+			}
+		case '{':
+			if !inClass {
+				if depth == 0 {
+					openIdx = i
+					commas = nil
+				}
+				depth++
+			}
+		case ',':
+			if !inClass && depth == 1 {
+				commas = append(commas, i)
+			}
+		case '}':
+			if !inClass && depth > 0 {
+				depth--
+				if depth == 0 && len(commas) > 0 {
+					prefix := pattern[:openIdx]
+					suffix := pattern[i+1:]
+					var out []string
+					start := openIdx + 1
+					for _, c := range append(commas, i) {
+						out = append(out, expandGlobBraces(prefix+pattern[start:c]+suffix)...)
+						start = c + 1
+					}
+					return out
+				}
+			}
+		}
+	}
+	return []string{pattern}
+}
+
+func compileWorkspaceGlob(pattern string) (*regexp.Regexp, int, bool, error) {
+	clean := strings.Trim(strings.TrimPrefix(filepath.ToSlash(pattern), "./"), "/")
+	if clean == "" || clean == "." {
+		re, err := regexp.Compile(`^\.$`)
+		return re, 0, false, err
+	}
+	rawSegs := strings.Split(clean, "/")
+	var segs []string
+	for _, s := range rawSegs {
+		if s == "" || s == "." {
+			continue
+		}
+		if s == "**" && len(segs) > 0 && segs[len(segs)-1] == "**" {
+			continue
+		}
+		segs = append(segs, s)
+	}
+	hasGlobstar := slices.Contains(segs, "**")
+	var expr strings.Builder
+	expr.WriteByte('^')
+	needSlash := false
+	for i, seg := range segs {
+		if seg == "**" {
+			switch {
+			case i == 0 && len(segs) == 1:
+				expr.WriteString(`.+`)
+			case i == 0:
+				expr.WriteString(`(?:.+/)?`)
+				needSlash = false
+			case i == len(segs)-1:
+				expr.WriteString(`(?:/.*)?`)
+				needSlash = false
+			default:
+				expr.WriteString(`/(?:.+/)?`)
+				needSlash = false
+			}
+			continue
+		}
+		if needSlash {
+			expr.WriteByte('/')
+		}
+		needSlash = true
+		for j := 0; j < len(seg); j++ {
+			switch seg[j] {
+			case '*':
+				expr.WriteString(`[^/]*`)
+			case '?':
+				expr.WriteString(`[^/]`)
+			case '[':
+				end := strings.IndexByte(seg[j+1:], ']')
+				if end < 0 {
+					expr.WriteString(`\[`)
+					continue
+				}
+				classBody := seg[j+1 : j+1+end]
+				if strings.HasPrefix(classBody, "!") {
+					classBody = "^" + classBody[1:]
+				}
+				expr.WriteByte('[')
+				expr.WriteString(classBody)
+				expr.WriteByte(']')
+				j += end + 1
+			case '\\':
+				if j+1 < len(seg) {
+					j++
+					expr.WriteString(regexp.QuoteMeta(string(seg[j])))
+				} else {
+					expr.WriteString(`\\`)
+				}
+			default:
+				expr.WriteString(regexp.QuoteMeta(string(seg[j])))
+			}
+		}
+	}
+	expr.WriteByte('$')
+	re, err := regexp.Compile(expr.String())
+	return re, len(segs), hasGlobstar, err
+}
+
+func matchWorkspaceDirectories(root string, pattern string) ([]string, error) {
+	expanded := expandGlobBraces(pattern)
+	type compiledGlob struct {
+		re          *regexp.Regexp
+		maxDepth    int
+		hasGlobstar bool
+	}
+	compiled := make([]compiledGlob, 0, len(expanded))
+	unbounded := false
+	maxBoundedDepth := 0
+	for _, pat := range expanded {
+		re, maxDepth, hasGlobstar, err := compileWorkspaceGlob(pat)
+		if err != nil {
+			return nil, err
+		}
+		compiled = append(compiled, compiledGlob{re: re, maxDepth: maxDepth, hasGlobstar: hasGlobstar})
+		if hasGlobstar {
+			unbounded = true
+		} else if maxDepth > maxBoundedDepth {
+			maxBoundedDepth = maxDepth
+		}
+	}
+	var matched []string
+	err := fs.WalkDir(os.DirFS(root), ".", func(rel string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			if rel == "." {
+				return walkErr
+			}
+			return fs.SkipDir
+		}
+		if !d.IsDir() {
+			if d.Type()&os.ModeSymlink != 0 {
+				if info, statErr := os.Stat(filepath.Join(root, filepath.FromSlash(rel))); statErr == nil && info.IsDir() {
+					for _, g := range compiled {
+						if g.re.MatchString(rel) {
+							matched = append(matched, filepath.FromSlash(rel))
+							break
+						}
+					}
+				}
+			}
+			return nil
+		}
+		if rel != "." && (d.Name() == ".git" || d.Name() == "node_modules") {
+			return fs.SkipDir
+		}
+		for _, g := range compiled {
+			if g.re.MatchString(rel) {
+				matched = append(matched, filepath.FromSlash(rel))
+				break
+			}
+		}
+		if rel != "." && !unbounded {
+			depth := strings.Count(rel, "/") + 1
+			if depth >= maxBoundedDepth {
+				return fs.SkipDir
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	slices.Sort(matched)
+	return slices.Compact(matched), nil
+}
 
 func swiptPackageVersionRange(sub string) string {
 	if checkout := checkoutDirectory(); checkout != "" {
@@ -116,59 +367,59 @@ func runProjectCreate(directory string, rawPlatforms string) error {
 
 	name := filepath.Base(root)
 	id := swipletIDOf(name)
-	iconMap := map[string]any{"color": "blue"}
-	platformsMap := make(map[string]any, len(platforms))
+	iconFields := orderedObject{{"color", "blue"}}
+	var platformFields orderedObject
 	for _, osName := range platforms {
 		if osName == "ios" {
-			iconMap["ios"] = "sparkles"
-			platformsMap["ios"] = map[string]any{"minimumVersion": api.MinimumIOSVersion}
+			iconFields = append(iconFields, orderedField{"ios", "sparkles"})
+			platformFields = append(platformFields, orderedField{"ios", orderedObject{{"minimumVersion", api.MinimumIOSVersion}}})
 		} else {
-			iconMap["android"] = "auto_awesome"
-			platformsMap["android"] = map[string]any{"minimumSDK": api.MinimumAndroidSDK}
+			iconFields = append(iconFields, orderedField{"android", "auto_awesome"})
+			platformFields = append(platformFields, orderedField{"android", orderedObject{{"minimumSDK", api.MinimumAndroidSDK}}})
 		}
 	}
-	devDeps := map[string]any{
-		"@swipt/api":     swiptPackageVersionRange("api"),
-		"@swipt/builder": swiptPackageVersionRange("builder"),
-		"@swipt/cli":     swiptPackageVersionRange("cli"),
-		"typescript":     "^7.0.2",
+	devDeps := orderedObject{
+		{"@swipt/api", swiptPackageVersionRange("api")},
+		{"@swipt/builder", swiptPackageVersionRange("builder")},
+		{"@swipt/cli", swiptPackageVersionRange("cli")},
+		{"typescript", "^7.0.2"},
 	}
 	for _, peer := range []string{"@expo/ui", "@types/react", "react"} {
 		if ver, ok := api.PeerDependencies[peer]; ok {
-			devDeps[peer] = ver
+			devDeps = append(devDeps, orderedField{peer, ver})
 		}
 	}
-	pkgJSON, err := marshalJSONString(map[string]any{
-		"name":    id,
-		"version": "0.1.0",
-		"private": true,
-		"swiplet": map[string]any{
-			"id":          id,
-			"name":        name,
-			"versionCode": 1,
-			"icon":        iconMap,
-			"platforms":   platformsMap,
-			"app":         "./src/App",
-			"extension":   "./src/extension",
-		},
-		"scripts":         map[string]any{"build": "swipt project build", "check": "tsc"},
-		"dependencies":    map[string]any{"zod": "^4.6.7"},
-		"devDependencies": devDeps,
+	pkgJSON, err := marshalJSONString(orderedObject{
+		{"name", id},
+		{"version", "0.1.0"},
+		{"private", true},
+		{"swiplet", orderedObject{
+			{"id", id},
+			{"name", name},
+			{"versionCode", 1},
+			{"icon", iconFields},
+			{"platforms", platformFields},
+			{"app", "./src/App"},
+			{"extension", "./src/extension"},
+		}},
+		{"scripts", orderedObject{{"build", "swipt project build"}, {"check", "tsc"}}},
+		{"dependencies", orderedObject{{"zod", "^4.6.7"}}},
+		{"devDependencies", devDeps},
 	}, "  ")
 	if err != nil {
 		return err
 	}
-	tsconfigJSON, err := marshalJSONString(map[string]any{
-		"compilerOptions": map[string]any{
-			"target":           "ES2022",
-			"module":           "ESNext",
-			"moduleResolution": "Bundler",
-			"jsx":              "react-jsx",
-			"lib":              []string{"ES2023", "DOM"},
-			"strict":           true,
-			"noEmit":           true,
-			"skipLibCheck":     true,
-		},
+	tsconfigJSON, err := marshalJSONString(orderedObject{
+		{"compilerOptions", orderedObject{
+			{"target", "ES2022"},
+			{"module", "ESNext"},
+			{"moduleResolution", "Bundler"},
+			{"jsx", "react-jsx"},
+			{"lib", []string{"ES2023", "DOM"}},
+			{"strict", true},
+			{"noEmit", true},
+			{"skipLibCheck", true},
+		}},
 	}, "  ")
 	if err != nil {
 		return err
@@ -259,7 +510,7 @@ func extractStringField(obj map[string]any, key string, fieldLabel string) (stri
 	return s, true, nil
 }
 
-func parseSourceIcon(raw any) (map[string]string, error) {
+func parseSourceIcon(raw any) (orderedObject, error) {
 	if raw == nil {
 		return nil, nil
 	}
@@ -268,17 +519,20 @@ func parseSourceIcon(raw any) (map[string]string, error) {
 		return nil, E.New(t("commands.project.source.invalidIcon"))
 	}
 	allowed := []string{"color", "symbolColor", "ios", "android"}
-	out := make(map[string]string, len(obj))
 	for k, v := range obj {
-		s, isStr := v.(string)
-		if !slices.Contains(allowed, k) || !isStr {
+		if _, isStr := v.(string); !isStr || !slices.Contains(allowed, k) {
 			return nil, E.New(t("commands.project.source.invalidIcon"))
 		}
-		out[k] = s
 	}
-	if androidSym, hasAndroid := out["android"]; hasAndroid {
+	if androidSym, hasAndroid := obj["android"].(string); hasAndroid {
 		if !materialIconsSet()[androidSym] {
 			return nil, E.New(tr("commands.project.source.invalidAndroidSymbol", vars{"symbol": quoteJSON(androidSym)}))
+		}
+	}
+	var out orderedObject
+	for _, k := range allowed {
+		if v, exists := obj[k]; exists {
+			out = append(out, orderedField{k, v})
 		}
 	}
 	return out, nil
@@ -383,17 +637,10 @@ func runProjectSource(root string, given []string) error {
 		}
 	} else {
 		for _, pattern := range workspaces {
-			matches, globErr := filepath.Glob(filepath.Join(root, filepath.FromSlash(pattern)))
+			relDirs, globErr := matchWorkspaceDirectories(root, pattern)
 			if globErr != nil {
 				return globErr
 			}
-			var relDirs []string
-			for _, m := range matches {
-				if rel, rErr := filepath.Rel(root, m); rErr == nil {
-					relDirs = append(relDirs, rel)
-				}
-			}
-			slices.Sort(relDirs)
 			for _, dir := range relDirs {
 				wsPkgPath := filepath.Join(root, dir, "package.json")
 				wsData, rErr := os.ReadFile(wsPkgPath)
@@ -431,7 +678,7 @@ func runProjectSource(root string, given []string) error {
 	type parsedArchive struct {
 		file     string
 		id       string
-		manifest map[string]any
+		manifest orderedObject
 		data     []byte
 	}
 	var orderedIDs []string
@@ -441,21 +688,21 @@ func runProjectSource(root string, given []string) error {
 		if rErr != nil {
 			return rErr
 		}
-		zr, zErr := zip.NewReader(strings.NewReader(string(data)), int64(len(data)))
+		zr, zErr := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 		if zErr != nil {
-			return E.New(f, ": ", zErr.Error())
+			return E.Cause(zErr, f)
 		}
 		var manifestBytes []byte
 		for _, zf := range zr.File {
 			if zf.Name == "manifest.json" {
 				rc, openErr := zf.Open()
 				if openErr != nil {
-					return E.New(f, ": ", openErr.Error())
+					return E.Cause(openErr, f)
 				}
 				manifestBytes, openErr = io.ReadAll(rc)
 				_ = rc.Close()
 				if openErr != nil {
-					return E.New(f, ": ", openErr.Error())
+					return E.Cause(openErr, f)
 				}
 				break
 			}
@@ -464,7 +711,8 @@ func runProjectSource(root string, given []string) error {
 			return E.New(f, " has no manifest.json")
 		}
 		var swManifest map[string]any
-		if json.Unmarshal(manifestBytes, &swManifest) != nil || swManifest == nil {
+		orderedManifest, ordErr := parseOrderedObject(manifestBytes)
+		if json.Unmarshal(manifestBytes, &swManifest) != nil || swManifest == nil || ordErr != nil {
 			return E.New(f, " has no valid swiplet id in its manifest")
 		}
 		id, ok := swManifest["id"].(string)
@@ -479,7 +727,7 @@ func runProjectSource(root string, given []string) error {
 			}))
 		}
 		orderedIDs = append(orderedIDs, id)
-		byID[id] = parsedArchive{file: f, id: id, manifest: swManifest, data: data}
+		byID[id] = parsedArchive{file: f, id: id, manifest: orderedManifest, data: data}
 	}
 
 	var imageName string
@@ -509,7 +757,7 @@ func runProjectSource(root string, given []string) error {
 		return err
 	}
 
-	entries := make([]map[string]any, len(orderedIDs))
+	entries := make([]orderedObject, len(orderedIDs))
 	for i, id := range orderedIDs {
 		arc := byID[id]
 		archiveName := id + ".swiplet"
@@ -517,11 +765,17 @@ func runProjectSource(root string, given []string) error {
 			return err
 		}
 		sum := sha256.Sum256(arc.data)
-		entry := make(map[string]any, len(arc.manifest)+3)
-		maps.Copy(entry, arc.manifest)
-		entry["url"] = located(archiveName)
-		entry["size"] = len(arc.data)
-		entry["sha256"] = hex.EncodeToString(sum[:])
+		var entry orderedObject
+		for _, field := range arc.manifest {
+			if field.key != "url" && field.key != "size" && field.key != "sha256" {
+				entry = append(entry, field)
+			}
+		}
+		entry = append(entry,
+			orderedField{"url", located(archiveName)},
+			orderedField{"size", len(arc.data)},
+			orderedField{"sha256", hex.EncodeToString(sum[:])},
+		)
 		entries[i] = entry
 	}
 	if hasImage {
@@ -530,20 +784,20 @@ func runProjectSource(root string, given []string) error {
 		}
 	}
 
-	indexObj := make(map[string]any)
+	var indexObj orderedObject
 	if name != "" {
-		indexObj["name"] = name
+		indexObj = append(indexObj, orderedField{"name", name})
 	}
 	if len(localizedNames) > 0 {
-		indexObj["localizedNames"] = localizedNames
+		indexObj = append(indexObj, orderedField{"localizedNames", localizedNames})
 	}
 	if icon != nil {
-		indexObj["icon"] = icon
+		indexObj = append(indexObj, orderedField{"icon", icon})
 	}
 	if hasImage {
-		indexObj["image"] = located(imageName)
+		indexObj = append(indexObj, orderedField{"image", located(imageName)})
 	}
-	indexObj["swiplets"] = entries
+	indexObj = append(indexObj, orderedField{"swiplets", entries})
 
 	outJSON, err := marshalJSONString(indexObj, "  ")
 	if err != nil {

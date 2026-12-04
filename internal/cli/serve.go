@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/url"
 	"os"
 	"path/filepath"
 	"sync"
 
+	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/swipt-automation/swipt/internal/atomicfile"
 
@@ -75,10 +75,7 @@ func checkRunningSwiptApps(ctx context.Context, dev iosDevice) ([]string, []stri
 	if err != nil {
 		return nil, nil, err
 	}
-	ids := make([]string, len(installed))
-	for i, app := range installed {
-		ids[i] = app.BundleIdentifier
-	}
+	ids := common.Map(installed, func(app swiptInstalledApp) string { return app.BundleIdentifier })
 	runningFlags := make([]bool, len(ids))
 	var wg sync.WaitGroup
 	var firstErr error
@@ -209,7 +206,6 @@ func resolveUnlockPasscode(ctx context.Context, pFlags passcodeFlags, promptOpts
 	}
 	if pc == nil {
 		if !interactive(promptOpts) {
-			_ = saveStoredPasscode(dev.UDID, nil)
 			return nil, nil
 		}
 		pc, err = askPasscode(ctx, "ios")
@@ -282,6 +278,7 @@ func driverCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			defer driven.stopAndWait()
 			ready, err := step(tr("serve.starting", vars{"device": dev.Name}), true, func(func(string)) (driverServingInfo, error) {
 				return driven.waitServing(c.Context(), token)
 			})
@@ -310,8 +307,8 @@ func driverCommand() *cobra.Command {
 			} else {
 				fmt.Fprintln(os.Stderr, t("serve.stopHint"))
 			}
-			_, _ = io.Copy(os.Stderr, driven.proc.stderr)
-			if err = <-driven.proc.exited; err != nil {
+			driven.proc.forwardStderr(os.Stderr)
+			if err = driven.proc.wait(); err != nil {
 				return err
 			}
 			return c.Context().Err()

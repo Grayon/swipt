@@ -9,7 +9,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"net/netip"
 	"net/url"
 	"slices"
 	"strconv"
@@ -30,31 +29,22 @@ const (
 	webSocketSubprotocol = "grpc-websockets"
 )
 
-var httpTransport = &http.Transport{
-	Proxy: func(req *http.Request) (*url.URL, error) {
-		host := req.URL.Hostname()
-		if strings.HasSuffix(strings.ToLower(host), ".local") {
-			return nil, nil
+func dialIPv4First(ctx context.Context, network string, addr string) (net.Conn, error) {
+	var dialer net.Dialer
+	host, port, err := net.SplitHostPort(addr)
+	if err == nil && net.ParseIP(host) == nil {
+		ips, lookupErr := net.DefaultResolver.LookupIP(ctx, "ip4", host)
+		if lookupErr == nil && len(ips) > 0 {
+			return dialer.DialContext(ctx, network, net.JoinHostPort(ips[0].String(), port))
 		}
-		if addr, err := netip.ParseAddr(host); err == nil && (addr.IsPrivate() || addr.IsLinkLocalUnicast()) {
-			return nil, nil
-		}
-		return http.ProxyFromEnvironment(req)
-	},
-	DialContext: func(ctx context.Context, network string, addr string) (net.Conn, error) {
-		var dialer net.Dialer
-		host, port, err := net.SplitHostPort(addr)
-		if err == nil && net.ParseIP(host) == nil {
-			ips, lookupErr := net.DefaultResolver.LookupIP(ctx, "ip4", host)
-			if lookupErr == nil && len(ips) > 0 {
-				return dialer.DialContext(ctx, network, net.JoinHostPort(ips[0].String(), port))
-			}
-		}
-		return dialer.DialContext(ctx, network, addr)
-	},
+	}
+	return dialer.DialContext(ctx, network, addr)
 }
 
-var sharedHTTPClient = &http.Client{Transport: httpTransport}
+var (
+	rpcHTTPClient    = &http.Client{Transport: &http.Transport{DialContext: dialIPv4First}}
+	sharedHTTPClient = &http.Client{Transport: &http.Transport{Proxy: http.ProxyFromEnvironment, DialContext: dialIPv4First}}
+)
 
 var httpStatusToRPC = map[int]int{
 	400: codeInternal,
@@ -263,7 +253,7 @@ func (c *clientConnection) invokeStream(ctx context.Context, methodPath string, 
 	for k, v := range c.requestHeaders() {
 		req.Header.Set(k, v)
 	}
-	resp, err := sharedHTTPClient.Do(req)
+	resp, err := rpcHTTPClient.Do(req)
 	if err != nil {
 		return wrapTransportError(ctx, err)
 	}
@@ -373,7 +363,7 @@ func invokeClientStream[Resp any, PResp interface {
 	wsBase := "ws" + strings.TrimPrefix(base, "http")
 	conn, _, err := websocket.Dial(ctx, wsBase+methodPath, &websocket.DialOptions{
 		Subprotocols: []string{webSocketSubprotocol},
-		HTTPClient:   sharedHTTPClient,
+		HTTPClient:   rpcHTTPClient,
 	})
 	if err != nil {
 		if ctx.Err() != nil {
@@ -414,6 +404,9 @@ func invokeClientStream[Resp any, PResp interface {
 			err = conn.Write(streamCtx, websocket.MessageBinary, []byte{1})
 		}
 		sendErrCh <- err
+		if err != nil {
+			conn.CloseNow()
+		}
 	}()
 
 	var reader frameStream

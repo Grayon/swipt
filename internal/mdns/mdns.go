@@ -15,7 +15,11 @@ import (
 	"golang.org/x/net/dns/dnsmessage"
 )
 
-const queryInterval = time.Second
+const (
+	initialQueryInterval = 300 * time.Millisecond
+	steadyQueryInterval  = time.Second
+	initialQueryTicks    = 4
+)
 
 type Service struct {
 	Instance  string
@@ -65,8 +69,9 @@ func Browse(ctx context.Context, serviceType string, found func(Service) bool) e
 	if err = b.transport.refresh(ctx); err != nil {
 		return err
 	}
-	ticker := time.NewTicker(queryInterval)
+	ticker := time.NewTicker(initialQueryInterval)
 	defer ticker.Stop()
+	ticks := 0
 	err = b.query(true)
 	for err == nil {
 		select {
@@ -81,6 +86,10 @@ func Browse(ctx context.Context, serviceType string, found func(Service) bool) e
 			_ = b.transport.refresh(ctx)
 			err = b.query(true)
 		case <-ticker.C:
+			ticks++
+			if ticks == initialQueryTicks {
+				ticker.Reset(steadyQueryInterval)
+			}
 			if pollLinks {
 				_ = b.transport.refresh(ctx)
 			}
@@ -105,7 +114,7 @@ func keyOf(it dnsmessage.Question) question {
 
 func (b *browser) questions() []dnsmessage.Question {
 	ask := func(name dnsmessage.Name, kind dnsmessage.Type) dnsmessage.Question {
-		return dnsmessage.Question{Name: name, Type: kind, Class: dnsmessage.ClassINET}
+		return dnsmessage.Question{Name: name, Type: kind, Class: dnsmessage.ClassINET | unicastResponse}
 	}
 	wanted := []dnsmessage.Question{ask(b.service, dnsmessage.TypePTR)}
 	for _, it := range b.instances {
@@ -254,8 +263,8 @@ func Resolve(ctx context.Context, host string) ([]netip.Addr, error) {
 	}
 	msg := &dnsmessage.Message{
 		Questions: []dnsmessage.Question{
-			{Name: target, Type: dnsmessage.TypeA, Class: dnsmessage.ClassINET},
-			{Name: target, Type: dnsmessage.TypeAAAA, Class: dnsmessage.ClassINET},
+			{Name: target, Type: dnsmessage.TypeA, Class: dnsmessage.ClassINET | unicastResponse},
+			{Name: target, Type: dnsmessage.TypeAAAA, Class: dnsmessage.ClassINET | unicastResponse},
 		},
 	}
 	send := func() {
@@ -264,7 +273,7 @@ func Resolve(ctx context.Context, host string) ([]netip.Addr, error) {
 		}
 	}
 	send()
-	ticker := time.NewTicker(300 * time.Millisecond)
+	ticker := time.NewTicker(initialQueryInterval)
 	defer ticker.Stop()
 	var found []netip.Addr
 	for {
@@ -295,7 +304,7 @@ func Resolve(ctx context.Context, host string) ([]netip.Addr, error) {
 					}
 				}
 			}
-			if slices.ContainsFunc(found, netip.Addr.Is4) {
+			if len(found) > 0 {
 				return found, nil
 			}
 		}

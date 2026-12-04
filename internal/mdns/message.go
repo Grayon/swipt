@@ -12,7 +12,10 @@ import (
 	"golang.org/x/net/dns/dnsmessage"
 )
 
-const cacheFlush = 1 << 15
+const (
+	cacheFlush      = 1 << 15
+	unicastResponse = 1 << 15
+)
 
 var root = dnsmessage.MustNewName(".")
 

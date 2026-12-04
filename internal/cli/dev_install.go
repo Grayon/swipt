@@ -37,6 +37,8 @@ func RunDevInstall(root string, rawArgs []string) int {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	stopSignal := context.AfterFunc(ctx, stop)
+	defer stopSignal()
 
 	var opts sideloadFlags
 	fs := pflag.NewFlagSet("install", pflag.ContinueOnError)

@@ -371,7 +371,7 @@ func (r *responder) answer(l link, query message, source netip.AddrPort) {
 	related := make(map[string]bool)
 	var answers []dnsmessage.Resource
 	for _, question := range query.questions {
-		if question.Class&^cacheFlush != dnsmessage.ClassINET && question.Class&^cacheFlush != dnsmessage.ClassANY {
+		if question.Class&^unicastResponse != dnsmessage.ClassINET && question.Class&^unicastResponse != dnsmessage.ClassANY {
 			continue
 		}
 		for index, record := range records {

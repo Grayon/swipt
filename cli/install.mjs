@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 
 const cliDir = fs.realpathSync(path.dirname(fileURLToPath(import.meta.url)));
 
-function isYarn() {
-  return /\byarn\//.test(process.env.npm_config_user_agent ?? "");
+function usesNodeShim() {
+  return /\b(?:yarn|pnpm)\//.test(process.env.npm_config_user_agent ?? "");
 }
 
 function resolveNativeBinary() {
@@ -30,7 +30,7 @@ function resolveNativeBinary() {
 
 if (
   process.platform !== "win32" &&
-  !isYarn() &&
+  !usesNodeShim() &&
   !fs.existsSync(path.join(cliDir, "..", "go.mod"))
 ) {
   const nativeBin = resolveNativeBinary();

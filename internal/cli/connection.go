@@ -125,12 +125,7 @@ func parseEndpointURL(text string) (parsedEndpoint, error) {
 	}
 	var token string
 	if parsed.User != nil {
-		rawUser := parsed.User.Username()
-		if decoded, decErr := url.PathUnescape(rawUser); decErr == nil {
-			token = decoded
-		} else {
-			token = rawUser
-		}
+		token = parsed.User.Username()
 	}
 	cleanPath := strings.TrimRight(parsed.EscapedPath(), "/")
 	return parsedEndpoint{
@@ -285,6 +280,9 @@ func stopDriver(ctx context.Context, rawURL string) error {
 	_, _ = io.Copy(io.Discard, conn)
 	if ctx.Err() != nil {
 		return ctx.Err()
+	}
+	if deadlineCtx.Err() != nil {
+		return notStopped()
 	}
 	return nil
 }

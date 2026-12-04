@@ -277,7 +277,8 @@ func printCLIError(err error, targetURL string, operation string) int {
 func Main() int {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	signal.Ignore(syscall.SIGPIPE)
+	stopSignal := context.AfterFunc(ctx, cancel)
+	defer stopSignal()
 
 	var targetURL string
 	ctx = withTargetTracker(ctx, &targetURL)
