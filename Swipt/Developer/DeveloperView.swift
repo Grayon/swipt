@@ -503,7 +503,7 @@ private struct CommandBlock: View {
     @State private var isCopied = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(spacing: 8) {
             Text(verbatim: display)
                 .font(.system(.footnote, design: .monospaced))
                 .textSelection(.enabled)
