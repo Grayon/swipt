@@ -127,6 +127,7 @@ func buildAndroidJSC(buildDirectory string, environment []string, t Target, webK
 		linkArgs := slices.Concat(
 			targetFlags,
 			[]string{
+				"--rtlib=compiler-rt", "--unwindlib=libunwind",
 				"-shared", "-fuse-ld=lld", "-s",
 				"-Wl,--no-undefined",
 				"-Wl,--build-id=none",
