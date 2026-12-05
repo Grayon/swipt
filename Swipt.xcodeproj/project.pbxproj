@@ -8,9 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		5C0000000000000000000201 /* LibSwipt.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000102 /* LibSwipt.xcframework */; };
-		5C0000000000000000000202 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000A02 /* GRDB */; };
+		5C0000000000000000000202 /* GRDB-dynamic in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000A02 /* GRDB-dynamic */; };
 		5C0000000000000000000203 /* Atomics in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000A04 /* Atomics */; };
 		5C0000000000000000000204 /* Perception in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000A06 /* Perception */; };
+		5C0000000000000000000205 /* LibSwipt.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000102 /* LibSwipt.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		5C0000000000000000000206 /* GRDB-dynamic in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000A02 /* GRDB-dynamic */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		5C0000000000000000000207 /* Autolinked in Embed Frameworks */ = {isa = PBXBuildFile; productRef = C7DF07ACFBB6A242C3561F57 /* Autolinked */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		5C0000000000000000000209 /* main.jsbundle in Resources */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000104 /* main.jsbundle */; };
 		5C0000000000000000000211 /* LibSwipt.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000102 /* LibSwipt.xcframework */; };
 		5C0000000000000000000212 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000A12 /* GRDB */; };
@@ -20,10 +23,25 @@
 		E607909C20CB8315345A1B6A /* ReactNativeHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = 13FCB96423C3DCD21CCCA838 /* ReactNativeHeaders */;};
 		6526CB368C2B58922CB3D462 /* ReactNativeDependenciesHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = 35275AB4768CC953FE98900B /* ReactNativeDependenciesHeaders */;};
 		37213526D23A4B98CCB63AA3 /* Autolinked in Frameworks */ = {isa = PBXBuildFile; productRef = C7DF07ACFBB6A242C3561F57 /* Autolinked */;};
-		99E8557F48A28A72FCBF23AA /* ReactCodegen in Frameworks */ = {isa = PBXBuildFile; productRef = B8620434D246F3C1579C16E9 /* ReactCodegen */;};
 		215493E59FD3EDA8ACC2523B /* ReactAppDependencyProvider in Frameworks */ = {isa = PBXBuildFile; productRef = 506AD430BABC05B5F2EF11B1 /* ReactAppDependencyProvider */;};
 		7B50D3CF05E387E0E739AF3C /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECD564CA09DD9F8B4A546CD0 /* ExpoModulesProvider.swift */;};
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5C0000000000000000000404 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				5C0000000000000000000205 /* LibSwipt.xcframework in Embed Frameworks */,
+				5C0000000000000000000206 /* GRDB-dynamic in Embed Frameworks */,
+				5C0000000000000000000207 /* Autolinked in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		5C0000000000000000000101 /* Swipt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Swipt.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -85,14 +103,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				5C0000000000000000000201 /* LibSwipt.xcframework in Frameworks */,
-				5C0000000000000000000202 /* GRDB in Frameworks */,
+				5C0000000000000000000202 /* GRDB-dynamic in Frameworks */,
 				5C0000000000000000000203 /* Atomics in Frameworks */,
 				5C0000000000000000000204 /* Perception in Frameworks */,
 				B8518CE5FDAB7DF459E6F68D /* ReactHeaders in Frameworks */,
 				E607909C20CB8315345A1B6A /* ReactNativeHeaders in Frameworks */,
 				6526CB368C2B58922CB3D462 /* ReactNativeDependenciesHeaders in Frameworks */,
 				37213526D23A4B98CCB63AA3 /* Autolinked in Frameworks */,
-				99E8557F48A28A72FCBF23AA /* ReactCodegen in Frameworks */,
 				215493E59FD3EDA8ACC2523B /* ReactAppDependencyProvider in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -159,6 +176,7 @@
 				EACA37646092C359F37F3D58 /* Build ExpoModulesJSI */,
 				5C0000000000000000000401 /* Sources */,
 				5C0000000000000000000402 /* Frameworks */,
+				5C0000000000000000000404 /* Embed Frameworks */,
 				11488A7061C8582F256B78D7 /* Embed React Native Flavored Frameworks */,
 				5C0000000000000000000403 /* Resources */,
 				A8C742A01B815A04A9F5F4B5 /* Generate Expo app.config */,
@@ -172,14 +190,13 @@
 			);
 			name = Swipt;
 			packageProductDependencies = (
-				5C0000000000000000000A02 /* GRDB */,
+				5C0000000000000000000A02 /* GRDB-dynamic */,
 				5C0000000000000000000A04 /* Atomics */,
 				5C0000000000000000000A06 /* Perception */,
 				498E50E31DE999B1E37B3BA3 /* ReactHeaders */,
 				13FCB96423C3DCD21CCCA838 /* ReactNativeHeaders */,
 				35275AB4768CC953FE98900B /* ReactNativeDependenciesHeaders */,
 				C7DF07ACFBB6A242C3561F57 /* Autolinked */,
-				B8620434D246F3C1579C16E9 /* ReactCodegen */,
 				506AD430BABC05B5F2EF11B1 /* ReactAppDependencyProvider */,
 			);
 			productName = Swipt;
@@ -402,6 +419,8 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				SWIPT_BUILD = 1;
+				SWIPT_VERSION = 0.1.0;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -458,6 +477,8 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				SWIPT_BUILD = 1;
+				SWIPT_VERSION = 0.1.0;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -470,7 +491,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(SWIPT_BUILD)";
 				DEVELOPMENT_TEAM = P8XK3KHB48;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -490,7 +511,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = "$(SWIPT_VERSION)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lresolv",
@@ -519,7 +540,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(SWIPT_BUILD)";
 				DEVELOPMENT_TEAM = P8XK3KHB48;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -539,7 +560,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = "$(SWIPT_VERSION)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lresolv",
@@ -569,7 +590,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Swipt/Swipt.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(SWIPT_BUILD)";
 				DEVELOPMENT_TEAM = P8XK3KHB48;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -591,7 +612,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = "$(SWIPT_VERSION)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lresolv",
@@ -619,7 +640,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Swipt/Swipt.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(SWIPT_BUILD)";
 				DEVELOPMENT_TEAM = P8XK3KHB48;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -641,7 +662,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = "$(SWIPT_VERSION)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lresolv",
@@ -721,10 +742,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		5C0000000000000000000A02 /* GRDB */ = {
+		5C0000000000000000000A02 /* GRDB-dynamic */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5C0000000000000000000A01 /* XCRemoteSwiftPackageReference "GRDB" */;
-			productName = GRDB;
+			productName = "GRDB-dynamic";
 		};
 		5C0000000000000000000A04 /* Atomics */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -755,7 +776,6 @@
 		13FCB96423C3DCD21CCCA838 /* ReactNativeHeaders */ = {isa = XCSwiftPackageProductDependency; package = 863A1402A50C477833EDD307 /* XCLocalSwiftPackageReference "build/xcframeworks" */; productName = ReactNativeHeaders;};
 		35275AB4768CC953FE98900B /* ReactNativeDependenciesHeaders */ = {isa = XCSwiftPackageProductDependency; package = 863A1402A50C477833EDD307 /* XCLocalSwiftPackageReference "build/xcframeworks" */; productName = ReactNativeDependenciesHeaders;};
 		C7DF07ACFBB6A242C3561F57 /* Autolinked */ = {isa = XCSwiftPackageProductDependency; package = 3A394E5107344B7A414D6CF6 /* XCLocalSwiftPackageReference "build/generated/autolinking" */; productName = Autolinked;};
-		B8620434D246F3C1579C16E9 /* ReactCodegen */ = {isa = XCSwiftPackageProductDependency; package = E2B7FB9E6BA3DE86AD9025E7 /* XCLocalSwiftPackageReference "build/generated/ios" */; productName = ReactCodegen;};
 		506AD430BABC05B5F2EF11B1 /* ReactAppDependencyProvider */ = {isa = XCSwiftPackageProductDependency; package = E2B7FB9E6BA3DE86AD9025E7 /* XCLocalSwiftPackageReference "build/generated/ios" */; productName = ReactAppDependencyProvider;};
 /* End XCSwiftPackageProductDependency section */
 /* Begin XCLocalSwiftPackageReference section */

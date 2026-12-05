@@ -575,6 +575,30 @@ func androidSwiptApp(ctx context.Context, dev androidDevice) (*iosApplication, e
 	}, nil
 }
 
+func pullAndroidInstalledAPKs(ctx context.Context, dev androidDevice, directory string) []string {
+	if !dev.authorized {
+		return nil
+	}
+	out, err := runAdbOnSerial(ctx, dev.serial, []string{"shell", "pm path " + swiptBundleID}, "", adbProbeTimeout)
+	if err != nil {
+		return nil
+	}
+	var pulled []string
+	index := 0
+	for raw := range strings.SplitSeq(strings.ReplaceAll(out, "\r\n", "\n"), "\n") {
+		remote, ok := strings.CutPrefix(strings.TrimSpace(raw), "package:")
+		if !ok || remote == "" {
+			continue
+		}
+		local := filepath.Join(directory, fmt.Sprintf("installed-%d.apk", index))
+		index++
+		if _, pErr := runAdbOnSerial(ctx, dev.serial, []string{"pull", remote, local}, "", 0); pErr == nil && isRegularFile(local) {
+			pulled = append(pulled, local)
+		}
+	}
+	return pulled
+}
+
 func installAndroidAPK(ctx context.Context, dev androidDevice, apk string, downgrade bool) error {
 	args := []string{"install", "-r"}
 	if downgrade {

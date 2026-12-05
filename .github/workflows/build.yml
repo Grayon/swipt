@@ -225,12 +225,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/CompilationCache
-          key: swift-ios-${{ steps.xcode.outputs.build }}-${{ hashFiles('Swipt/**', 'Swipt.xcodeproj/**', 'bun.lock', 'internal/automation/runtime/patches/**', 'internal/automation/runtime/modules/**', 'Frameworks/LibSwipt.xcframework/ios-arm64/LibSwipt.framework/Versions/A/Headers/**', 'Frameworks/LibSwipt.xcframework/ios-arm64/LibSwipt.framework/Versions/A/Modules/**') }}
+          key: swift-ios-${{ steps.xcode.outputs.build }}-${{ hashFiles('Swipt/**', 'Swipt.xcodeproj/**', 'bun.lock', 'internal/automation/runtime/patches/**', 'internal/automation/runtime/modules/**', 'Frameworks/LibSwipt.xcframework/ios-arm64/LibSwipt.framework/Headers/**', 'Frameworks/LibSwipt.xcframework/ios-arm64/LibSwipt.framework/Modules/**') }}
           restore-keys: swift-ios-${{ steps.xcode.outputs.build }}-
       - name: Build
         run: make archive_ios_ipa altstore_icon
         env:
-          XCODEBUILD_FLAGS: -clonedSourcePackagesDirPath ${{ runner.temp }}/SourcePackages MARKETING_VERSION=${{ needs.calculate_version.outputs.version }} CURRENT_PROJECT_VERSION=${{ needs.calculate_version.outputs.build_number }} COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=${{ runner.temp }}/CompilationCache COMPILATION_CACHE_LIMIT_SIZE=2G
+          XCODEBUILD_FLAGS: -clonedSourcePackagesDirPath ${{ runner.temp }}/SourcePackages SWIPT_VERSION=${{ needs.calculate_version.outputs.version }} SWIPT_BUILD=${{ needs.calculate_version.outputs.build_number }} COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=${{ runner.temp }}/CompilationCache COMPILATION_CACHE_LIMIT_SIZE=2G
       - name: Package dSYMs
         run: ditto -c -k --keepParent build/Swipt-iOS.xcarchive/dSYMs build/Swipt-iOS.dSYMs.zip
       - name: Write metadata
@@ -304,8 +304,9 @@ jobs:
         with:
           path: |-
             build/downloads
+            build/jsc
             build/native
-          key: android-library-dependencies-${{ hashFiles('internal/cmd/toolchain/**') }}
+          key: android-library-dependencies-${{ hashFiles('internal/cmd/toolchain/**', 'internal/jsc/jsc_webkit.cpp', 'internal/jsc/jsc_thread.h') }}
           restore-keys: android-library-dependencies-
       - name: Setup LLVM
         if: steps.library.outputs.cache-hit != 'true'
@@ -780,10 +781,9 @@ jobs:
             echo "$TAG already exists" >&2
             exit 1
           fi
-          unzip -q build/Swipt.ipa -d build/stable
+          unzip -q build/Swipt.ipa Payload/Swipt.app/Info.plist -d build/stable
           plutil -replace SwiptChannel -string stable build/stable/Payload/Swipt.app/Info.plist
-          rm build/Swipt.ipa
-          (cd build/stable && zip -qry ../Swipt.ipa Payload)
+          (cd build/stable && zip -q ../Swipt.ipa Payload/Swipt.app/Info.plist)
           go run ./internal/cmd/build_altstore_source -tag "$TAG"
           ASSETS=(build/Swipt.ipa build/Swipt-iOS.dSYMs.zip build/metadata.json build/icon.png build/altstore/altstore.json)
           if [ -f build/Swipt.apk ]; then

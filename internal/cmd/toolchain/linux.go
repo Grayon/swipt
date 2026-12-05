@@ -33,10 +33,11 @@ var linuxSysroot = map[string][]download{
 var gccPackages = []string{"libgcc-13-dev_", "libstdc++-13-dev_", "libgcc-s1_"}
 
 func linuxEnvironment(buildDirectory string, t Target) []string {
-	return crossEnvironment(buildDirectory, llvmEnvironment(), t, "--target="+linuxTriples[t.Arch], "--sysroot="+linuxSysrootFor(buildDirectory, t))
+	env, _, _ := crossEnvironment(buildDirectory, llvmEnvironment(), t, true, "--target="+linuxTriples[t.Arch], "--sysroot="+linuxSysrootFor(buildDirectory, t))
+	return env
 }
 
-func crossEnvironment(buildDirectory string, environment []string, t Target, targetFlags ...string) []string {
+func crossEnvironment(buildDirectory string, environment []string, t Target, linkWebKit bool, targetFlags ...string) ([]string, string, string) {
 	var (
 		webKitDirectory string
 		sources         sources
@@ -75,13 +76,17 @@ func crossEnvironment(buildDirectory string, environment []string, t Target, tar
 		libs.Wait()
 	})
 	clang := strings.Join(append([]string{"clang"}, targetFlags...), " ")
+	ldflags := "-fuse-ld=lld -L" + native
+	if linkWebKit {
+		ldflags += " -L" + filepath.Join(webKitDirectory, "lib")
+	}
 	return append(environment,
 		"CC="+clang,
 		"CXX="+strings.Replace(clang, "clang", "clang++", 1),
 		"CGO_CFLAGS=-O2 -I"+filepath.Join(webKitDirectory, "include")+" -I"+filepath.Join(sources.zstd, "lib")+" -I"+sources.sqlite,
 		"CGO_CXXFLAGS=-I"+filepath.Join(webKitDirectory, "include")+" -I"+filepath.Join(webKitDirectory, "include/JavaScriptCore"),
-		"CGO_LDFLAGS=-fuse-ld=lld -L"+filepath.Join(webKitDirectory, "lib")+" -L"+native,
-	)
+		"CGO_LDFLAGS="+ldflags,
+	), webKitDirectory, native
 }
 
 func linuxSysrootFor(buildDirectory string, t Target) string {

@@ -1,4 +1,4 @@
-//go:build cgo && !darwin
+//go:build cgo && !darwin && !android
 
 #include "cmakeconfig.h"
 #include "jsc_thread.h"

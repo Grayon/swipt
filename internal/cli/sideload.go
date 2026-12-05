@@ -12,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"net/http"
 	"os"
 	"os/exec"
@@ -47,7 +46,10 @@ var (
 	identityLineRegex    = regexp.MustCompile(`\) ([0-9A-F]{40}) "Apple Development: `)
 	certBlockRegex       = regexp.MustCompile(`SHA-1 hash: ([0-9A-F]{40})[\s\S]*?(-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----)`)
 	cachedAppDirRegex    = regexp.MustCompile(`^Swipt-\d+$`)
+	cachedIPARegex       = regexp.MustCompile(`^Swipt-\d+\.ipa$`)
+	cachedAPKRegex       = regexp.MustCompile(`^Swipt-\d+\.apk$`)
 	cachedCleanupRegex   = regexp.MustCompile(`^Swipt-\d+(\.ipa|\.download)?$`)
+	cachedAPKCleanup     = regexp.MustCompile(`^Swipt-\d+\.apk(\.download)?$`)
 	diskImageEntryRegex  = regexp.MustCompile(`^Payload/[^/]+\.app/DeveloperDiskImage/(.+)$`)
 	noAccountsRegex      = regexp.MustCompile(`No Accounts?\b`)
 	certFailedRegex      = regexp.MustCompile(`(?i)signing certificate|certificateType`)
@@ -349,39 +351,6 @@ func progressText(received int64, total int64) string {
 	return mb(received) + " MB"
 }
 
-func downloadGitHubFile(ctx context.Context, assetURL string, dstFile string, update func(string)) error {
-	resp, err := githubRequest(ctx, assetURL, "application/octet-stream", "")
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	total, _ := strconv.ParseInt(resp.Header.Get("Content-Length"), 10, 64)
-	out, err := os.Create(dstFile)
-	if err != nil {
-		return err
-	}
-	defer out.Close()
-	buf := make([]byte, 64*1024)
-	var received int64
-	for {
-		n, readErr := resp.Body.Read(buf)
-		if n > 0 {
-			if _, wErr := out.Write(buf[:n]); wErr != nil {
-				return wErr
-			}
-			received += int64(n)
-			update(progressText(received, total))
-		}
-		if errors.Is(readErr, io.EOF) {
-			break
-		}
-		if readErr != nil {
-			return readErr
-		}
-	}
-	return out.Close()
-}
-
 func downloadGitHubRange(ctx context.Context, assetURL string, start int64, end int64, received func(int)) ([]byte, error) {
 	resp, err := githubRequest(ctx, assetURL, "application/octet-stream", fmt.Sprintf("bytes=%d-%d", start, end-1))
 	if err != nil {
@@ -418,49 +387,11 @@ func downloadGitHubRange(ctx context.Context, assetURL string, start int64, end 
 	return data, nil
 }
 
-func copyDirRecursive(src string, dst string) error {
-	if runtime.GOOS == "darwin" {
-		if exec.Command("cp", "-cR", src, dst).Run() == nil {
-			return nil
-		}
-		_ = os.RemoveAll(dst)
-	}
-	return filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, err := filepath.Rel(src, p)
-		if err != nil {
-			return err
-		}
-		target := filepath.Join(dst, rel)
-		info, err := d.Info()
-		if err != nil {
-			return err
-		}
-		if d.Type()&os.ModeSymlink != 0 {
-			link, lErr := os.Readlink(p)
-			if lErr != nil {
-				return lErr
-			}
-			return os.Symlink(link, target)
-		}
-		if d.IsDir() {
-			return os.MkdirAll(target, info.Mode().Perm()|0o700)
-		}
-		data, rErr := os.ReadFile(p)
-		if rErr != nil {
-			return rErr
-		}
-		return os.WriteFile(target, data, info.Mode().Perm())
-	})
-}
-
 func unpackCachedIPA(cached string, directory string) (string, error) {
-	payload := filepath.Join(directory, "Payload")
-	if err := copyDirRecursive(filepath.Join(cached, "Payload"), payload); err != nil {
+	if err := extractZipArchive(cached, directory); err != nil {
 		return "", err
 	}
+	payload := filepath.Join(directory, "Payload")
 	entries, err := os.ReadDir(payload)
 	if err != nil {
 		return "", err
@@ -1425,19 +1356,22 @@ func findInstalledTarget(ctx context.Context, opts promptOptions, checkSupport b
 
 func downloadCachedIPA(ctx context.Context, release resolvedRelease) (string, error) {
 	dir := sideloadDownloadsDir()
-	name := fmt.Sprintf("Swipt-%d", release.asset.ID)
+	name := fmt.Sprintf("Swipt-%d.ipa", release.asset.ID)
 	target := filepath.Join(dir, name)
-	if info, err := os.Stat(target); err == nil && info.IsDir() {
+	if isRegularFile(target) {
 		return target, nil
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	var previous []string
+	var donorZips []string
+	var previousDirs []string
 	if entries, err := os.ReadDir(dir); err == nil {
 		for _, e := range entries {
-			if cachedAppDirRegex.MatchString(e.Name()) {
-				previous = append(previous, filepath.Join(dir, e.Name()))
+			if cachedIPARegex.MatchString(e.Name()) {
+				donorZips = append(donorZips, filepath.Join(dir, e.Name()))
+			} else if cachedAppDirRegex.MatchString(e.Name()) && e.IsDir() {
+				previousDirs = append(previousDirs, filepath.Join(dir, e.Name()))
 			}
 		}
 	}
@@ -1450,7 +1384,7 @@ func downloadCachedIPA(ctx context.Context, release resolvedRelease) (string, er
 		"build":   release.build,
 		"release": release.tag,
 	}), false, func(update func(string)) error {
-		return extractRemoteZip(
+		return downloadRemoteZip(
 			remoteZipReader{
 				size: release.asset.Size,
 				read: func(start int64, end int64, received func(int)) ([]byte, error) {
@@ -1458,12 +1392,13 @@ func downloadCachedIPA(ctx context.Context, release resolvedRelease) (string, er
 				},
 			},
 			partial,
+			donorZips,
 			func(entry string) []string {
 				var cands []string
 				if m := diskImageEntryRegex.FindStringSubmatch(entry); m != nil && diskImgDir != "" {
 					cands = append(cands, filepath.Join(diskImgDir, filepath.FromSlash(m[1])))
 				}
-				for _, prev := range previous {
+				for _, prev := range previousDirs {
 					cands = append(cands, filepath.Join(prev, filepath.FromSlash(entry)))
 				}
 				return cands
@@ -1473,6 +1408,7 @@ func downloadCachedIPA(ctx context.Context, release resolvedRelease) (string, er
 			},
 		)
 	}); err != nil {
+		_ = os.RemoveAll(partial)
 		return "", err
 	}
 	if err := os.Rename(partial, target); err != nil {
@@ -1488,7 +1424,7 @@ func downloadCachedIPA(ctx context.Context, release resolvedRelease) (string, er
 	return target, nil
 }
 
-func downloadCachedAPK(ctx context.Context, release resolvedRelease) (string, error) {
+func downloadCachedAPK(ctx context.Context, release resolvedRelease, dev androidDevice, hasInstalled bool) (string, error) {
 	dir := sideloadDownloadsDir()
 	name := fmt.Sprintf("Swipt-%d.apk", release.asset.ID)
 	target := filepath.Join(dir, name)
@@ -1498,14 +1434,43 @@ func downloadCachedAPK(ctx context.Context, release resolvedRelease) (string, er
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
+	var donorZips []string
+	if entries, err := os.ReadDir(dir); err == nil {
+		for _, e := range entries {
+			if cachedAPKRegex.MatchString(e.Name()) && !e.IsDir() {
+				donorZips = append(donorZips, filepath.Join(dir, e.Name()))
+			}
+		}
+	}
+	if len(donorZips) == 0 && hasInstalled {
+		if tempDir, tErr := os.MkdirTemp("", "swipt-apk-donor-"); tErr == nil {
+			defer os.RemoveAll(tempDir)
+			donorZips = pullAndroidInstalledAPKs(ctx, dev, tempDir)
+		}
+	}
 	partial := target + ".download"
+	_ = os.Remove(partial)
 	if err := stepVoid(tr("sideload.downloading", vars{
 		"version": release.version,
 		"build":   release.build,
 		"release": release.tag,
 	}), false, func(update func(string)) error {
-		return downloadGitHubFile(ctx, release.asset.URL, partial, update)
+		return downloadRemoteZip(
+			remoteZipReader{
+				size: release.asset.Size,
+				read: func(start int64, end int64, received func(int)) ([]byte, error) {
+					return downloadGitHubRange(ctx, release.asset.BrowserDownloadURL, start, end, received)
+				},
+			},
+			partial,
+			donorZips,
+			nil,
+			func(received int64, total int64) {
+				update(progressText(received, total))
+			},
+		)
 	}); err != nil {
+		_ = os.Remove(partial)
 		return "", err
 	}
 	if err := os.Rename(partial, target); err != nil {
@@ -1513,7 +1478,7 @@ func downloadCachedAPK(ctx context.Context, release resolvedRelease) (string, er
 	}
 	if entries, err := os.ReadDir(dir); err == nil {
 		for _, e := range entries {
-			if e.Name() != name && strings.HasSuffix(e.Name(), ".apk") {
+			if e.Name() != name && cachedAPKCleanup.MatchString(e.Name()) {
 				_ = os.Remove(filepath.Join(dir, e.Name()))
 			}
 		}
@@ -2113,7 +2078,7 @@ func deployAndroidSideload(ctx context.Context, opts *sideloadFlags, promptOpts 
 			return configureAndOpenAndroid(ctx, opts.setup, dev, passcode)
 		}
 	}
-	apk, err := downloadCachedAPK(ctx, release)
+	apk, err := downloadCachedAPK(ctx, release, dev, current != nil)
 	if err != nil {
 		return err
 	}

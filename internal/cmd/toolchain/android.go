@@ -2,16 +2,24 @@ package toolchain
 
 import (
 	"archive/zip"
+	"crypto/sha256"
+	"encoding/hex"
 	"log"
 	"os"
 	"os/exec"
 	"path"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
 
 var androidTriples = map[string]string{"arm64": "aarch64-linux-android"}
+
+const (
+	androidJSCName          = "libswipt-jsc.so"
+	androidJSCVersionScript = "{\n\tglobal:\n\t\tJS*;\n\t\tkJS*;\n\t\tjsc_*;\n\tlocal:\n\t\t*;\n};\n"
+)
 
 // The NDK that Bun's WebKit is built for Android with, and the NDK's runtimes
 // that the host clang is given in place of its own (oven-sh/WebKit d6375c72,
@@ -23,9 +31,138 @@ var (
 )
 
 func androidEnvironment(buildDirectory string, t Target) []string {
+	env, jscDir := androidToolchain(buildDirectory, t)
+	for i, v := range env {
+		if after, ok := strings.CutPrefix(v, "CGO_LDFLAGS="); ok {
+			env[i] = "CGO_LDFLAGS=" + after + " -L" + jscDir
+		}
+	}
+	return env
+}
+
+func AndroidJSC(buildDirectory string, t Target) string {
+	_, jscDir := androidToolchain(buildDirectory, t)
+	return filepath.Join(jscDir, androidJSCName)
+}
+
+func androidToolchain(buildDirectory string, t Target) ([]string, string) {
 	environment := llvmEnvironment()
 	sysroot, resourceDirectory := androidSysroot(buildDirectory, environment, t)
-	return crossEnvironment(buildDirectory, environment, t, "--target="+androidTriples[t.Arch]+strconv.Itoa(androidAPILevel), "--sysroot="+sysroot, "-resource-dir="+resourceDirectory)
+	targetFlags := []string{"--target=" + androidTriples[t.Arch] + strconv.Itoa(androidAPILevel), "--sysroot=" + sysroot, "-resource-dir=" + resourceDirectory}
+	crossEnv, webKitDirectory, native := crossEnvironment(buildDirectory, environment, t, false, targetFlags...)
+	jscDir := buildAndroidJSC(buildDirectory, environment, t, webKitDirectory, native, targetFlags)
+	return crossEnv, jscDir
+}
+
+func buildAndroidJSC(buildDirectory string, environment []string, t Target, webKitDirectory string, native string, targetFlags []string) string {
+	wrapperCpp := filepath.Join("internal", "jsc", "jsc_webkit.cpp")
+	wrapperHeader := filepath.Join("internal", "jsc", "jsc_thread.h")
+	linkLibs := []string{
+		"-lJavaScriptCore", "-lWTF", "-lbmalloc", "-lmimalloc",
+		"-licui18n", "-licuuc", "-licudata", "-static-libstdc++",
+		"-llog", "-lm", "-ldl",
+	}
+	keyInputs := slices.Concat([]string{webKit[t].sha256, mimalloc.sha256, fileDigest(wrapperCpp), fileDigest(wrapperHeader), androidJSCVersionScript}, linkLibs)
+	for _, flag := range targetFlags {
+		keyInputs = append(keyInputs, strings.ReplaceAll(flag, buildDirectory, ""))
+	}
+	return prepare(filepath.Join(buildDirectory, "jsc", t.String()), digest(keyInputs...), func(partial string) {
+		jscArchive := filepath.Join(webKitDirectory, "lib", "libJavaScriptCore.a")
+		arPath := lookPath(environment, "llvm-ar")
+		commandEnv := append(os.Environ(), environment...)
+
+		listCmd := exec.Command(arPath, "t", jscArchive)
+		listCmd.Env = commandEnv
+		membersOut, err := listCmd.Output()
+		if err != nil {
+			log.Fatal("llvm-ar t ", jscArchive, ": ", err)
+		}
+		var apiMembers []string
+		for member := range strings.SplitSeq(string(membersOut), "\n") {
+			member = strings.TrimSpace(member)
+			if strings.HasPrefix(member, "UnifiedSource-API-") && strings.HasSuffix(member, ".o") {
+				apiMembers = append(apiMembers, member)
+			}
+		}
+		slices.Sort(apiMembers)
+		if len(apiMembers) == 0 {
+			log.Fatal(jscArchive, ": no UnifiedSource-API-*.o members")
+		}
+		extractCmd := exec.Command(arPath, append([]string{"x", jscArchive}, apiMembers...)...)
+		extractCmd.Dir = partial
+		extractCmd.Env = commandEnv
+		run(extractCmd)
+
+		clangxx := lookPath(environment, "clang++")
+		wrapperObj := filepath.Join(partial, "jsc_webkit.o")
+		compileArgs := slices.Concat(targetFlags, []string{
+			"-c", "-O2", "-fPIC", "-ffunction-sections", "-fdata-sections",
+			"-std=c++23", "-fno-exceptions", "-fno-rtti", "-DNDEBUG",
+			"-DJS_NO_EXPORT",
+			"-DSTATICALLY_LINKED_WITH_JavaScriptCore=1",
+			"-DBUILDING_WITH_CMAKE=1",
+			"-DJSC_OBJC_API_ENABLED=0",
+			"-DBUILDING_JSCONLY__",
+			"-DUSE_BUN_MIMALLOC=1",
+			"-Iinternal/jsc",
+			"-I" + filepath.Join(webKitDirectory, "include"),
+			"-I" + filepath.Join(webKitDirectory, "include", "JavaScriptCore"),
+			"-o", wrapperObj,
+			wrapperCpp,
+		})
+		compileCmd := exec.Command(clangxx, compileArgs...)
+		compileCmd.Env = commandEnv
+		run(compileCmd)
+
+		versionScript := filepath.Join(partial, "jsc.lds")
+		if err = os.WriteFile(versionScript, []byte(androidJSCVersionScript), 0o600); err != nil {
+			log.Fatal(err)
+		}
+
+		apiObjects := make([]string, len(apiMembers))
+		for i, m := range apiMembers {
+			apiObjects[i] = filepath.Join(partial, m)
+		}
+		outputSo := filepath.Join(partial, androidJSCName)
+		linkArgs := slices.Concat(
+			targetFlags,
+			[]string{
+				"-shared", "-fuse-ld=lld", "-s",
+				"-Wl,--no-undefined",
+				"-Wl,--build-id=none",
+				"-Wl,-soname," + androidJSCName,
+				"-Wl,-Bsymbolic",
+				"-Wl,--gc-sections",
+				"-Wl,-z,max-page-size=16384",
+				"-Wl,--version-script=" + versionScript,
+				"-o", outputSo,
+				wrapperObj,
+			},
+			apiObjects,
+			append([]string{
+				"-L" + filepath.Join(webKitDirectory, "lib"),
+				"-L" + native,
+			}, linkLibs...),
+		)
+		linkCmd := exec.Command(clangxx, linkArgs...)
+		linkCmd.Env = commandEnv
+		run(linkCmd)
+
+		_ = os.Remove(wrapperObj)
+		_ = os.Remove(versionScript)
+		for _, obj := range apiObjects {
+			_ = os.Remove(obj)
+		}
+	})
+}
+
+func fileDigest(file string) string {
+	data, err := os.ReadFile(file)
+	if err != nil {
+		log.Fatal(err)
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
 }
 
 func androidSysroot(buildDirectory string, environment []string, t Target) (sysroot string, resourceDirectory string) {
