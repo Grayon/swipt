@@ -561,6 +561,7 @@ async function bundle(
       mainFields: ["module", "main"],
       resolveExtensions: resolveExtensions(os),
       target: "es2022",
+      supported: { "dynamic-import": false },
       external: [...extensionModules.shared, ...extensionModules[os]],
       sourcemap: "external",
       sourcesContent: false,
