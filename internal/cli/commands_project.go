@@ -488,12 +488,7 @@ export const foregroundApp = (signal: AbortSignal) =>
 			return err
 		}
 	}
-	manager := "npm"
-	if ua := os.Getenv("npm_config_user_agent"); ua != "" {
-		if first, _, _ := strings.Cut(ua, "/"); first != "" {
-			manager = first
-		}
-	}
+	manager := detectPackageManager("")
 	fmt.Printf("cd %s\n%s install\n%s run build\n", shellQuote(directory), manager, manager)
 	return nil
 }
@@ -841,7 +836,51 @@ func resolveBuilderScript(projectRoot string) (string, error) {
 			return candidate, nil
 		}
 	}
-	return "", E.New(`@swipt/builder is not installed; run "npm install -D @swipt/builder" in the project`)
+	installCmd := "npm install -D @swipt/builder"
+	switch detectPackageManager(projectRoot) {
+	case "bun":
+		installCmd = "bun add -d @swipt/builder"
+	case "pnpm":
+		installCmd = "pnpm add -D @swipt/builder"
+	case "yarn":
+		installCmd = "yarn add -D @swipt/builder"
+	}
+	return "", E.New(`@swipt/builder is not installed; run "` + installCmd + `" in the project`)
+}
+
+func detectPackageManager(projectRoot string) string {
+	if ua := os.Getenv("npm_config_user_agent"); ua != "" {
+		if first, _, _ := strings.Cut(ua, "/"); first != "" {
+			return first
+		}
+	}
+	if projectRoot != "" {
+		dir := projectRoot
+		for range 8 {
+			for _, pair := range [][2]string{
+				{"bun.lock", "bun"},
+				{"bun.lockb", "bun"},
+				{"pnpm-lock.yaml", "pnpm"},
+				{"yarn.lock", "yarn"},
+				{"package-lock.json", "npm"},
+			} {
+				if isRegularFile(filepath.Join(dir, pair[0])) {
+					return pair[1]
+				}
+			}
+			parent := filepath.Dir(dir)
+			if parent == dir {
+				break
+			}
+			dir = parent
+		}
+	}
+	for _, name := range []string{"bun", "pnpm", "npm", "yarn"} {
+		if _, err := exec.LookPath(name); err == nil {
+			return name
+		}
+	}
+	return "bun"
 }
 
 func findJSRuntime() (string, error) {

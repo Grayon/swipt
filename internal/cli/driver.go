@@ -96,21 +96,29 @@ func packageSearchRoots() []string {
 	return roots
 }
 
+func packageCandidates(dir string, parts []string) []string {
+	candidates := []string{
+		filepath.Join(append([]string{dir, "node_modules"}, parts...)...),
+	}
+	if len(parts) == 2 && strings.HasPrefix(parts[0], "@") {
+		candidates = append(candidates,
+			filepath.Join(dir, "..", parts[1]),
+			filepath.Join(dir, "..", "..", parts[0], parts[1]),
+		)
+	} else if len(parts) == 1 {
+		candidates = append(candidates, filepath.Join(dir, "..", parts[0]))
+	}
+	return candidates
+}
+
 func findNodeModulePackage(pkgName string) string {
 	parts := strings.Split(pkgName, "/")
 	for _, start := range packageSearchRoots() {
 		dir := start
 		for range 8 {
-			candidates := []string{
-				filepath.Join(append([]string{dir, "node_modules"}, parts...)...),
-			}
-			if len(parts) == 2 && strings.HasPrefix(parts[0], "@") {
-				candidates = append(candidates,
-					filepath.Join(dir, "..", parts[1]),
-					filepath.Join(dir, "..", "..", parts[0], parts[1]),
-				)
-			} else if len(parts) == 1 {
-				candidates = append(candidates, filepath.Join(dir, "..", parts[0]))
+			candidates := packageCandidates(dir, parts)
+			if cliDir, err := filepath.EvalSymlinks(filepath.Join(dir, "node_modules", "@swipt", "cli")); err == nil {
+				candidates = append(candidates, packageCandidates(cliDir, parts)...)
 			}
 			for _, candidate := range candidates {
 				if info, err := os.Stat(filepath.Join(candidate, "package.json")); err == nil && !info.IsDir() {

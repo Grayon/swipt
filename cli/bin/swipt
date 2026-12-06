@@ -1,4 +1,64 @@
-#!/usr/bin/env node
+#!/usr/bin/env sh
+true /*
+entry=$0
+self=$0
+hops=0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  hops=$((hops + 1))
+  case $link in
+  /*) self=$link ;;
+  *) self=$(dirname "$self")/$link ;;
+  esac
+done
+cli=$(CDPATH= cd -P "$(dirname "$self")/.." && pwd -P) || exit
+exe=swipt
+case $(uname -s) in
+Darwin) os=darwin ;;
+Linux) os=linux ;;
+MINGW* | MSYS* | CYGWIN* | Windows_NT)
+  os=win32
+  exe=swipt.exe
+  ;;
+*) os=$(uname -s) ;;
+esac
+case $(uname -m) in
+x86_64 | amd64) arch=x64 ;;
+arm64 | aarch64) arch=arm64 ;;
+*) arch=$(uname -m) ;;
+esac
+target=$os-$arch
+root=${cli%/*}
+if [ -f "$root/go.mod" ]; then
+  bin=$root/build/driver/$target/$exe
+  mkdir -p "${bin%/*}" && (cd "$root" && CGO_ENABLED=0 go build -o "$bin" ./cmd/swipt) </dev/null >/dev/null || exit
+  exec "$bin" "$@"
+fi
+dir=$cli
+while :; do
+  bin=${dir%/}/node_modules/@swipt/driver-$target/$exe
+  if [ -f "$bin" ]; then
+    if [ "$os" != win32 ] && [ "$hops" -eq 1 ]; then
+      tmp_bin=$cli/bin/.swipt-bin.$$
+      tmp_entry=$(dirname "$entry")/.swipt.$$
+      if ln -sf "$bin" "$tmp_bin" 2>/dev/null && mv -f "$tmp_bin" "$cli/bin/swipt.bin" 2>/dev/null; then
+        if ln -sf "$link.bin" "$tmp_entry" 2>/dev/null && mv -f "$tmp_entry" "$entry" 2>/dev/null; then
+          :
+        else
+          rm -f "$tmp_entry" 2>/dev/null
+        fi
+      else
+        rm -f "$tmp_bin" 2>/dev/null
+      fi
+    fi
+    exec "$bin" "$@"
+  fi
+  [ -n "$dir" ] || break
+  dir=${dir%/*}
+done
+echo "error: @swipt/driver-$target is not installed; reinstall @swipt/cli with optional dependencies enabled." >&2
+exit 1
+*/
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -10,10 +70,9 @@ const cliDir = path.resolve(path.dirname(binFile), "..");
 const target = `${process.platform}-${process.arch}`;
 const exe = process.platform === "win32" ? "swipt.exe" : "swipt";
 const checkoutRoot = path.resolve(cliDir, "..");
-const inCheckout = fs.existsSync(path.join(checkoutRoot, "go.mod"));
 
 function resolveBinary() {
-  if (inCheckout) {
+  if (fs.existsSync(path.join(checkoutRoot, "go.mod"))) {
     const built = path.join(checkoutRoot, "build", "driver", target, exe);
     fs.mkdirSync(path.dirname(built), { recursive: true });
     execFileSync("go", ["build", "-o", built, "./cmd/swipt"], {
@@ -24,17 +83,26 @@ function resolveBinary() {
     return built;
   }
   const pkg = `@swipt/driver-${target}`;
-  const require = createRequire(import.meta.url);
   try {
-    return require.resolve(`${pkg}/${exe}`);
+    return createRequire(binFile).resolve(`${pkg}/${exe}`);
   } catch {}
-  for (const candidate of [
-    path.join(cliDir, "..", `driver-${target}`, exe),
-    path.join(cliDir, "node_modules", "@swipt", `driver-${target}`, exe),
-  ]) {
+  let dir = cliDir;
+  while (true) {
+    const candidate = path.join(
+      dir,
+      "node_modules",
+      "@swipt",
+      `driver-${target}`,
+      exe,
+    );
     if (fs.existsSync(candidate)) {
       return candidate;
     }
+    const parent = path.dirname(dir);
+    if (parent === dir) {
+      break;
+    }
+    dir = parent;
   }
   console.error(
     `error: ${pkg} is not installed; reinstall @swipt/cli with optional dependencies enabled.`,
@@ -43,27 +111,6 @@ function resolveBinary() {
 }
 
 const nativeBin = resolveBinary();
-
-if (process.platform !== "win32" && !inCheckout && process.argv[1]) {
-  try {
-    const entry = path.resolve(process.argv[1]);
-    if (
-      entry !== binFile &&
-      fs.lstatSync(entry).isSymbolicLink() &&
-      fs.realpathSync(entry) === binFile
-    ) {
-      const temp = path.join(path.dirname(entry), `.swipt-${process.pid}`);
-      try {
-        fs.symlinkSync(path.relative(path.dirname(entry), nativeBin), temp);
-        fs.renameSync(temp, entry);
-      } catch {
-        try {
-          fs.unlinkSync(temp);
-        } catch {}
-      }
-    }
-  } catch {}
-}
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {});

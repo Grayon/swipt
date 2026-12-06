@@ -8,9 +8,6 @@
     "directory": "cli"
   },
   "type": "module",
-  "engines": {
-    "node": "^22.13.0 || >=23.5.0"
-  },
   "bin": {
     "swipt": "./bin/swipt"
   },
@@ -18,11 +15,11 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "bin",
+    "bin/swipt",
     "install.mjs"
   ],
   "scripts": {
-    "postinstall": "node ./install.mjs",
+    "preinstall": "node ./install.mjs",
     "strings": "go run ../internal/cmd/check_cli_strings"
   },
   "publishConfig": {

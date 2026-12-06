@@ -1,54 +1,24 @@
 import fs from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const cliDir = fs.realpathSync(path.dirname(fileURLToPath(import.meta.url)));
-
-function usesNodeShim() {
-  return /\b(?:yarn|pnpm)\//.test(process.env.npm_config_user_agent ?? "");
-}
-
-function resolveNativeBinary() {
-  const target = `${process.platform}-${process.arch}`;
-  const exe = process.platform === "win32" ? "swipt.exe" : "swipt";
-  const pkg = `@swipt/driver-${target}`;
-  const require = createRequire(import.meta.url);
-  try {
-    return require.resolve(`${pkg}/${exe}`);
-  } catch {}
-  for (const candidate of [
-    path.join(cliDir, "..", `driver-${target}`, exe),
-    path.join(cliDir, "node_modules", "@swipt", `driver-${target}`, exe),
-  ]) {
-    if (fs.existsSync(candidate)) {
-      return candidate;
-    }
-  }
-  return undefined;
-}
-
+// npm links bins after preinstall, and on Windows its shims run the shebang
+// program, which fails when sh.exe is not in PATH.
 if (
-  process.platform !== "win32" &&
-  !usesNodeShim() &&
-  !fs.existsSync(path.join(cliDir, "..", "go.mod"))
+  process.platform === "win32" &&
+  !fs.existsSync(new URL("../go.mod", import.meta.url))
 ) {
-  const nativeBin = resolveNativeBinary();
-  if (nativeBin !== undefined) {
-    const dest = path.join(cliDir, "bin", "swipt");
-    const temp = path.join(cliDir, "bin", `.swipt-${process.pid}`);
+  const launcher = fileURLToPath(new URL("bin/swipt", import.meta.url));
+  const temp = path.join(path.dirname(launcher), `.swipt-${process.pid}`);
+  try {
+    fs.writeFileSync(
+      temp,
+      fs.readFileSync(launcher, "utf8").replace(/^#!.*/, "#!/usr/bin/env node"),
+    );
+    fs.renameSync(temp, launcher);
+  } catch {
     try {
-      try {
-        fs.linkSync(nativeBin, temp);
-      } catch {
-        fs.copyFileSync(nativeBin, temp);
-      }
-      fs.chmodSync(temp, 0o755);
-      fs.renameSync(temp, dest);
-    } catch {
-      try {
-        fs.unlinkSync(temp);
-      } catch {}
-    }
+      fs.unlinkSync(temp);
+    } catch {}
   }
 }
