@@ -228,7 +228,7 @@ Priority: optional
 Depends: firmware (>= %s), uikittools
 Installed-Size: %d
 Homepage: https://swipt.io
-Description: The universal automation platform for iOS and Android.
+Description: The universal iOS automation platform.
  Swipt automates this iPhone or iPad with JavaScript Swiplets.
 `,
 		strings.ToLower(bundleID),
