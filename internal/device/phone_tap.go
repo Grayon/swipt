@@ -73,7 +73,7 @@ func (p *Phone) aimed(ctx context.Context, ref string, timeout time.Duration, na
 		if s.grant, err = p.connection.input.acquire(ctx, c); err != nil {
 			return err
 		}
-		err = c.ax.do(ctx, true, 0, func(ctx context.Context, client *accessibility.RemoteClient) error {
+		err = c.ax.do(ctx, true, 0, func(ctx context.Context, client *accessibility.Client) error {
 			s.client = client
 			node, err := p.element(c, ref)
 			if err != nil {

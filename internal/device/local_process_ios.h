@@ -2,11 +2,9 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <sys/param.h>
 
-typedef struct {
-    int32_t pid;
-    char *executable;
-} swipt_local_process;
+int proc_pidpath(int pid, void *buffer, uint32_t buffer_size);
 
 enum {
     SWIPT_SYSMON_NULL,
@@ -28,16 +26,12 @@ typedef struct {
     const char *string;
 } swipt_sysmon_value;
 
-int32_t swipt_local_list_processes(swipt_local_process **out, size_t *count);
-void swipt_local_processes_free(swipt_local_process *list, size_t count);
-
 void *swipt_local_sysmon_start(
     uintptr_t handle,
     uint64_t interval_ms,
     const char *const *process_attributes,
     size_t process_count,
     const char *const *system_attributes,
-    size_t system_count,
-    char **out_error
+    size_t system_count
 );
 void swipt_local_sysmon_stop(void *tap);

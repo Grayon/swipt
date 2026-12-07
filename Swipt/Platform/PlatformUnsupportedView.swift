@@ -19,14 +19,20 @@ struct PlatformUnsupportedView: View {
                 Label("Unsupported iOS Version", systemImage: systemImage)
             }
         } description: {
-            if ProcessInfo.processInfo.isiOSAppOnMac {
-                Text("Use this app on an iPhone or iPad to automate that device.")
-            } else if UIDevice.isPad {
-                Text("Automating this iPad needs iPadOS 17 or later.")
-            } else {
-                Text("Automating this iPhone needs iOS 17 or later.")
-            }
+            Text(Platform.unsupportedReason)
         }
         .navigationTitle(title)
+    }
+}
+
+extension Platform {
+    static var unsupportedReason: String {
+        if ProcessInfo.processInfo.isiOSAppOnMac {
+            String(localized: "Use this app on an iPhone or iPad to automate that device.")
+        } else if UIDevice.isPad {
+            String(localized: "Automating this iPad needs iPadOS 17 or later.")
+        } else {
+            String(localized: "Automating this iPhone needs iOS 17 or later.")
+        }
     }
 }

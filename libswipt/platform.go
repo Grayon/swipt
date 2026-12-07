@@ -3,7 +3,6 @@
 package libSwipt
 
 import (
-	"cmp"
 	"context"
 	"encoding/json"
 	"runtime"
@@ -84,16 +83,12 @@ func NewPlatform(options *PlatformOptions, handler PlatformHandler, deviceOption
 		return p.ask(ctx, request, handler.OnDialog, handler.OnDialogWithdrawn)
 	}}
 	languages := iteratorToArray[string](options.Languages)
-	osVersion := func() string { return p.device.connection.Phone().Environment().OSVersion }
-	if runtime.GOOS == "ios" {
-		osVersion = func() string { return cmp.Or(options.OSVersion, p.device.connection.Phone().Environment().OSVersion) }
-	}
 	environment := func() automation.Environment {
-		return automation.Environment{
-			OSVersion:  osVersion(),
-			Jailbroken: IsJailbroken() || p.device.connection.Phone().Environment().Jailbroken,
-			Languages:  languages,
+		phone := p.device.connection.Phone().Environment()
+		if runtime.GOOS == "ios" {
+			phone.OSVersion = options.OSVersion
 		}
+		return automation.Environment{OSVersion: phone.OSVersion, Jailbroken: phone.Jailbroken, Languages: languages}
 	}
 	p.host = automation.New(automation.Options{
 		Device:      automation.NewDevice(p.device.connection.Phone(), options.AppBundleID),

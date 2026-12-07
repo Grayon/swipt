@@ -610,11 +610,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
   update_packages:
     name: Update packages
-    if: github.ref == 'refs/heads/main' && !cancelled() && needs.publish_nightly.result == 'success'
+    if: "!cancelled() && needs.publish_nightly.result == 'success'"
     needs:
       - publish_nightly
-    permissions:
-      contents: read
     uses: ./.github/workflows/update-packages.yml
     secrets:
       PACKAGES_DEPLOY_KEY: ${{ secrets.PACKAGES_DEPLOY_KEY }}

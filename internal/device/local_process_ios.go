@@ -24,17 +24,22 @@ import (
 	"github.com/swipt-automation/swipt/internal/coredevice/apps"
 	"github.com/swipt-automation/swipt/internal/coredevice/instruments"
 	"github.com/swipt-automation/swipt/internal/fault"
+
+	"golang.org/x/sys/unix"
 )
 
 func (b *iosLocalBackend) ListProcesses(context.Context) ([]apps.Process, error) {
-	var list *C.swipt_local_process
-	var count C.size_t
-	if code := C.swipt_local_list_processes(&list, &count); code != 0 {
-		return nil, E.Cause(syscall.Errno(code), "list processes")
+	processes, err := unix.SysctlKinfoProcSlice("kern.proc.all")
+	if err != nil {
+		return nil, E.Cause(err, "list processes")
 	}
-	defer C.swipt_local_processes_free(list, count)
-	return common.Map(unsafe.Slice(list, int(count)), func(it C.swipt_local_process) apps.Process {
-		return apps.Process{PID: uint64(it.pid), Executable: C.GoString(it.executable)}
+	var executable [4 * C.MAXPATHLEN]byte
+	return common.Map(processes, func(it unix.KinfoProc) apps.Process {
+		process := apps.Process{PID: uint64(it.Proc.P_pid)}
+		if length := C.proc_pidpath(C.int(it.Proc.P_pid), unsafe.Pointer(&executable[0]), C.uint32_t(len(executable))); length > 0 {
+			process.Executable = string(executable[:length])
+		}
+		return process
 	}), nil
 }
 
@@ -58,52 +63,34 @@ func (b *iosLocalBackend) SignalProcess(_ context.Context, pid uint64, signal sy
 }
 
 type localSysmon struct {
-	handle    cgo.Handle
-	tap       unsafe.Pointer
-	samples   chan instruments.UsageSample
-	started   chan struct{}
-	done      chan struct{}
-	stop      chan struct{}
-	startOnce sync.Once
-	doneOnce  sync.Once
-	stopOnce  sync.Once
-	access    sync.Mutex
-	err       error
+	handle   cgo.Handle
+	tap      unsafe.Pointer
+	samples  chan instruments.UsageSample
+	done     chan struct{}
+	stop     chan struct{}
+	doneOnce sync.Once
+	stopOnce sync.Once
+	access   sync.Mutex
+	err      error
 
 	measured     instruments.UsageSample
 	hasSystem    bool
 	hasProcesses bool
 }
 
-func (b *iosLocalBackend) OpenSysmon(ctx context.Context, interval time.Duration, processAttributes, systemAttributes []string) (sysmonStream, error) {
+func (b *iosLocalBackend) OpenSysmon(_ context.Context, interval time.Duration, processAttributes, systemAttributes []string) (sysmonStream, error) {
 	s := &localSysmon{
-		samples: make(chan instruments.UsageSample, 4), started: make(chan struct{}),
-		done: make(chan struct{}), stop: make(chan struct{}),
+		samples: make(chan instruments.UsageSample, 4), done: make(chan struct{}), stop: make(chan struct{}),
 	}
 	s.handle = cgo.NewHandle(s)
-	processNames := cStrings(processAttributes...)
+	processNames := cStrings(append([]string{"pid"}, processAttributes...)...)
 	defer freeCStrings(processNames)
 	systemNames := cStrings(systemAttributes...)
 	defer freeCStrings(systemNames)
-	var cError *C.char
 	s.tap = C.swipt_local_sysmon_start(
 		C.uintptr_t(s.handle), C.uint64_t(interval.Milliseconds()),
-		unsafe.SliceData(processNames), C.size_t(len(processNames)), unsafe.SliceData(systemNames), C.size_t(len(systemNames)), &cError,
+		unsafe.SliceData(processNames), C.size_t(len(processNames)), unsafe.SliceData(systemNames), C.size_t(len(systemNames)),
 	)
-	if s.tap == nil {
-		s.handle.Delete()
-		return nil, E.New("libsysmon: ", takeCString(cError))
-	}
-	select {
-	case <-s.started:
-	case <-ctx.Done():
-		s.Close()
-		return nil, ctx.Err()
-	}
-	if err := s.Err(); err != nil {
-		s.Close()
-		return nil, err
-	}
 	return s, nil
 }
 
@@ -143,9 +130,6 @@ func goSwiptLocalSysmonSample(
 		s.measured.Processes = make([]instruments.ProcessUsage, 0, int(rows))
 		for row := range int(rows) {
 			entry := cells[row*width : (row+1)*width]
-			if entry[0].kind != C.SWIPT_SYSMON_UINT64 && entry[0].kind != C.SWIPT_SYSMON_INT64 {
-				continue
-			}
 			s.measured.Processes = append(s.measured.Processes, instruments.ProcessUsage{
 				PID: uint64(entry[0].bits), Values: common.Map(entry[1:], sysmonValue),
 			})
@@ -155,7 +139,6 @@ func goSwiptLocalSysmonSample(
 	if stamp := time.Unix(0, int64(timestamp)); stamp.After(s.measured.Time) {
 		s.measured.Time = stamp
 	}
-	s.startOnce.Do(func() { close(s.started) })
 	if !s.hasSystem || !s.hasProcesses {
 		return
 	}
@@ -175,7 +158,6 @@ func goSwiptLocalSysmonFailed(handle C.uintptr_t, message *C.char) {
 		s.err = E.New("libsysmon: ", C.GoString(message))
 	}
 	s.access.Unlock()
-	s.startOnce.Do(func() { close(s.started) })
 	s.doneOnce.Do(func() { close(s.done) })
 }
 

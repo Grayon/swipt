@@ -5,7 +5,6 @@
 #import <Foundation/Foundation.h>
 #include <dlfcn.h>
 #include <notify.h>
-#include <stdlib.h>
 #include <string.h>
 
 extern void goSwiptLocalNotify(uintptr_t handle, char *name);
@@ -15,11 +14,9 @@ int32_t swipt_local_lock_state(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         void *keyBag = dlopen("/System/Library/PrivateFrameworks/MobileKeyBag.framework/MobileKeyBag", RTLD_NOW);
-        if (keyBag != NULL) {
-            getLockState = (int (*)(CFDictionaryRef))dlsym(keyBag, "MKBGetDeviceLockState");
-        }
+        getLockState = (int (*)(CFDictionaryRef))dlsym(keyBag, "MKBGetDeviceLockState");
     });
-    return getLockState == NULL ? -1 : getLockState(NULL);
+    return getLockState(NULL);
 }
 
 @interface SWLocalNotifyObserver : NSObject
@@ -32,37 +29,34 @@ int32_t swipt_local_lock_state(void) {
 }
 @end
 
-static void cancelTokens(SWLocalNotifyObserver *observer) {
-    for (NSNumber *token in observer->_tokens) {
-        notify_cancel(token.intValue);
-    }
-    dispatch_sync(observer->_queue, ^{});
+void *swipt_local_notify_create(void) {
+    SWLocalNotifyObserver *observer = [[SWLocalNotifyObserver alloc] init];
+    observer->_queue = dispatch_queue_create("io.nekohasekai.swipt.local.notify", DISPATCH_QUEUE_SERIAL);
+    observer->_tokens = [NSMutableArray array];
+    return (__bridge_retained void *)observer;
 }
 
-void *swipt_local_notify_start(uintptr_t handle, const char *const *names, size_t count, char **out_error) {
+uint32_t swipt_local_notify_add(void *observer, uintptr_t handle, const char *name) {
     @autoreleasepool {
-        SWLocalNotifyObserver *observer = [[SWLocalNotifyObserver alloc] init];
-        observer->_queue = dispatch_queue_create("io.nekohasekai.swipt.local.notify", DISPATCH_QUEUE_SERIAL);
-        observer->_tokens = [NSMutableArray arrayWithCapacity:count];
-        for (size_t index = 0; index < count; index++) {
-            NSData *name = [NSData dataWithBytes:names[index] length:strlen(names[index]) + 1];
-            int token = 0;
-            uint32_t status = notify_register_dispatch(name.bytes, &token, observer->_queue, ^(__unused int received) {
-                goSwiptLocalNotify(handle, (char *)name.bytes);
-            });
-            if (status != NOTIFY_STATUS_OK) {
-                cancelTokens(observer);
-                *out_error = strdup([NSString stringWithFormat:@"observe %s: notify status %u", names[index], status].UTF8String);
-                return NULL;
-            }
-            [observer->_tokens addObject:@(token)];
+        SWLocalNotifyObserver *notifyObserver = (__bridge SWLocalNotifyObserver *)observer;
+        NSData *copied = [NSData dataWithBytes:name length:strlen(name) + 1];
+        int token = 0;
+        uint32_t status = notify_register_dispatch(name, &token, notifyObserver->_queue, ^(__unused int received) {
+            goSwiptLocalNotify(handle, (char *)copied.bytes);
+        });
+        if (status == NOTIFY_STATUS_OK) {
+            [notifyObserver->_tokens addObject:@(token)];
         }
-        return (__bridge_retained void *)observer;
+        return status;
     }
 }
 
 void swipt_local_notify_stop(void *observer) {
     @autoreleasepool {
-        cancelTokens((__bridge_transfer SWLocalNotifyObserver *)observer);
+        SWLocalNotifyObserver *notifyObserver = (__bridge_transfer SWLocalNotifyObserver *)observer;
+        for (NSNumber *token in notifyObserver->_tokens) {
+            notify_cancel(token.intValue);
+        }
+        dispatch_sync(notifyObserver->_queue, ^{});
     }
 }

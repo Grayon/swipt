@@ -46,7 +46,7 @@ type streamManager struct {
 }
 
 type deviceStream struct {
-	device   *remoteBackend
+	device   backend
 	stream   *display.Stream
 	display  int
 	video    bool
@@ -94,7 +94,7 @@ func (m *streamManager) stop(stream *deviceStream) {
 	switch {
 	case err == nil:
 		m.logger.Debug("stopped the device's ", string(info.Type), " stream ", info.SSRC)
-	case stream.device.owner.Err() != nil || stream.device.Err() != nil:
+	case stream.device.Closed():
 		m.logger.Debug(E.Cause(err, "stop the device's ", string(info.Type), " stream ", info.SSRC))
 	default:
 		m.logger.Error(E.Cause(err, "stop the device's ", string(info.Type), " stream ", info.SSRC))
@@ -102,7 +102,7 @@ func (m *streamManager) stop(stream *deviceStream) {
 }
 
 func (m *streamManager) discard(a *conn, stream *display.Stream) error {
-	go m.stop(&deviceStream{device: a.backend.(*remoteBackend), stream: stream, owner: a, stopping: time.Now()})
+	go m.stop(&deviceStream{device: a.backend, stream: stream, owner: a, stopping: time.Now()})
 	return stream.Close()
 }
 
@@ -297,7 +297,6 @@ func (s *Connection) openVideo(ctx context.Context, request media.ServerVideoReq
 }
 
 func (s *Connection) startVideo(ctx context.Context, a *conn, request media.ServerVideoRequest) (*videoSource, error) {
-	device := a.backend.(*remoteBackend)
 	m := s.streams
 	m.retireAll()
 	if err := sleep(ctx, m.startDelay()); err != nil {
@@ -312,7 +311,7 @@ func (s *Connection) startVideo(ctx context.Context, a *conn, request media.Serv
 		}
 		s.logger.Warn(E.Cause(err, "observe screen-viewing notifications"))
 	}
-	active, err := s.activeDisplay(ctx, device)
+	active, err := s.activeDisplay(ctx, a.backend)
 	if err != nil {
 		return nil, err
 	}
@@ -321,7 +320,7 @@ func (s *Connection) startVideo(ctx context.Context, a *conn, request media.Serv
 	var audio *display.Stream
 	if request.Audio {
 		// The device returned a nonzero video SyncStreamToken with audio, zero without it (iPadOS 27.2 24B5089g).
-		audio, err = device.display.StartAudio(ctx, display.StreamOptions{SessionID: sessionID, ReadOptions: readOptions})
+		audio, err = a.backend.StartAudio(ctx, display.StreamOptions{SessionID: sessionID, ReadOptions: readOptions})
 		if err != nil {
 			s.logger.Warn(E.Cause(err, "start the device's sound"))
 		}
@@ -329,7 +328,7 @@ func (s *Connection) startVideo(ctx context.Context, a *conn, request media.Serv
 	m.access.Lock()
 	m.lastStart = time.Now()
 	m.access.Unlock()
-	video, err := device.display.StartVideo(ctx, display.StreamOptions{
+	video, err := a.backend.StartVideo(ctx, display.StreamOptions{
 		SessionID:      sessionID,
 		DisplayID:      active.ID,
 		SSRC:           request.ClientSSRC,
@@ -360,7 +359,7 @@ func (s *Connection) startVideo(ctx context.Context, a *conn, request media.Serv
 	}
 	info := video.Info()
 	now := time.Now()
-	source := &videoSource{connection: s, stream: &deviceStream{device: device, stream: video, display: active.ID, video: true, owner: a}}
+	source := &videoSource{connection: s, stream: &deviceStream{device: a.backend, stream: video, display: active.ID, video: true, owner: a}}
 	source.info = media.ServerVideoInfo{
 		SSRC:          info.DeviceSSRC,
 		ReceiverSSRC:  info.SSRC,
@@ -379,7 +378,7 @@ func (s *Connection) startVideo(ctx context.Context, a *conn, request media.Serv
 	m.open[source.stream] = struct{}{}
 	m.remote[source.stream] = struct{}{}
 	if audio != nil {
-		parked := &deviceStream{device: device, stream: audio, partner: source.stream, owner: a}
+		parked := &deviceStream{device: a.backend, stream: audio, partner: source.stream, owner: a}
 		m.open[parked] = struct{}{}
 		m.remote[parked] = struct{}{}
 		m.parked = parked

@@ -129,7 +129,7 @@ final class Platform {
     var isActive: Bool { developer.isPublishing || calls > 0 || SwipletStore.shared.hasEnabledServices }
 
     var name: String {
-        if !device.isLocal, let name = PairingStore.shared.device?.name, !name.isEmpty {
+        if !UnsandboxedPlatform.isActive, let name = PairingStore.shared.device?.name, !name.isEmpty {
             return name
         }
         return UIDevice.current.name

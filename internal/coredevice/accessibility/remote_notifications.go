@@ -25,7 +25,7 @@ func screenViewingNotification(label string) bool {
 		strings.HasSuffix(label, ", This device was viewed remotely from Mac")
 }
 
-func (c *RemoteClient) receiveScreenViewingNotifications(value any) {
+func (c *Client) receiveScreenViewingNotifications(value any) {
 	data, ok := value.(map[string]any)
 	if !ok {
 		return
@@ -64,11 +64,11 @@ func (c *RemoteClient) receiveScreenViewingNotifications(value any) {
 	}
 }
 
-func (c *RemoteClient) ScreenViewingNotifications() <-chan struct{} {
+func (c *Client) ScreenViewingNotifications() <-chan struct{} {
 	return c.screenViewingPending
 }
 
-func (c *RemoteClient) DismissScreenViewingNotifications(ctx context.Context) (int, error) {
+func (c *Client) DismissScreenViewingNotifications(ctx context.Context) (int, error) {
 	c.stateMu.Lock()
 	candidates := c.screenViewing
 	c.screenViewing = nil
@@ -93,7 +93,7 @@ func (c *RemoteClient) DismissScreenViewingNotifications(ctx context.Context) (i
 	return count, nil
 }
 
-func (c *RemoteClient) DismissScreenViewingBanner(ctx context.Context, element Element) (bool, error) {
+func (c *Client) DismissScreenViewingBanner(ctx context.Context, element Element) (bool, error) {
 	if element.object.application || element.object.pid == 0 {
 		return false, nil
 	}
@@ -104,7 +104,7 @@ func (c *RemoteClient) DismissScreenViewingBanner(ctx context.Context, element E
 	return c.dismissScreenViewingNotification(ctx, element.object, "NotificationShortLookView")
 }
 
-func (c *RemoteClient) dismissScreenViewingNotification(ctx context.Context, obj translationObject, identifiers ...string) (bool, error) {
+func (c *Client) dismissScreenViewingNotification(ctx context.Context, obj translationObject, identifiers ...string) (bool, error) {
 	application, err := c.query(ctx, requestApplication, nil, 0, 0, map[string]any{"pid": obj.pid})
 	if err != nil {
 		return false, err

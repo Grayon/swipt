@@ -1,6 +1,5 @@
 import AppIntents
 import LibSwipt
-import UIKit
 import UniformTypeIdentifiers
 
 enum ServiceOperation: String, AppEnum {
@@ -80,12 +79,7 @@ struct RunSwipletActionIntent: AppIntent {
     }
 
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        guard Platform.isSupported else {
-            throw MessageError(
-                UIDevice.isPad
-                    ? String(localized: "Automating this iPad needs iPadOS 17 or later.")
-                    : String(localized: "Automating this iPhone needs iOS 17 or later."))
-        }
+        guard Platform.isSupported else { throw MessageError(Platform.unsupportedReason) }
         return .result(
             value: try await Platform.shared.callAction(
                 action.swiplet, action: action.action, input: input ?? "", caller: LibSwiptCallerShortcuts,
@@ -142,12 +136,7 @@ struct SetSwipletServiceIntent: AppIntent {
     }
 
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<Bool> {
-        guard Platform.isSupported else {
-            throw MessageError(
-                UIDevice.isPad
-                    ? String(localized: "Automating this iPad needs iPadOS 17 or later.")
-                    : String(localized: "Automating this iPhone needs iOS 17 or later."))
-        }
+        guard Platform.isSupported else { throw MessageError(Platform.unsupportedReason) }
         let store = SwipletStore.shared
         let on =
             switch operation {

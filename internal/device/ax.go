@@ -15,7 +15,6 @@ import (
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
 	"github.com/swipt-automation/swipt/internal/coredevice/accessibility"
-	"github.com/swipt-automation/swipt/internal/coredevice/apps"
 	"github.com/swipt-automation/swipt/internal/fault"
 )
 
@@ -27,7 +26,7 @@ const (
 	axIdle       = time.Second
 )
 
-type axRun func(ctx context.Context, client *accessibility.RemoteClient) (any, error)
+type axRun func(ctx context.Context, client *accessibility.Client) (any, error)
 
 type axJob struct {
 	ctx      context.Context
@@ -56,8 +55,9 @@ type axWorker struct {
 	used    time.Time
 
 	generation atomic.Uint64
-	client     *accessibility.RemoteClient
-	daemon     uint64
+	client     *accessibility.Client
+	daemon     axDaemon
+	served     uint64
 	blamed     uint64
 }
 
@@ -68,15 +68,17 @@ type silence struct {
 }
 
 func newAXWorker(c *conn) *axWorker {
-	return &axWorker{conn: c, logger: c.logger, done: make(chan struct{}), wake: make(chan struct{}, 1)}
+	w := &axWorker{conn: c, logger: c.logger, done: make(chan struct{}), wake: make(chan struct{}, 1)}
+	w.daemon, _ = c.backend.(axDaemon)
+	return w
 }
 
 func (w *axWorker) current() uint64 {
 	return w.generation.Load()
 }
 
-func (w *axWorker) do(ctx context.Context, action bool, gen uint64, run func(ctx context.Context, client *accessibility.RemoteClient) error) error {
-	job := &axJob{ctx: ctx, action: action, gen: gen, interest: 1, done: make(chan struct{}), run: func(ctx context.Context, client *accessibility.RemoteClient) (any, error) {
+func (w *axWorker) do(ctx context.Context, action bool, gen uint64, run func(ctx context.Context, client *accessibility.Client) error) error {
+	job := &axJob{ctx: ctx, action: action, gen: gen, interest: 1, done: make(chan struct{}), run: func(ctx context.Context, client *accessibility.Client) (any, error) {
 		return nil, run(ctx, client)
 	}}
 	_, err := w.await(ctx, w.enqueue(job))
@@ -185,7 +187,7 @@ func (w *axWorker) hold() (release func()) {
 
 func (w *axWorker) run() {
 	defer close(w.done)
-	if !w.conn.connection.options.Local && !w.conn.connection.options.DeferAccessibilityRestart && !w.conn.connection.axClean() {
+	if !w.conn.connection.options.DeferAccessibilityRestart && !w.conn.connection.axClean() {
 		if err := w.restart("its state from before is not known to be clean"); err != nil {
 			w.logger.Debug(E.Cause(err, "restart axauditd"))
 		}
@@ -239,7 +241,7 @@ func (w *axWorker) execute(job *axJob) (any, error) {
 			job.retried = true
 			return w.execute(job)
 		}
-	case isSilent && !w.conn.connection.options.Local:
+	case isSilent:
 		w.silent(silent.PID)
 	}
 	return value, err
@@ -250,6 +252,9 @@ func (w *axWorker) execute(job *axJob) (any, error) {
 // while those launched before answered; restarting axauditd ended it (iOS
 // 27.2 24B115).
 func (w *axWorker) silent(pid uint64) {
+	if w.daemon == nil {
+		return
+	}
 	w.access.Lock()
 	if w.silence.pid != pid {
 		w.silence = silence{pid: pid, since: time.Now()}
@@ -277,7 +282,7 @@ func (w *axWorker) answered(pid uint64) {
 	w.access.Unlock()
 }
 
-func (w *axWorker) open(ctx context.Context) (*accessibility.RemoteClient, error) {
+func (w *axWorker) open(ctx context.Context) (*accessibility.Client, error) {
 	if w.client != nil {
 		if w.client.Err() == nil {
 			return w.client, nil
@@ -285,14 +290,12 @@ func (w *axWorker) open(ctx context.Context) (*accessibility.RemoteClient, error
 		w.ended()
 	}
 	s := w.conn.connection
-	if !s.options.Local {
-		if err := s.stallsAllowed(); err != nil {
-			return nil, err
-		}
-		if !s.axClean() {
-			if err := w.restart("its state from before is not known to be clean"); err != nil {
-				w.logger.Debug(E.Cause(err, "restart axauditd"))
-			}
+	if err := s.stallsAllowed(); err != nil {
+		return nil, err
+	}
+	if !s.axClean() {
+		if err := w.restart("its state from before is not known to be clean"); err != nil {
+			w.logger.Debug(E.Cause(err, "restart axauditd"))
 		}
 	}
 	client, err := w.conn.backend.OpenAX(w.conn.ctx, s.displayID, w.conn.pushed)
@@ -303,13 +306,11 @@ func (w *axWorker) open(ctx context.Context) (*accessibility.RemoteClient, error
 		return nil, err
 	}
 	w.client = client
-	if !s.options.Local {
-		listed, cancel := context.WithTimeout(w.conn.ctx, restartLimit)
-		w.daemon, err = w.daemonPID(listed)
-		cancel()
-		if err != nil {
-			w.logger.Debug(E.Cause(err, "find axauditd"))
-		}
+	listed, cancel := context.WithTimeout(w.conn.ctx, restartLimit)
+	w.served, err = w.daemonPID(listed)
+	cancel()
+	if err != nil {
+		w.logger.Debug(E.Cause(err, "find axauditd"))
 	}
 	go w.watch(client)
 	return client, nil
@@ -320,11 +321,7 @@ func (w *axWorker) open(ctx context.Context) (*accessibility.RemoteClient, error
 // of the screen, for no client, until the daemon was killed (iOS 27.3
 // 24C5037i).
 func (w *axWorker) ended() {
-	if w.conn.connection.options.Local {
-		w.dropClient()
-		return
-	}
-	served := w.daemon
+	served := w.served
 	w.logger.Debug("the connection to the device's accessibility service ended: ", w.client.Err())
 	w.dropClient()
 	ctx, cancel := context.WithTimeout(w.conn.ctx, restartLimit)
@@ -347,7 +344,7 @@ func (w *axWorker) dropClient() {
 		return
 	}
 	if err := w.client.Close(); err != nil {
-		w.logger.Debug(E.Cause(err, "close remote AX"))
+		w.logger.Debug(E.Cause(err, "close the accessibility client"))
 	}
 	w.conn.connection.setAXClean(false)
 	w.client = nil
@@ -359,7 +356,7 @@ func (w *axWorker) closeClient() {
 	}
 	err := w.client.Close()
 	if err != nil {
-		w.logger.Debug(E.Cause(err, "close remote AX"))
+		w.logger.Debug(E.Cause(err, "close the accessibility client"))
 	}
 	w.conn.connection.setAXClean(err == nil)
 	w.client = nil
@@ -472,6 +469,9 @@ func (w *axWorker) restart(reason string) error {
 }
 
 func (w *axWorker) kill(ctx context.Context, pid uint64, reason string) error {
+	if w.daemon == nil {
+		return nil
+	}
 	if pid != 0 {
 		w.logger.Debug("restarting axauditd, as ", reason)
 		if _, err := w.conn.backend.SignalProcess(ctx, pid, syscall.SIGKILL); err != nil {
@@ -485,16 +485,13 @@ func (w *axWorker) kill(ctx context.Context, pid uint64, reason string) error {
 }
 
 func (w *axWorker) daemonPID(ctx context.Context) (uint64, error) {
-	processes, err := w.conn.backend.ListProcesses(ctx)
-	if err != nil {
-		return 0, err
+	if w.daemon == nil {
+		return 0, nil
 	}
-	return common.Find(processes, func(it apps.Process) bool {
-		return strings.HasSuffix(it.Executable, "/AccessibilityAudit.framework/Support/axauditd")
-	}).PID, nil
+	return w.daemon.AXDaemon(ctx)
 }
 
-func (w *axWorker) watch(client *accessibility.RemoteClient) {
+func (w *axWorker) watch(client *accessibility.Client) {
 	for {
 		select {
 		case <-client.Done():
@@ -507,7 +504,7 @@ func (w *axWorker) watch(client *accessibility.RemoteClient) {
 		}
 		go func() {
 			var count int
-			err := w.do(w.conn.ctx, true, 0, func(ctx context.Context, client *accessibility.RemoteClient) (err error) {
+			err := w.do(w.conn.ctx, true, 0, func(ctx context.Context, client *accessibility.Client) (err error) {
 				count, err = client.DismissScreenViewingNotifications(ctx)
 				return
 			})

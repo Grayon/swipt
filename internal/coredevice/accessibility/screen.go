@@ -44,7 +44,7 @@ func untilAnswered(read func() (*Screen, error)) (*Screen, error) {
 	}
 }
 
-func (c *RemoteClient) ReadScreen(ctx context.Context, springboard uint64, depth int64, overlay func(front Element) bool) (*Screen, error) {
+func (c *Client) ReadScreen(ctx context.Context, springboard uint64, depth int64, overlay func(front Element) bool) (*Screen, error) {
 	return untilAnswered(func() (*Screen, error) {
 		var rounds []time.Duration
 		run := func(batch *Batch) error {
@@ -147,7 +147,7 @@ type ApplicationOptions struct {
 
 var ErrGone = E.New("accessibility: the element is gone")
 
-func (c *RemoteClient) ReadApplication(ctx context.Context, options ApplicationOptions) (*Screen, error) {
+func (c *Client) ReadApplication(ctx context.Context, options ApplicationOptions) (*Screen, error) {
 	read := func() (*Screen, error) {
 		first := &Batch{}
 		var app *Result[Element]
@@ -260,7 +260,7 @@ func (e *SilentFrontmostError) Unwrap() error {
 	return e.err
 }
 
-func (c *RemoteClient) silent(ctx context.Context, app Element, check bool, err error) error {
+func (c *Client) silent(ctx context.Context, app Element, check bool, err error) error {
 	if !errors.Is(err, ErrNoAnswer) {
 		return err
 	}
@@ -290,7 +290,7 @@ type remoteProbe struct {
 // (24A446 UIKit.axbundle -[_UIScenePresentationViewAccessibility
 // _accessibilitySetRemoteElementIfNecessary] 0x189f41d28..0x189f420cc), which
 // in SpringBoard is the scene of the application in front.
-func (c *RemoteClient) expand(run func(*Batch) error, snapshots []*Snapshot, springboard uint64, depth int64) error {
+func (c *Client) expand(run func(*Batch) error, snapshots []*Snapshot, springboard uint64, depth int64) error {
 	probes := &Batch{}
 	var remotes []remoteProbe
 	for _, snapshot := range snapshots {
@@ -364,7 +364,7 @@ type webRead struct {
 	missing map[ElementRef]Element
 }
 
-func (c *RemoteClient) readWeb(run func(*Batch) error, webs []*webRead) error {
+func (c *Client) readWeb(run func(*Batch) error, webs []*webRead) error {
 	batch := &Batch{}
 	var reads []*Result[loneNode]
 	var owners []*webRead

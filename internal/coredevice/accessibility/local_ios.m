@@ -86,18 +86,6 @@ static uint8_t sTurnedOn;
 
 @end
 
-// -[AXPTranslator_iOS _enableAccessibilityBridgeRuntime] asserts it is not on the main queue,
-// dispatches AXObserver registration onto the main queue, and waits on its semaphore
-// (21H16 AccessibilityPlatformTranslation 0x214cacd08..0x214cacd60).
-static dispatch_queue_t axQueue(void) {
-    static dispatch_queue_t queue;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        queue = dispatch_queue_create("io.nekohasekai.swipt.ax", DISPATCH_QUEUE_SERIAL);
-    });
-    return queue;
-}
-
 static NSString *errorMessageOf(NSError *error) {
     NSMutableArray<NSString *> *details = [NSMutableArray array];
     for (NSString *detail in @[
@@ -133,6 +121,9 @@ static void loadSwitches(void) {
     });
 }
 
+// _AXSSetAutomationEnabled also sets Application Accessibility: on for true, and off for false when
+// _AXSCanDisableApplicationAccessibility() allows (24A446 libAccessibility 0x18f805500; the same
+// from 20E247 to 24C5037i).
 __attribute__((constructor)) static void restoreAbandonedSwitches(void) {
     @autoreleasepool {
         NSString *path = switchesMarkerPath();
@@ -147,6 +138,8 @@ __attribute__((constructor)) static void restoreAbandonedSwitches(void) {
         }
         if (switches & kSwitchApplication) {
             sSetApplicationEnabled(false);
+        } else if (!sApplicationEnabled()) {
+            sSetApplicationEnabled(true);
         }
         [NSFileManager.defaultManager removeItemAtPath:path error:nil];
     }
@@ -171,11 +164,10 @@ static BOOL enableSwitches(char **out_error) {
         return NO;
     }
     sTurnedOn = marker;
-    if (switches & kSwitchApplication) {
-        sSetApplicationEnabled(true);
-    }
     if (switches & kSwitchAutomation) {
         sSetAutomationEnabled(true);
+    } else {
+        sSetApplicationEnabled(true);
     }
     return YES;
 }
@@ -224,78 +216,71 @@ bool swipt_ax_process_request(
     size_t *out_length,
     char **out_error
 ) {
-    *out_bytes = NULL;
-    *out_length = 0;
-    *out_error = NULL;
-    uint64_t deadline = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + (uint64_t)(timeout * NSEC_PER_SEC);
-    __block NSData *encoded = nil;
-    __block char *failure = NULL;
-    dispatch_sync(axQueue(), ^{
-        @autoreleasepool {
-            prepareRuntime();
-            if (enableSwitches(&failure)) {
-                usleep(kBundleLoadWait);
-            } else if (failure != NULL) {
-                return;
-            }
-            // AXUIElementSetMessagingTimeout on the system-wide element sets AXRuntime's
-            // process-wide messaging timeout, in seconds (24A446 AXRuntime
-            // 0x18f830eec..0x18f830f60, 0x18f871300..0x18f871318).
-            int status = sSetMessagingTimeout(sSystemWide, (float)timeout);
-            if (status != 0) {
-                failure = strdup([NSString stringWithFormat:@"accessibility: set the messaging timeout: error %d", status].UTF8String);
-                return;
-            }
-            NSData *input = [NSData dataWithBytesNoCopy:(void *)bytes length:length freeWhenDone:NO];
-            NSSet<Class> *classes = [(id<SWAXPTranslatorRequestClass>)sRequestClass allowedDecodableClasses];
-            NSError *error = nil;
-            id request = [NSKeyedUnarchiver unarchivedObjectOfClasses:classes fromData:input error:&error];
-            if (request == nil) {
-                failure = failureCause(@"accessibility: decode translator request", error);
-                return;
-            }
-            id<SWAXPTranslator> translator = [(id<SWAXPTranslatorClass>)sTranslatorClass sharedInstance];
-            static SWAXRuntimeDelegate *delegate;
-            static dispatch_once_t once;
-            dispatch_once(&once, ^{
-                delegate = [SWAXRuntimeDelegate new];
-                [translator setRuntimeDelegate:delegate];
-            });
-            uint64_t requestType = [(id<SWAXPTranslatorRequest>)request requestType];
-            __block id<SWAXPTranslatorResponse> response = processRequest(translator, request);
-            // A hit-test landing on this process's own window is served in-process, and AXRuntime
-            // answers -25204, which AXPTranslator reports as error 5, before reaching UIKit unless
-            // CFRunLoopGetCurrent() is CFRunLoopGetMain() (21D61 AXRuntime 0x1b894f39c, 0x1b894f5b8,
-            // 0x1b894f428; 24A446 AXRuntime 0x18f82fa5c, 0x18f82fd50, 0x18f82fad0; 21D61
-            // AccessibilityPlatformTranslation 0x20e866cac..0x20e866cb8).
-            if (requestType == kRequestHitTest && [response error] == kErrorCannotComplete &&
-                clock_gettime_nsec_np(CLOCK_UPTIME_RAW) < deadline) {
-                dispatch_sync(dispatch_get_main_queue(), ^{
-                    if (UIApplication.sharedApplication.applicationState != UIApplicationStateBackground) {
-                        response = processRequest(translator, request);
-                    }
-                });
-            }
-            // -[AXPTranslator_iOS systemAppElement] caches SpringBoard's element across resprings
-            // until setSystemAppElement:nil clears it (21H16 AccessibilityPlatformTranslation
-            // 0x214cb33d8..0x214cb3488, 0x214cb4658).
-            if (requestType == kRequestFrontmost && [response error] != kErrorTimedOut && ([response resultData] == nil || [response error] != 0)) {
-                [[translator platformTranslator] setSystemAppElement:nil];
-                response = processRequest(translator, request);
-            }
-            error = nil;
-            encoded = [NSKeyedArchiver archivedDataWithRootObject:response requiringSecureCoding:YES error:&error];
-            if (encoded == nil) {
-                failure = failureCause(@"accessibility: encode translator response", error);
-            }
+    @autoreleasepool {
+        *out_bytes = NULL;
+        *out_length = 0;
+        *out_error = NULL;
+        uint64_t deadline = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + (uint64_t)(timeout * NSEC_PER_SEC);
+        prepareRuntime();
+        if (enableSwitches(out_error)) {
+            usleep(kBundleLoadWait);
+        } else if (*out_error != NULL) {
+            return false;
         }
-    });
-    if (failure != NULL) {
-        *out_error = failure;
-        return false;
+        // AXUIElementSetMessagingTimeout on the system-wide element sets AXRuntime's
+        // process-wide messaging timeout, in seconds (24A446 AXRuntime
+        // 0x18f830eec..0x18f830f60, 0x18f871300..0x18f871318).
+        int status = sSetMessagingTimeout(sSystemWide, (float)timeout);
+        if (status != 0) {
+            *out_error = strdup([NSString stringWithFormat:@"accessibility: set the messaging timeout: error %d", status].UTF8String);
+            return false;
+        }
+        NSData *input = [NSData dataWithBytesNoCopy:(void *)bytes length:length freeWhenDone:NO];
+        NSSet<Class> *classes = [(id<SWAXPTranslatorRequestClass>)sRequestClass allowedDecodableClasses];
+        NSError *error = nil;
+        id request = [NSKeyedUnarchiver unarchivedObjectOfClasses:classes fromData:input error:&error];
+        if (request == nil) {
+            *out_error = failureCause(@"accessibility: decode translator request", error);
+            return false;
+        }
+        id<SWAXPTranslator> translator = [(id<SWAXPTranslatorClass>)sTranslatorClass sharedInstance];
+        static SWAXRuntimeDelegate *delegate;
+        static dispatch_once_t once;
+        dispatch_once(&once, ^{
+            delegate = [SWAXRuntimeDelegate new];
+            [translator setRuntimeDelegate:delegate];
+        });
+        uint64_t requestType = [(id<SWAXPTranslatorRequest>)request requestType];
+        __block id<SWAXPTranslatorResponse> response = processRequest(translator, request);
+        // A hit-test landing on this process's own window is served in-process, and AXRuntime
+        // answers -25204, which AXPTranslator reports as error 5, before reaching UIKit unless
+        // CFRunLoopGetCurrent() is CFRunLoopGetMain() (21D61 AXRuntime 0x1b894f39c, 0x1b894f5b8,
+        // 0x1b894f428; 24A446 AXRuntime 0x18f82fa5c, 0x18f82fd50, 0x18f82fad0; 21D61
+        // AccessibilityPlatformTranslation 0x20e866cac..0x20e866cb8).
+        if (requestType == kRequestHitTest && [response error] == kErrorCannotComplete &&
+            clock_gettime_nsec_np(CLOCK_UPTIME_RAW) < deadline) {
+            dispatch_sync(dispatch_get_main_queue(), ^{
+                if (UIApplication.sharedApplication.applicationState != UIApplicationStateBackground) {
+                    response = processRequest(translator, request);
+                }
+            });
+        }
+        // -[AXPTranslator_iOS systemAppElement] caches SpringBoard's element across resprings
+        // until setSystemAppElement:nil clears it (21H16 AccessibilityPlatformTranslation
+        // 0x214cb33d8..0x214cb3488, 0x214cb4658).
+        if (requestType == kRequestFrontmost && [response error] != kErrorTimedOut && ([response resultData] == nil || [response error] != 0)) {
+            [[translator platformTranslator] setSystemAppElement:nil];
+            response = processRequest(translator, request);
+        }
+        error = nil;
+        NSData *encoded = [NSKeyedArchiver archivedDataWithRootObject:response requiringSecureCoding:YES error:&error];
+        if (encoded == nil) {
+            *out_error = failureCause(@"accessibility: encode translator response", error);
+            return false;
+        }
+        *out_bytes = malloc(encoded.length);
+        memcpy(*out_bytes, encoded.bytes, encoded.length);
+        *out_length = encoded.length;
+        return true;
     }
-    *out_bytes = malloc(encoded.length);
-    memcpy(*out_bytes, encoded.bytes, encoded.length);
-    *out_length = encoded.length;
-    return true;
 }

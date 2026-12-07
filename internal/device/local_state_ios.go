@@ -5,6 +5,7 @@ package device
 /*
 #cgo CFLAGS: -fmodules -fobjc-arc
 #cgo LDFLAGS: -framework CoreFoundation -framework Foundation
+#include <stdlib.h>
 #include "local_state_ios.h"
 */
 import "C"
@@ -12,6 +13,7 @@ import "C"
 import (
 	"context"
 	"runtime/cgo"
+	"unsafe"
 
 	E "github.com/sagernet/sing/common/exceptions"
 )
@@ -25,35 +27,34 @@ func goSwiptLocalNotify(handle C.uintptr_t, name *C.char) {
 // passcode is set, 6 extended lock, and negative error codes on failure (19A346
 // MobileKeyBag 0x1978e45cc, SpringBoardFoundation).
 func (b *iosLocalBackend) Locked(context.Context) (bool, error) {
-	switch state := int(C.swipt_local_lock_state()); state {
+	switch state := C.swipt_local_lock_state(); state {
 	case 0, 3:
 		return false, nil
 	case 1, 2, 6:
 		return true, nil
 	default:
-		if state < 0 {
-			return false, E.New("MKBGetDeviceLockState error ", state)
-		}
-		return false, E.New("unknown lock state ", state)
+		return false, E.New("MKBGetDeviceLockState: ", state)
 	}
 }
 
 func (b *iosLocalBackend) BacklightState(context.Context) (string, error) {
-	return "", E.New("the backlight state is unavailable")
+	return backlightName(b.backlight())
 }
 
 func (b *iosLocalBackend) ObserveNotifications(ctx context.Context, names []string, ready func(), notify func(name string)) error {
-	cNames := cStrings(names...)
 	handle := cgo.NewHandle(notify)
 	defer handle.Delete()
-	var cErr *C.char
-	observer := C.swipt_local_notify_start(C.uintptr_t(handle), &cNames[0], C.size_t(len(cNames)), &cErr)
-	freeCStrings(cNames)
-	if observer == nil {
-		return E.New(takeCString(cErr))
+	observer := C.swipt_local_notify_create()
+	defer C.swipt_local_notify_stop(observer)
+	for _, name := range names {
+		cName := C.CString(name)
+		status := C.swipt_local_notify_add(observer, C.uintptr_t(handle), cName)
+		C.free(unsafe.Pointer(cName))
+		if status != 0 {
+			return E.New("observe ", name, ": notify status ", status)
+		}
 	}
 	ready()
 	<-ctx.Done()
-	C.swipt_local_notify_stop(observer)
 	return context.Cause(ctx)
 }

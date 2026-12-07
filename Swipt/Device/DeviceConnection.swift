@@ -36,7 +36,6 @@ final class DeviceConnection {
     private(set) var usesCellular = false
     private(set) var isAvailable = false
 
-    let isLocal: Bool
     let remotePairing = RemotePairingBrowser()
     let pairingSession: PairingSession
     @PerceptionIgnored private let device: LibSwiptDevice
@@ -51,7 +50,6 @@ final class DeviceConnection {
 
     init(_ device: LibSwiptDevice, events: DeviceEvents) {
         self.device = device
-        isLocal = device.isLocal()
         pairingSession = PairingSession(device: device)
         remotePairing.onPortChange = { [weak self] port in
             self?.device.setRemotePairingPort(Int32(port))
@@ -63,7 +61,7 @@ final class DeviceConnection {
     }
 
     var unavailableReason: String? {
-        if !isLocal, !pairing.isPaired {
+        if !UnsandboxedPlatform.isActive, !pairing.isPaired {
             return String(localized: "Pair this device in Swipt first.")
         }
         if usesCellular {
@@ -77,7 +75,7 @@ final class DeviceConnection {
 
     func start(ready: @escaping () -> Void) {
         observeSettings()
-        if isLocal {
+        if UnsandboxedPlatform.isActive {
             observeAvailability()
             ready()
             return
@@ -94,7 +92,7 @@ final class DeviceConnection {
     }
 
     func setBrowsing(_ browsing: Bool) {
-        guard !isLocal, browsing != isBrowsing else { return }
+        guard !UnsandboxedPlatform.isActive, browsing != isBrowsing else { return }
         isBrowsing = browsing
         if browsing {
             remotePairing.start()
@@ -104,7 +102,7 @@ final class DeviceConnection {
     }
 
     func startProbing() {
-        guard !isLocal else { return }
+        guard !UnsandboxedPlatform.isActive else { return }
         remotePairing.start()
         probeClients += 1
         if probeClients == 1 {
@@ -194,7 +192,7 @@ final class DeviceConnection {
     }
 
     func stopProbing() {
-        guard !isLocal else { return }
+        guard !UnsandboxedPlatform.isActive else { return }
         remotePairing.stop()
         probeClients = max(0, probeClients - 1)
         guard probeClients == 0 else { return }
@@ -272,7 +270,7 @@ final class DeviceConnection {
         default:
             phase = change.errorCode == LibSwiptDeviceErrorNone ? .idle : .failed
         }
-        guard !isLocal else { return }
+        guard !UnsandboxedPlatform.isActive else { return }
         if phase.isAttached {
             probeTask?.cancel()
             probeTask = nil

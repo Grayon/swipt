@@ -214,7 +214,7 @@ func (c *conn) dismissScreenViewingBanner(ctx context.Context) error {
 		if dismissed {
 			continue
 		}
-		err = c.ax.do(ctx, true, view.model.generation, func(ctx context.Context, client *accessibility.RemoteClient) error {
+		err = c.ax.do(ctx, true, view.model.generation, func(ctx context.Context, client *accessibility.Client) error {
 			var err error
 			dismissed, err = client.DismissScreenViewingBanner(ctx, banner.node.AX)
 			return err

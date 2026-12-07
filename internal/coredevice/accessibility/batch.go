@@ -47,7 +47,7 @@ func (b *Batch) add(request remoteRequest, handle func(remoteResponse, *Batch) e
 	b.handlers = append(b.handlers, handle)
 }
 
-func (c *RemoteClient) Run(ctx context.Context, batch *Batch) error {
+func (c *Client) Run(ctx context.Context, batch *Batch) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for len(batch.requests) > 0 {
@@ -66,11 +66,11 @@ func (c *RemoteClient) Run(ctx context.Context, batch *Batch) error {
 	return nil
 }
 
-func (c *RemoteClient) Err() error {
+func (c *Client) Err() error {
 	return context.Cause(c.ctx)
 }
 
-func (c *RemoteClient) Done() <-chan struct{} {
+func (c *Client) Done() <-chan struct{} {
 	return c.ctx.Done()
 }
 

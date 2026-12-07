@@ -3,14 +3,13 @@
 #import "local_info_ios.h"
 
 #import <Foundation/Foundation.h>
-#import <TargetConditionals.h>
 #include <dlfcn.h>
 #include <stdlib.h>
 #include <string.h>
 
 @protocol SWCADisplayMode <NSObject>
-- (uint32_t)width;
-- (uint32_t)height;
+- (NSUInteger)width;
+- (NSUInteger)height;
 @end
 
 @protocol SWCADisplay <NSObject>
@@ -20,7 +19,7 @@
 - (id<SWCADisplayMode>)currentMode;
 - (CGSize)nativeSize;
 - (NSString *)currentOrientation;
-- (int32_t)pointScale;
+- (NSUInteger)pointScale;
 @end
 
 @protocol SWCADisplayClass <NSObject>
@@ -32,9 +31,6 @@ extern CFTypeRef SecTaskCreateFromSelf(CFAllocatorRef allocator);
 extern CFTypeRef SecTaskCopyValueForEntitlement(CFTypeRef task, CFStringRef entitlement, CFErrorRef *error);
 
 bool swipt_local_available(void) {
-#if TARGET_OS_SIMULATOR
-    return false;
-#else
     static bool available;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
@@ -47,7 +43,6 @@ bool swipt_local_available(void) {
         CFRelease(task);
     });
     return available;
-#endif
 }
 
 static id gestaltAnswer(NSString *key) {
@@ -119,7 +114,7 @@ void swipt_local_displays(swipt_local_display_info **out, size_t *count) {
             info->native_width = (int32_t)display.nativeSize.width;
             info->native_height = (int32_t)display.nativeSize.height;
             info->orientation = copyString(display.currentOrientation);
-            info->point_scale = display.pointScale;
+            info->point_scale = (int32_t)display.pointScale;
         }];
         *out = list;
         *count = displays.count;

@@ -24,14 +24,12 @@ import (
 	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/swipt-automation/swipt/internal/coredevice/display"
+	"github.com/swipt-automation/swipt/internal/fault"
 	"github.com/swipt-automation/swipt/internal/rfb/media"
 	"github.com/swipt-automation/swipt/internal/screen"
 )
 
-const (
-	localScreenFrameRate    = 30
-	localScreenPollInterval = 250 * time.Millisecond
-)
+const localScreenFrameRate = 30
 
 var _ screen.SurfaceStream = (*localScreenStream)(nil)
 
@@ -47,10 +45,15 @@ type localScreens struct {
 	shown    display.DisplayInfo
 	info     screen.Info
 	turns    int
-	stopPoll context.CancelFunc
+	watch    *localDisplayWatch
 	capture  *localScreenCapture
 	frames   bool
 	encoding localScreenEncoding
+}
+
+type localDisplayWatch struct {
+	native unsafe.Pointer
+	handle cgo.Handle
 }
 
 type localScreenCapture struct {
@@ -61,9 +64,8 @@ type localScreenCapture struct {
 
 type localScreenStream struct {
 	screens  *localScreens
-	options  screen.Options
+	bitrate  uint64
 	consumer screen.Consumer
-	release  func()
 	encoding bool
 }
 
@@ -101,22 +103,35 @@ func (m *localScreens) CaptureScreenshot(_ context.Context, shown display.Displa
 	return C.GoBytes(data, C.int(length)), nil
 }
 
-func (m *localScreens) OpenScreenStream(_ context.Context, options screen.Options, consumer screen.Consumer, release func()) (screen.Stream, error) {
+func (m *localScreens) OpenScreenStream(_ context.Context, _ *screenStreams, options screen.Options, consumer screen.Consumer) (screen.Stream, error) {
 	active, found := display.Active(localDisplays())
 	if !found {
 		return nil, E.New("the device lists no usable screen")
 	}
-	stream := &localScreenStream{screens: m, options: options, consumer: consumer, release: release}
+	stream := &localScreenStream{screens: m, bitrate: options.MaximumBitrate, consumer: consumer}
 	m.access.Lock()
 	defer m.access.Unlock()
 	if len(m.streams) == 0 {
 		m.showLocked(active)
-		pollContext, stopPoll := context.WithCancel(context.Background())
-		m.stopPoll = stopPoll
-		go m.poll(pollContext)
+		watch := &localDisplayWatch{handle: cgo.NewHandle(m)}
+		var message *C.char
+		watch.native = C.swipt_local_display_watch(C.uintptr_t(watch.handle), C.uint32_t(active.ID), &message)
+		if watch.native == nil {
+			watch.handle.Delete()
+			return nil, E.New(takeCString(message))
+		}
+		m.watch = watch
 	}
 	m.streams[stream] = struct{}{}
 	return stream, nil
+}
+
+func (m *localScreens) StartVideo(context.Context, display.StreamOptions) (*display.Stream, error) {
+	return nil, E.Extend(fault.ErrUnsupported, "the device's video stream is not available to Swipt running on the device itself")
+}
+
+func (m *localScreens) StartAudio(context.Context, display.StreamOptions) (*display.Stream, error) {
+	return nil, E.Extend(fault.ErrUnsupported, "the device's sound stream is not available to Swipt running on the device itself")
 }
 
 func (m *localScreens) showLocked(active display.DisplayInfo) {
@@ -125,27 +140,9 @@ func (m *localScreens) showLocked(active display.DisplayInfo) {
 	m.turns = orientationTurns(active.CurrentOrientation)
 }
 
-func (m *localScreens) poll(ctx context.Context) {
-	ticker := time.NewTicker(localScreenPollInterval)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-		active, found := display.Active(localDisplays())
-		if found {
-			m.update(active)
-		}
-	}
-}
-
 func (m *localScreens) update(active display.DisplayInfo) {
 	m.access.Lock()
-	shown := m.shown
-	if active.ID == shown.ID && active.Width == shown.Width && active.Height == shown.Height &&
-		active.StreamWidth == shown.StreamWidth && active.StreamHeight == shown.StreamHeight && active.PointScale == shown.PointScale {
+	if active.ID == m.shown.ID && screenInfo(active) == m.info {
 		turns := orientationTurns(active.CurrentOrientation)
 		if turns != m.turns {
 			m.turns = turns
@@ -175,7 +172,7 @@ func (m *localScreens) syncLocked(refreshFrames, refreshEncoding bool) {
 	for stream := range m.streams {
 		if stream.encoding {
 			encoding.enabled = true
-			encoding.bitrate = max(encoding.bitrate, stream.options.MaximumBitrate)
+			encoding.bitrate = max(encoding.bitrate, stream.bitrate)
 		}
 	}
 	if encoding.enabled && encoding.bitrate == 0 {
@@ -232,11 +229,12 @@ func (m *localScreens) end(failed *localScreenCapture, err error) {
 	m.frames, m.encoding = false, localScreenEncoding{}
 	streams, watchers := m.streams, m.watchers
 	m.streams, m.watchers = make(map[*localScreenStream]struct{}), make(map[*localScreenWatcher]struct{})
-	if m.stopPoll != nil {
-		m.stopPoll()
-		m.stopPoll = nil
-	}
+	watch := m.watch
+	m.watch = nil
 	m.access.Unlock()
+	if watch != nil {
+		watch.stop()
+	}
 	if capture != nil {
 		capture.stop()
 	}
@@ -245,7 +243,6 @@ func (m *localScreens) end(failed *localScreenCapture, err error) {
 	}
 	for stream := range streams {
 		stream.consumer.ScreenEnded(err)
-		stream.release()
 	}
 }
 
@@ -275,6 +272,11 @@ func (m *localScreens) unit(capture *localScreenCapture, unit *media.AccessUnit)
 	for _, stream := range streams {
 		stream.consumer.ScreenUnit(unit)
 	}
+}
+
+func (w *localDisplayWatch) stop() {
+	C.swipt_local_display_unwatch(w.native)
+	w.handle.Delete()
 }
 
 func (c *localScreenCapture) stop() {
@@ -348,9 +350,9 @@ func (s *localScreenStream) Close() {
 				watchers = append(watchers, watcher)
 			}
 		}
-		if len(m.streams) == 0 && m.stopPoll != nil {
-			m.stopPoll()
-			m.stopPoll = nil
+		if len(m.streams) == 0 {
+			go m.watch.stop()
+			m.watch = nil
 		}
 		m.syncLocked(false, false)
 	}
@@ -358,7 +360,6 @@ func (s *localScreenStream) Close() {
 	for _, watcher := range watchers {
 		watcher.stop()
 	}
-	s.release()
 }
 
 func (w *localScreenWatcher) deliver(buffer unsafe.Pointer, arrival time.Time, turns int, changed bool) {
@@ -385,6 +386,14 @@ func (w *localScreenWatcher) fail(err error) {
 	w.access.Unlock()
 	if !stopped {
 		w.failed(err)
+	}
+}
+
+//export goSwiptLocalScreenDisplayChanged
+func goSwiptLocalScreenDisplayChanged(handle C.uintptr_t) {
+	active, found := display.Active(localDisplays())
+	if found {
+		cgo.Handle(handle).Value().(*localScreens).update(active)
 	}
 }
 

@@ -106,7 +106,6 @@ func (p *LoopbackProbe) Cancel() {
 
 type Device struct {
 	logFactory  *log.Factory
-	local       bool
 	connection  *device.Connection
 	services    *automation.Host
 	pairingPort atomic.Uint32
@@ -118,7 +117,6 @@ func newDevice(options *DeviceOptions, handler DeviceHandler, logFactory *log.Fa
 	if device.LocalAvailable() {
 		return &Device{
 			logFactory: logFactory,
-			local:      true,
 			connection: device.New(device.Options{
 				Name:           device.LocalDeviceName(),
 				Local:          true,
@@ -183,10 +181,6 @@ func newDevice(options *DeviceOptions, handler DeviceHandler, logFactory *log.Fa
 		BacklightState:            handler.BacklightState,
 	})
 	return d
-}
-
-func (d *Device) IsLocal() bool {
-	return d.local
 }
 
 func (d *Device) SetPairingRecord(record []byte) error {

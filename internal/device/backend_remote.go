@@ -2,20 +2,22 @@ package device
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
 
+	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
 	"github.com/swipt-automation/swipt/internal/coredevice"
 	"github.com/swipt-automation/swipt/internal/coredevice/accessibility"
 	"github.com/swipt-automation/swipt/internal/coredevice/apps"
+	"github.com/swipt-automation/swipt/internal/coredevice/debugserver"
 	"github.com/swipt-automation/swipt/internal/coredevice/display"
 	"github.com/swipt-automation/swipt/internal/coredevice/hid"
 	"github.com/swipt-automation/swipt/internal/coredevice/instruments"
 	"github.com/swipt-automation/swipt/internal/coredevice/pasteboard"
-	"github.com/swipt-automation/swipt/internal/coredevice/screencapture"
 	"github.com/swipt-automation/swipt/internal/coredevice/springboard"
 )
 
@@ -25,9 +27,13 @@ const notificationProxyService = "com.apple.mobile.notification_proxy.shim.remot
 
 type remoteBackend struct {
 	*coredevice.Device
-	owner   context.Context
-	logger  logger.ContextLogger
-	display *display.Client
+	owner       context.Context
+	cancelOwner context.CancelCauseFunc
+	logger      logger.ContextLogger
+	display     *display.Client
+	backlight   func() int32
+
+	captureAccess sync.Mutex
 
 	lockAccess sync.Mutex
 	lockState  *coredevice.LockStateConn
@@ -36,11 +42,23 @@ type remoteBackend struct {
 	location       *instruments.Location
 }
 
-func newRemoteBackend(owner context.Context, device *coredevice.Device, logger logger.ContextLogger) *remoteBackend {
-	return &remoteBackend{Device: device, owner: owner, logger: logger, display: display.New(owner, device, logger)}
+func newRemoteBackend(device *coredevice.Device, logger logger.ContextLogger, backlight func() int32) *remoteBackend {
+	owner, cancelOwner := context.WithCancelCause(context.Background())
+	go func() {
+		select {
+		case <-device.Done():
+			cancelOwner(device.Err())
+		case <-owner.Done():
+		}
+	}()
+	return &remoteBackend{
+		Device: device, owner: owner, cancelOwner: cancelOwner, logger: logger,
+		display: display.New(owner, device, logger), backlight: backlight,
+	}
 }
 
 func (b *remoteBackend) Close() error {
+	b.cancelOwner(context.Canceled)
 	b.locationAccess.Lock()
 	b.closeLocation()
 	b.locationAccess.Unlock()
@@ -57,7 +75,18 @@ func (b *remoteBackend) Displays(ctx context.Context) ([]display.DisplayInfo, er
 	return b.display.Displays(ctx)
 }
 
+func (b *remoteBackend) StartVideo(ctx context.Context, options display.StreamOptions) (*display.Stream, error) {
+	return b.display.StartVideo(ctx, options)
+}
+
+func (b *remoteBackend) StartAudio(ctx context.Context, options display.StreamOptions) (*display.Stream, error) {
+	return b.display.StartAudio(ctx, options)
+}
+
 func (b *remoteBackend) BacklightState(ctx context.Context) (string, error) {
+	if b.backlight != nil {
+		return backlightName(b.backlight())
+	}
 	return b.display.BacklightState(ctx)
 }
 
@@ -122,12 +151,18 @@ func (b *remoteBackend) NewPasteboard(ctx context.Context) pasteboardClient {
 	return pasteboard.New(ctx, b.Device, b.logger)
 }
 
-func (b *remoteBackend) OpenAX(ctx context.Context, display func() int, pushed func(accessibility.Push)) (*accessibility.RemoteClient, error) {
+func (b *remoteBackend) OpenAX(ctx context.Context, display func() int, pushed func(accessibility.Push)) (*accessibility.Client, error) {
 	return accessibility.DialRemote(ctx, b.owner, b.Device, display, pushed)
 }
 
-func (b *remoteBackend) CaptureScreenshot(ctx context.Context, shown display.DisplayInfo) ([]byte, error) {
-	return screencapture.Capture(ctx, b.Device, shown.UniqueID)
+func (b *remoteBackend) AXDaemon(ctx context.Context) (uint64, error) {
+	processes, err := apps.Processes(ctx, b.Device)
+	if err != nil {
+		return 0, err
+	}
+	return common.Find(processes, func(it apps.Process) bool {
+		return strings.HasSuffix(it.Executable, "/AccessibilityAudit.framework/Support/axauditd")
+	}).PID, nil
 }
 
 func (b *remoteBackend) ListApps(ctx context.Context) ([]apps.App, error) {
@@ -163,6 +198,10 @@ func (b *remoteBackend) OpenSysmon(ctx context.Context, interval time.Duration, 
 		return nil, err
 	}
 	return tap, nil
+}
+
+func (b *remoteBackend) AttachJIT(ctx context.Context, pid uint64) (*debugserver.JIT, error) {
+	return debugserver.AttachJIT(ctx, b.Device, pid)
 }
 
 func (b *remoteBackend) SetLocation(ctx context.Context, latitude, longitude float64) error {

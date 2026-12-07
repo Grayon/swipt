@@ -75,7 +75,7 @@ func (p *Phone) Find(ctx context.Context, selectors []*Selector, depth int64) (*
 	key += ":" + strconv.FormatUint(options.PID, 10) + ":" + within + ":" + strconv.FormatInt(depth, 10) + ":" + strconv.FormatBool(options.Modal) + ":" +
 		strconv.FormatBool(options.Focused) + ":" + fmt.Sprint(options.Attributes)
 	queued := time.Now()
-	value, err := c.ax.read(ctx, key, func(ctx context.Context, client *accessibility.RemoteClient) (any, error) {
+	value, err := c.ax.read(ctx, key, func(ctx context.Context, client *accessibility.Client) (any, error) {
 		started := time.Now()
 		screen, err := client.ReadApplication(ctx, options)
 		waits := "geometry " + geometryTook.String() + ", queued " + started.Sub(queued).String()
@@ -161,7 +161,7 @@ func (p *Phone) Perform(ctx context.Context, ref, name string) error {
 	}
 	started := time.Now()
 	s := &axSession{phone: p, conn: c, geometry: geometry}
-	err = c.ax.do(ctx, true, 0, func(ctx context.Context, client *accessibility.RemoteClient) error {
+	err = c.ax.do(ctx, true, 0, func(ctx context.Context, client *accessibility.Client) error {
 		s.client = client
 		node, err := p.element(c, ref)
 		if err != nil {

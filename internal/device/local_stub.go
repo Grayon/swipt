@@ -12,6 +12,6 @@ func LocalDeviceName() string {
 	return ""
 }
 
-func openLocalBackend(logger.ContextLogger) localBackend {
+func openLocalBackend(logger.ContextLogger, func() int32) backend {
 	return nil
 }

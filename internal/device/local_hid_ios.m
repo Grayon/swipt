@@ -58,7 +58,8 @@ static int32_t (*sUserDeviceHandleReport)(IOHIDUserDeviceRef, uint64_t, const ui
 
 static IOHIDEventSystemClientRef sClient;
 
-// The touchscreen's sender ID.
+// AccessibilityUtilities names this sender ID AccessibilityPhysicalInteraction, which backboardd registers and SpringBoard
+// counts among the accessibility senders (21D61 AccessibilityUtilities, backboardd, SpringBoard).
 static const uint64_t kSenderID = 0x8000000817319372ULL;
 
 static void initialize(void) {
@@ -149,15 +150,13 @@ void swipt_local_hid_send_key(uint16_t usage_page, uint16_t usage, bool down) {
     dispatchEvent(event);
 }
 
-static const uint8_t kHardwareKeyboardDescriptor[] = {
-    0x05, 0x01, 0x09, 0x06, 0xa1, 0x01, 0x05, 0x07, 0x19, 0x00, 0x29, 0xe7, 0x15, 0x00, 0x25, 0x01,
-    0x75, 0x01, 0x96, 0xe8, 0x00, 0x81, 0x02, 0xc0,
-};
-
-static const uint8_t kSoftwareKeyboardDescriptor[] = {
-    0x05, 0x0c, 0x09, 0x01, 0xa1, 0x01, 0x05, 0x07, 0x19, 0x00, 0x29, 0xe7, 0x15, 0x00, 0x25, 0x01,
-    0x75, 0x01, 0x96, 0xe8, 0x00, 0x81, 0x02, 0xc0,
-};
+static NSData *keyboardDescriptor(bool hardware) {
+    const uint8_t descriptor[] = {
+        0x05, hardware ? 0x01 : 0x0c, 0x09, hardware ? 0x06 : 0x01, 0xa1, 0x01, 0x05, 0x07, 0x19, 0x00, 0x29, 0xe7, 0x15, 0x00,
+        0x25, 0x01, 0x75, 0x01, 0x96, 0xe8, 0x00, 0x81, 0x02, 0xc0,
+    };
+    return [NSData dataWithBytes:descriptor length:sizeof(descriptor)];
+}
 
 @interface SWLocalKeyboard : NSObject
 @end
@@ -223,8 +222,7 @@ void *swipt_local_keyboard_create(
         });
         sClientActivate(client);
         NSDictionary *properties = @{
-            @"ReportDescriptor" : hardware ? [NSData dataWithBytes:kHardwareKeyboardDescriptor length:sizeof(kHardwareKeyboardDescriptor)]
-                                           : [NSData dataWithBytes:kSoftwareKeyboardDescriptor length:sizeof(kSoftwareKeyboardDescriptor)],
+            @"ReportDescriptor" : keyboardDescriptor(hardware),
             @"VendorID" : @(vendor_id),
             @"ProductID" : @(product_id),
             @"Product" : @(product),

@@ -62,13 +62,13 @@ type videoDecoder struct {
 
 type surfaceFrames struct {
 	stream *screenStream
-	scale  float64
+	info   screen.Info
 	stop   func()
 }
 
 func newLiveFrames(stream *screenStream) (liveFrames, error) {
 	if surface, isSurface := stream.device.(screen.SurfaceStream); isSurface {
-		frames := &surfaceFrames{stream: stream, scale: stream.info.Scale}
+		frames := &surfaceFrames{stream: stream, info: stream.info}
 		frames.stop = surface.WatchFrames(frames.frame, func(err error) { stream.framesFailed(frames, err) })
 		return frames, nil
 	}
@@ -77,7 +77,7 @@ func newLiveFrames(stream *screenStream) (liveFrames, error) {
 }
 
 func (f *surfaceFrames) frame(buffer unsafe.Pointer, arrival time.Time, turns int) {
-	f.stream.deliver(frameNode(&pixelBuffer{pointer: buffer}, screen.Info{Scale: f.scale}, turns, math.NaN(), milliseconds(arrival)))
+	f.stream.deliver(frameNode(&pixelBuffer{pointer: buffer}, f.info, turns, math.NaN(), milliseconds(arrival)))
 }
 
 func (f *surfaceFrames) unit(*media.AccessUnit, *hevcFormat, bool, bool) bool {

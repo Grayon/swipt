@@ -5,27 +5,27 @@ package device
 import (
 	"context"
 	"net"
-	"sync"
 	"sync/atomic"
-	"unsafe"
 
+	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
 	"github.com/swipt-automation/swipt/internal/coredevice"
 	"github.com/swipt-automation/swipt/internal/coredevice/accessibility"
+	"github.com/swipt-automation/swipt/internal/coredevice/debugserver"
+	"github.com/swipt-automation/swipt/internal/fault"
 )
 
 type iosLocalBackend struct {
 	*localScreens
-	logger logger.ContextLogger
-	info   coredevice.DeviceInfo
-	closed atomic.Bool
-
-	locationAccess sync.Mutex
-	location       unsafe.Pointer
+	localLocation
+	logger    logger.ContextLogger
+	info      coredevice.DeviceInfo
+	backlight func() int32
+	closed    atomic.Bool
 }
 
-func openLocalBackend(logger logger.ContextLogger) localBackend {
-	return &iosLocalBackend{localScreens: newLocalScreens(), logger: logger, info: localDeviceInfo()}
+func openLocalBackend(logger logger.ContextLogger, backlight func() int32) backend {
+	return &iosLocalBackend{localScreens: newLocalScreens(), logger: logger, info: localDeviceInfo(), backlight: backlight}
 }
 
 func (b *iosLocalBackend) Info() coredevice.DeviceInfo {
@@ -43,12 +43,14 @@ func (b *iosLocalBackend) Err() error {
 func (b *iosLocalBackend) Close() error {
 	b.closed.Store(true)
 	b.end(nil, net.ErrClosed)
-	b.locationAccess.Lock()
 	b.closeLocation()
-	b.locationAccess.Unlock()
 	return nil
 }
 
-func (b *iosLocalBackend) OpenAX(ctx context.Context, display func() int, pushed func(accessibility.Push)) (*accessibility.RemoteClient, error) {
+func (b *iosLocalBackend) OpenAX(ctx context.Context, display func() int, pushed func(accessibility.Push)) (*accessibility.Client, error) {
 	return accessibility.OpenLocal(ctx, display, pushed), nil
+}
+
+func (b *iosLocalBackend) AttachJIT(context.Context, uint64) (*debugserver.JIT, error) {
+	return nil, E.Extend(fault.ErrUnsupported, "JIT cannot be enabled by Swipt running on the device itself")
 }

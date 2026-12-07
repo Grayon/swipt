@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/swipt-automation/swipt/internal/coredevice"
 	"github.com/swipt-automation/swipt/internal/coredevice/apps"
@@ -90,10 +91,13 @@ type foreground struct {
 	next      int
 	stop      context.CancelFunc
 	stopped   chan struct{}
+	bundles   map[string]string
+	listed    map[string]bool
+	unlisted  map[string]bool
 }
 
 func newForeground(c *conn) *foreground {
-	f := &foreground{conn: c, listeners: make(map[int]func(ForegroundApp))}
+	f := &foreground{conn: c, listeners: make(map[int]func(ForegroundApp)), unlisted: make(map[string]bool)}
 	f.driver = c.backend.NewForeground(f)
 	return f
 }
@@ -213,6 +217,37 @@ func (f *foreground) waitFor(ctx context.Context, bundleID string, deadline time
 	}
 }
 
+func (f *foreground) relist(ctx context.Context, bundleIDs ...string) error {
+	f.access.Lock()
+	loaded := f.listed != nil
+	unknown := common.Filter(bundleIDs, func(it string) bool { return !f.listed[it] && !f.unlisted[it] })
+	f.access.Unlock()
+	if loaded && len(unknown) == 0 {
+		return nil
+	}
+	installed, err := f.conn.backend.ListApps(ctx)
+	if err != nil {
+		return err
+	}
+	bundles := make(map[string]string)
+	listed := make(map[string]bool)
+	for _, app := range installed {
+		if app.Path != "" {
+			bundles[app.Path] = app.BundleID
+		}
+		listed[app.BundleID] = true
+	}
+	f.access.Lock()
+	defer f.access.Unlock()
+	f.bundles, f.listed = bundles, listed
+	for _, bundleID := range unknown {
+		if !listed[bundleID] {
+			f.unlisted[bundleID] = true
+		}
+	}
+	return nil
+}
+
 func (f *foreground) close() {
 	f.access.Lock()
 	stop, stopped := f.stop, f.stopped
@@ -229,9 +264,6 @@ type remoteForeground struct {
 	*foreground
 	device *coredevice.Device
 
-	bundles   map[string]string
-	listed    map[string]bool
-	unlisted  map[string]bool
 	paths     map[uint64]string
 	focal     map[uint64]focalApp
 	roles     map[uint64]uint64
@@ -257,9 +289,6 @@ func (f *remoteForeground) readFrontmost(ctx context.Context) (frontApplication,
 }
 
 func (f *remoteForeground) readShown(ctx context.Context) (frontApplication, map[uint64]string, error) {
-	if err := f.loadBundles(ctx); err != nil {
-		return frontApplication{}, nil, E.Cause(err, "list the apps")
-	}
 	asked := time.Now()
 	info, err := f.deviceInfo(ctx, &f.list)
 	if err != nil {
@@ -276,7 +305,7 @@ func (f *remoteForeground) readShown(ctx context.Context) (frontApplication, map
 		}
 	}
 	if err = f.relist(ctx, foreground...); err != nil {
-		return frontApplication{}, nil, err
+		return frontApplication{}, nil, E.Cause(err, "list the apps")
 	}
 	f.access.Lock()
 	current, listed := f.current, f.listed
@@ -357,9 +386,6 @@ func (f *remoteForeground) close() {
 func (f *remoteForeground) bundleOf(pid uint64) string {
 	f.access.Lock()
 	defer f.access.Unlock()
-	if f.bundles == nil {
-		return ""
-	}
 	return f.bundles[f.paths[pid]]
 }
 
@@ -377,7 +403,7 @@ func (f *remoteForeground) track(ctx context.Context) {
 		return event.Kind == EventDevice && slices.Contains(frontNotifications, event.Name)
 	})
 	defer unsubscribe()
-	if err := f.loadBundles(ctx); err != nil && ctx.Err() == nil {
+	if err := f.relist(ctx); err != nil && ctx.Err() == nil {
 		f.conn.logger.Debug(E.Cause(err, "list apps"))
 	}
 	var pushes <-chan instruments.AppState
@@ -645,53 +671,6 @@ func (f *remoteForeground) role(ctx context.Context, entry roleEntry) {
 		}
 	}
 	f.saw(front)
-}
-
-func (f *remoteForeground) loadBundles(ctx context.Context) error {
-	f.access.Lock()
-	loaded := f.bundles != nil
-	f.access.Unlock()
-	if loaded {
-		return nil
-	}
-	return f.listApps(ctx, nil)
-}
-
-func (f *remoteForeground) relist(ctx context.Context, bundleIDs ...string) error {
-	f.access.Lock()
-	unknown := slices.DeleteFunc(slices.Clone(bundleIDs), func(it string) bool { return f.listed[it] || f.unlisted[it] })
-	f.access.Unlock()
-	if len(unknown) == 0 {
-		return nil
-	}
-	return f.listApps(ctx, unknown)
-}
-
-func (f *remoteForeground) listApps(ctx context.Context, unknown []string) error {
-	installed, err := apps.List(ctx, f.device)
-	if err != nil {
-		return err
-	}
-	bundles := make(map[string]string)
-	listed := make(map[string]bool)
-	for _, app := range installed {
-		if app.Path != "" {
-			bundles[app.Path] = app.BundleID
-		}
-		listed[app.BundleID] = true
-	}
-	f.access.Lock()
-	defer f.access.Unlock()
-	f.bundles, f.listed = bundles, listed
-	if f.unlisted == nil {
-		f.unlisted = make(map[string]bool)
-	}
-	for _, bundleID := range unknown {
-		if !listed[bundleID] {
-			f.unlisted[bundleID] = true
-		}
-	}
-	return nil
 }
 
 func (f *remoteForeground) record(state instruments.AppState) (launched string) {

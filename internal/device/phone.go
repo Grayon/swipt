@@ -62,8 +62,6 @@ type Phone struct {
 	connection *Connection
 	logger     logger.ContextLogger
 
-	captureAccess sync.Mutex
-
 	locationAccess sync.Mutex
 	location       *simulatedLocation
 
@@ -495,7 +493,7 @@ func (p *Phone) read(ctx context.Context, c *conn, options SnapshotOptions) (*Ph
 			return nil, err
 		}
 	}
-	value, err := c.ax.read(ctx, options.key(), func(ctx context.Context, client *accessibility.RemoteClient) (any, error) {
+	value, err := c.ax.read(ctx, options.key(), func(ctx context.Context, client *accessibility.Client) (any, error) {
 		return p.readScreen(ctx, c, client, geometry, springboard, base, options)
 	})
 	if err != nil {
@@ -506,7 +504,7 @@ func (p *Phone) read(ctx context.Context, c *conn, options SnapshotOptions) (*Ph
 	return model, nil
 }
 
-func (p *Phone) readScreen(ctx context.Context, c *conn, client *accessibility.RemoteClient, geometry phoneGeometry, springboard uint64, base *PhoneNode, options SnapshotOptions) (*PhoneModel, error) {
+func (p *Phone) readScreen(ctx context.Context, c *conn, client *accessibility.Client, geometry phoneGeometry, springboard uint64, base *PhoneNode, options SnapshotOptions) (*PhoneModel, error) {
 	started := time.Now()
 	var screen *accessibility.Screen
 	var err error
@@ -713,28 +711,21 @@ func (p *Phone) WatchForeground(ctx context.Context, emit func(string)) error {
 	}
 }
 
-func (c *conn) localBacklight() (string, bool) {
-	read := c.connection.options.BacklightState
-	if read == nil {
-		return "", false
-	}
-	switch read() {
+func backlightName(state int32) (string, error) {
+	switch state {
 	case 0:
-		return "off", true
+		return "off", nil
 	case 1:
-		return "inactiveOn", true
+		return "inactiveOn", nil
 	case 2:
-		return "activeOn", true
+		return "activeOn", nil
 	case 3:
-		return "dimmed", true
+		return "dimmed", nil
 	}
-	return "", false
+	return "", E.New("unknown backlight state ", state)
 }
 
 func (c *conn) backlight(ctx context.Context) (string, error) {
-	if state, local := c.localBacklight(); local {
-		return state, nil
-	}
 	state, err := c.backend.BacklightState(ctx)
 	if err != nil {
 		return "", E.Cause(err, "read the backlight state")

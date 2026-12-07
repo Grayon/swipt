@@ -90,20 +90,6 @@ func (c *Client) PrepareTouches(ctx context.Context) error {
 	return nil
 }
 
-func (c *Client) Tap(ctx context.Context, touch Touch) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	c.edge = EdgeNone
-	touches := []Touch{touch}
-	err := c.sendTouches(ctx, digitizerStart, touches)
-	var releaseErr error
-	if err == nil {
-		releaseErr = c.sendTouches(c.ctx, digitizerEnd, touches)
-	}
-	return E.Errors(err, ctx.Err(), releaseErr)
-}
-
 func (c *Client) SetTouches(ctx context.Context, touches []Touch, edge Edge) error {
 	eventType := uint64(digitizerPosition)
 	if len(c.touches) == 0 {

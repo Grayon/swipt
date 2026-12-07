@@ -110,10 +110,11 @@ const (
 	ActionShowContextMenu   = 13
 )
 
-// AXP 119 and 120 are absent from AXPTranslator_iOS's attribute table on iOS 16
-// (AccessibilityPlatformTranslation -[AXPTranslator_iOS attributeFromRequest:]),
-// so Batch.Attributes reads expanded and URL via attributeNative (63) with
-// native 2114 and 2020.
+// -[AXPTranslator_iOS attributeFromRequest:] maps AXP 119 and 120 to native
+// 2114 and 2020 from iOS 17 (21A329 AccessibilityPlatformTranslation
+// 0x20d386618, 0x20d386620), while on iOS 16 its table ends at 118 and type 5
+// leaves both out of the answer (20E247 AccessibilityPlatformTranslation
+// 0x1fabf98b0, 0x1fabf991c; 20H392).
 var elementAttributes = []any{
 	int64(attributeLabel), int64(attributeValue), int64(attributeIdentifier), int64(attributeFrame),
 	int64(attributeActivationPoint), int64(attributeTraits), int64(attributeIsEnabled), int64(attributeIsFocused),

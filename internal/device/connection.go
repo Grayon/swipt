@@ -85,7 +85,7 @@ type Options struct {
 	Observer  Observer
 
 	// BLSBacklightState: 0 off, 1 inactiveOn, 2 activeOn, 3 dimmed (BacklightServices
-	// 24A446, NSStringFromBLSBacklightState 0x22582161c, table 0x268a47640); -1 unavailable.
+	// 24A446, NSStringFromBLSBacklightState 0x22582161c, table 0x268a47640).
 	BacklightState func() int32
 
 	DiskImageDirectory        string
@@ -622,17 +622,8 @@ func (s *Connection) wait(session context.Context, delay time.Duration) bool {
 }
 
 func (s *Connection) serveDevice(session context.Context, device *coredevice.Device) error {
-	owner, cancelOwner := context.WithCancelCause(context.Background())
-	b := newRemoteBackend(owner, device, s.logger)
+	b := newRemoteBackend(device, s.logger, s.options.BacklightState)
 	defer b.Close()
-	defer cancelOwner(context.Canceled)
-	go func() {
-		select {
-		case <-device.Done():
-			cancelOwner(device.Err())
-		case <-owner.Done():
-		}
-	}()
 	info := s.describe(session, b)
 	if current, ok := version.Parse(info.OSVersion); ok && !current.AtLeast(version.Version{17}) {
 		return newError(ProblemUnsupported, "iOS ", info.OSVersion, " cannot share its screen; it needs iOS 17 or later")
@@ -653,16 +644,7 @@ func (s *Connection) serveDevice(session context.Context, device *coredevice.Dev
 	c := s.attach(session, b)
 	s.setRunning()
 	rerouted := s.watchRoute(session, device)
-	if err := s.detach(c); err != nil {
-		s.access.Lock()
-		closed := s.closed
-		if closed {
-			s.closeErr = err
-		}
-		s.access.Unlock()
-		if !closed && session.Err() != nil {
-			s.logger.Warn(E.Cause(err, "disconnect the device"))
-		}
+	if err := s.detach(session, c); err != nil {
 		return err
 	}
 	if err := session.Err(); err != nil {
@@ -678,7 +660,7 @@ func (s *Connection) serveLocal(session context.Context) {
 	s.access.Lock()
 	s.setStateLocked(StatePreparing, nil)
 	s.access.Unlock()
-	b := openLocalBackend(s.logger)
+	b := openLocalBackend(s.logger, s.options.BacklightState)
 	defer b.Close()
 	s.describe(session, b)
 	if _, err := s.activeDisplay(session, b); err != nil {
@@ -688,13 +670,7 @@ func (s *Connection) serveLocal(session context.Context) {
 	c := s.attach(session, b)
 	s.setRunning()
 	<-session.Done()
-	if err := s.detach(c); err != nil {
-		s.access.Lock()
-		if s.closed {
-			s.closeErr = err
-		}
-		s.access.Unlock()
-	}
+	_ = s.detach(session, c)
 	if s.ctx.Err() == nil {
 		s.access.Lock()
 		s.setStateLocked(StateStopped, nil)
@@ -855,7 +831,7 @@ func (s *Connection) attach(session context.Context, b backend) *conn {
 	return c
 }
 
-func (s *Connection) detach(c *conn) error {
+func (s *Connection) detach(session context.Context, c *conn) error {
 	s.access.Lock()
 	s.attached = nil
 	s.detachedAt = time.Now()
@@ -867,7 +843,20 @@ func (s *Connection) detach(c *conn) error {
 	inputErr := s.input.forgetAndWait(c)
 	streamErr := s.streams.stopDevice(c.backend)
 	c.close()
-	return E.Errors(inputErr, streamErr)
+	err := E.Errors(inputErr, streamErr)
+	if err == nil {
+		return nil
+	}
+	s.access.Lock()
+	closed := s.closed
+	if closed {
+		s.closeErr = err
+	}
+	s.access.Unlock()
+	if !closed && session.Err() != nil {
+		s.logger.Warn(E.Cause(err, "disconnect the device"))
+	}
+	return err
 }
 
 func (s *Connection) currentConn() *conn {

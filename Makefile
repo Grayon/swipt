@@ -73,7 +73,7 @@ build_ios_ipa: lib
 	$(MAKE) archive_ios_ipa
 
 archive_ios_ipa: runtime_bundle
-	rm -rf build/Swipt-iOS.xcarchive build/Payload build/Swipt.ipa build/Swipt-iphoneos-arm64.deb build/Swipt-iphoneos-arm64e.deb build/metadata.json
+	rm -rf build/Swipt-iOS.xcarchive build/Payload build/Swipt.ipa
 	xcodebuild archive -skipMacroValidation -derivedDataPath build/DerivedData $(XCODEBUILD_FLAGS) -scheme Swipt -configuration Release -destination 'generic/platform=iOS' -archivePath build/Swipt-iOS.xcarchive \
 		CODE_SIGNING_ALLOWED=NO | xcbeautify
 	mkdir build/Payload

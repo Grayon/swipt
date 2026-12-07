@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"strings"
 	"syscall"
 
 	"github.com/sagernet/sing/common"
@@ -86,7 +85,6 @@ func List(ctx context.Context, device *coredevice.Device) ([]App, error) {
 		bundleVersion, _ := entry["bundleVersion"].(string)
 		result = append(result, App{BundleID: bundleID, Name: name, Path: path, Version: version, BundleVersion: bundleVersion})
 	}
-	common.SortBy(result, func(app App) string { return strings.ToLower(app.Name) + "\x00" + app.BundleID })
 	return result, nil
 }
 

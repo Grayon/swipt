@@ -12,7 +12,8 @@
 #include <time.h>
 #include <unistd.h>
 
-extern void goSwiptLocalRBSUpdate(uintptr_t handle, int32_t pid, char *bundle_id, uint8_t task_state, bool visible);
+extern void goSwiptLocalLaunched(uintptr_t handle, swipt_local_apps_status status, char *failure);
+extern void goSwiptLocalProcessUpdate(uintptr_t handle, int32_t pid, char *bundle_id, swipt_local_process_state state);
 
 @protocol SWLSApplicationRecord <NSObject>
 - (id)appClipMetadata;
@@ -26,12 +27,7 @@ extern void goSwiptLocalRBSUpdate(uintptr_t handle, int32_t pid, char *bundle_id
 - (NSString *)localizedName;
 - (NSURL *)bundleURL;
 - (NSString *)applicationType;
-- (BOOL)isInstalled;
 - (id<SWLSApplicationRecord>)correspondingApplicationRecord;
-@end
-
-@protocol SWLSApplicationProxyClass <NSObject>
-- (id<SWLSApplicationProxy>)applicationProxyForIdentifier:(NSString *)identifier;
 @end
 
 @protocol SWLSApplicationWorkspace <NSObject>
@@ -108,28 +104,31 @@ typedef void (^SWRBSUpdateHandler)(id monitor, id<SWRBSProcessHandle> process, i
 - (id<SWFBSOpenApplicationService>)serviceWithDefaultShellEndpoint;
 @end
 
-// RBSProcessStateDescriptor.values 0x1 selects taskState, and the visibility
-// endowment is FBSSceneVisibilityEndowmentNamespace (iOS 17.3.1 21D61
+// RBSProcessStateDescriptor.values 0x1 selects taskState. RBSTaskState 2, 3
+// and 4 are running, running-suspended and running-active, and DTServiceHub's
+// DeviceInfo reports foregroundRunning for running-active with the
+// FBSSceneVisibilityEndowmentNamespace endowment (iOS 17.3.1 21D61
 // RunningBoardServices, DVTInstrumentsFoundation).
 static const NSUInteger kStateValuesTaskState = 0x1;
 static NSString *const kVisibilityNamespace = @"com.apple.frontboard.visibility";
-static const uint8_t kTaskStateNone = 1;
-static const uint8_t kTaskStateRunning = 2;
+enum {
+    kTaskStateRunning = 2,
+    kTaskStateSuspended = 3,
+    kTaskStateRunningActive = 4,
+};
 
 // SpringBoard wraps a refused launch in FBSOpenApplicationServiceErrorDomain 1
 // with the FBSOpenApplicationErrorDomain cause under NSUnderlyingErrorKey,
 // where 3 is Security, given for an untrusted profile, an invalid signature
-// or inadequate entitlements alike, and 4 is NotFound (iOS 17.3.1 21D61
-// FrontBoardServices, SpringBoard).
+// or inadequate entitlements alike (iOS 17.3.1 21D61 FrontBoardServices,
+// SpringBoard).
 static NSString *const kOpenApplicationErrorDomain = @"FBSOpenApplicationErrorDomain";
 static const NSInteger kOpenApplicationSecurity = 3;
-static const NSInteger kOpenApplicationNotFound = 4;
 
 static const int64_t kTerminationWait = NSEC_PER_SEC;
 static const useconds_t kTerminationPoll = 10000;
 
 static Class sWorkspaceClass;
-static Class sApplicationProxyClass;
 static Class sPredicateClass;
 static Class sStateClass;
 static Class sDescriptorClass;
@@ -137,6 +136,23 @@ static Class sMonitorClass;
 static Class sOpenOptionsClass;
 static Class sOpenServiceClass;
 static CFDataRef (*sCopyIconPNG)(CFStringRef);
+
+static void loadServices(void) {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        dlopen("/System/Library/PrivateFrameworks/RunningBoardServices.framework/RunningBoardServices", RTLD_NOW);
+        dlopen("/System/Library/PrivateFrameworks/FrontBoardServices.framework/FrontBoardServices", RTLD_NOW);
+        void *springBoard = dlopen("/System/Library/PrivateFrameworks/SpringBoardServices.framework/SpringBoardServices", RTLD_NOW);
+        sCopyIconPNG = (CFDataRef (*)(CFStringRef))dlsym(springBoard, "SBSCopyIconImagePNGDataForDisplayIdentifier");
+        sWorkspaceClass = NSClassFromString(@"LSApplicationWorkspace");
+        sPredicateClass = NSClassFromString(@"RBSProcessPredicate");
+        sStateClass = NSClassFromString(@"RBSProcessState");
+        sDescriptorClass = NSClassFromString(@"RBSProcessStateDescriptor");
+        sMonitorClass = NSClassFromString(@"RBSProcessMonitor");
+        sOpenOptionsClass = NSClassFromString(@"FBSOpenApplicationOptions");
+        sOpenServiceClass = NSClassFromString(@"FBSOpenApplicationService");
+    });
+}
 
 static NSString *errorMessageOf(NSError *error) {
     NSMutableArray<NSString *> *details = [NSMutableArray array];
@@ -155,10 +171,6 @@ static NSString *errorMessageOf(NSError *error) {
     return underlying == nil ? message : [NSString stringWithFormat:@"%@: %@", message, errorMessageOf(underlying)];
 }
 
-static char *failureCause(NSString *operation, NSError *cause) {
-    return strdup((cause == nil ? operation : [NSString stringWithFormat:@"%@: %@", operation, errorMessageOf(cause)]).UTF8String);
-}
-
 static char *copyString(NSString *string) {
     return strdup(string.UTF8String ?: "");
 }
@@ -172,32 +184,16 @@ static bool errorCausedBy(NSError *error, NSString *domain, NSInteger code) {
     return false;
 }
 
-static bool loadServices(char **out_error) {
-    static bool ready;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        void *runningBoard = dlopen("/System/Library/PrivateFrameworks/RunningBoardServices.framework/RunningBoardServices", RTLD_NOW);
-        void *frontBoard = dlopen("/System/Library/PrivateFrameworks/FrontBoardServices.framework/FrontBoardServices", RTLD_NOW);
-        void *springBoard = dlopen("/System/Library/PrivateFrameworks/SpringBoardServices.framework/SpringBoardServices", RTLD_NOW);
-        if (!runningBoard || !frontBoard || !springBoard) {
-            return;
-        }
-        sCopyIconPNG = (CFDataRef (*)(CFStringRef))dlsym(springBoard, "SBSCopyIconImagePNGDataForDisplayIdentifier");
-        sWorkspaceClass = NSClassFromString(@"LSApplicationWorkspace");
-        sApplicationProxyClass = NSClassFromString(@"LSApplicationProxy");
-        sPredicateClass = NSClassFromString(@"RBSProcessPredicate");
-        sStateClass = NSClassFromString(@"RBSProcessState");
-        sDescriptorClass = NSClassFromString(@"RBSProcessStateDescriptor");
-        sMonitorClass = NSClassFromString(@"RBSProcessMonitor");
-        sOpenOptionsClass = NSClassFromString(@"FBSOpenApplicationOptions");
-        sOpenServiceClass = NSClassFromString(@"FBSOpenApplicationService");
-        ready = sWorkspaceClass != Nil && sApplicationProxyClass != Nil && sPredicateClass != Nil && sStateClass != Nil &&
-                sDescriptorClass != Nil && sMonitorClass != Nil && sOpenOptionsClass != Nil && sOpenServiceClass != Nil;
-    });
-    if (!ready) {
-        *out_error = strdup("apps: the LaunchServices, RunningBoard and FrontBoard services are unavailable");
+static swipt_local_process_state processStateOf(id<SWRBSProcessState> state) {
+    switch (state.taskState) {
+    case kTaskStateRunning:
+        return SWIPT_LOCAL_PROCESS_RUNNING;
+    case kTaskStateSuspended:
+        return SWIPT_LOCAL_PROCESS_SUSPENDED;
+    case kTaskStateRunningActive:
+        return [state.endowmentNamespaces containsObject:kVisibilityNamespace] ? SWIPT_LOCAL_PROCESS_FOREGROUND : SWIPT_LOCAL_PROCESS_RUNNING;
     }
-    return ready;
+    return SWIPT_LOCAL_PROCESS_EXITED;
 }
 
 static id<SWRBSProcessStateDescriptor> visibilityDescriptor(void) {
@@ -212,23 +208,12 @@ static id applicationPredicate(int32_t pid) {
     return pid > 0 ? [predicates predicateMatchingIdentifier:@(pid)] : [predicates predicateMatchingProcessTypeApplication];
 }
 
-static NSArray<id<SWRBSProcessState>> *processStates(int32_t pid, char **out_error) {
-    NSError *error = nil;
-    NSArray<id<SWRBSProcessState>> *states =
-        [(id<SWRBSProcessStateClass>)sStateClass statesForPredicate:applicationPredicate(pid) withDescriptor:visibilityDescriptor() error:&error];
-    if (states == nil) {
-        *out_error = failureCause(@"apps: read the process states", error);
-    }
-    return states;
+static NSArray<id<SWRBSProcessState>> *processStates(int32_t pid, NSError **error) {
+    return [(id<SWRBSProcessStateClass>)sStateClass statesForPredicate:applicationPredicate(pid) withDescriptor:visibilityDescriptor() error:error];
 }
 
-swipt_local_apps_status swipt_local_list_apps(swipt_local_app **out, size_t *count, char **out_error) {
-    *out = NULL;
-    *count = 0;
-    *out_error = NULL;
-    if (!loadServices(out_error)) {
-        return SWIPT_LOCAL_APPS_FAILED;
-    }
+void swipt_local_list_apps(swipt_local_app **out, size_t *count) {
+    loadServices();
     @autoreleasepool {
         NSArray<id<SWLSApplicationProxy>> *proxies =
             [[(id<SWLSApplicationWorkspaceClass>)sWorkspaceClass defaultWorkspace] allInstalledApplications];
@@ -256,7 +241,6 @@ swipt_local_apps_status swipt_local_list_apps(swipt_local_app **out, size_t *cou
         *out = list;
         *count = listed;
     }
-    return SWIPT_LOCAL_APPS_OK;
 }
 
 void swipt_local_apps_free(swipt_local_app *list, size_t count) {
@@ -270,47 +254,54 @@ void swipt_local_apps_free(swipt_local_app *list, size_t count) {
     free(list);
 }
 
-swipt_local_apps_status swipt_local_app_icon(const char *bundle_id, void **out_png, size_t *out_len, char **out_error) {
-    *out_png = NULL;
-    *out_len = 0;
-    *out_error = NULL;
-    if (!loadServices(out_error)) {
-        return SWIPT_LOCAL_APPS_FAILED;
-    }
+void *swipt_local_app_icon(const char *bundle_id, size_t *out_len) {
+    loadServices();
     @autoreleasepool {
-        NSString *bundleID = @(bundle_id);
-        // SpringBoard answers an unknown bundle ID with the generic app icon
-        // (iOS 17.3.1 21D61).
-        if (![[(id<SWLSApplicationProxyClass>)sApplicationProxyClass applicationProxyForIdentifier:bundleID] isInstalled]) {
-            *out_error = strdup([NSString stringWithFormat:@"apps: no app with the bundle ID %@ is installed", bundleID].UTF8String);
-            return SWIPT_LOCAL_APPS_NOT_FOUND;
-        }
-        NSData *png = CFBridgingRelease(sCopyIconPNG((__bridge CFStringRef)bundleID));
+        NSData *png = CFBridgingRelease(sCopyIconPNG((__bridge CFStringRef) @(bundle_id)));
         if (png.length == 0) {
-            *out_error = strdup([NSString stringWithFormat:@"apps: no icon for %@", bundleID].UTF8String);
-            return SWIPT_LOCAL_APPS_FAILED;
+            return NULL;
         }
-        *out_png = malloc(png.length);
-        memcpy(*out_png, png.bytes, png.length);
+        void *data = malloc(png.length);
+        memcpy(data, png.bytes, png.length);
         *out_len = png.length;
+        return data;
     }
-    return SWIPT_LOCAL_APPS_OK;
 }
 
-static bool terminateApplication(NSString *bundleID, char **out_error) {
-    NSArray<id<SWRBSProcessState>> *states = processStates(0, out_error);
+static void finishLaunch(uintptr_t handle, swipt_local_apps_status status, NSString *failure) {
+    goSwiptLocalLaunched(handle, status, failure == nil ? NULL : strdup(failure.UTF8String));
+}
+
+static void openApplication(NSString *bundleID, NSDictionary<NSString *, id> *values, uintptr_t handle) {
+    id options = [(id<SWFBSOpenApplicationOptionsClass>)sOpenOptionsClass optionsWithDictionary:values];
+    [[(id<SWFBSOpenApplicationServiceClass>)sOpenServiceClass serviceWithDefaultShellEndpoint]
+        openApplication:bundleID
+            withOptions:options
+             completion:^(__unused id process, NSError *error) {
+                 if (error == nil) {
+                     finishLaunch(handle, SWIPT_LOCAL_APPS_OK, nil);
+                     return;
+                 }
+                 NSString *failure = [NSString stringWithFormat:@"apps: launch %@: %@", bundleID, errorMessageOf(error)];
+                 bool untrusted = errorCausedBy(error, kOpenApplicationErrorDomain, kOpenApplicationSecurity);
+                 finishLaunch(handle, untrusted ? SWIPT_LOCAL_APPS_UNTRUSTED : SWIPT_LOCAL_APPS_FAILED, failure);
+             }];
+}
+
+static NSString *terminateApplication(NSString *bundleID) {
+    NSError *error = nil;
+    NSArray<id<SWRBSProcessState>> *states = processStates(0, &error);
     if (states == nil) {
-        return false;
+        return [NSString stringWithFormat:@"apps: read the process states: %@", errorMessageOf(error)];
     }
     NSMutableSet<NSNumber *> *killed = [NSMutableSet set];
     for (id<SWRBSProcessState> state in states) {
         id<SWRBSProcessHandle> process = state.process;
-        if (state.taskState < kTaskStateRunning || ![process.bundle.identifier isEqualToString:bundleID]) {
+        if (processStateOf(state) == SWIPT_LOCAL_PROCESS_EXITED || ![process.bundle.identifier isEqualToString:bundleID]) {
             continue;
         }
         if (kill(process.pid, SIGKILL) != 0 && errno != ESRCH) {
-            *out_error = strdup([NSString stringWithFormat:@"apps: terminate %@ pid %d: %s", bundleID, process.pid, strerror(errno)].UTF8String);
-            return false;
+            return [NSString stringWithFormat:@"apps: terminate %@ pid %d: %s", bundleID, process.pid, strerror(errno)];
         }
         [killed addObject:@(process.pid)];
     }
@@ -325,24 +316,13 @@ static bool terminateApplication(NSString *bundleID, char **out_error) {
             usleep(kTerminationPoll);
         }
     }
-    return true;
+    return nil;
 }
 
-swipt_local_apps_status swipt_local_launch_app(
-    const char *bundle_id,
-    const char *payload_url,
-    bool restart,
-    bool animated,
-    double timeout,
-    char **out_error
-) {
-    *out_error = NULL;
-    if (!loadServices(out_error)) {
-        return SWIPT_LOCAL_APPS_FAILED;
-    }
+void swipt_local_launch_app(const char *bundle_id, const char *payload_url, bool restart, bool animated, uintptr_t handle) {
+    loadServices();
     @autoreleasepool {
         NSString *bundleID = @(bundle_id);
-        uint64_t started = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
         // FrontBoardServices reads __PayloadURL as an NSURL, and SpringBoard
         // reads SBSOpenApplicationOptionKeyLaunchWithoutAnimation,
         // __LaunchWithoutAnimation, as an NSNumber (iOS 17.3.1 21D61).
@@ -350,67 +330,45 @@ swipt_local_apps_status swipt_local_launch_app(
         if (payload_url != NULL) {
             NSURL *url = [NSURL URLWithString:@(payload_url)];
             if (url == nil) {
-                *out_error = strdup([NSString stringWithFormat:@"apps: launch %@: invalid URL %s", bundleID, payload_url].UTF8String);
-                return SWIPT_LOCAL_APPS_INVALID;
+                finishLaunch(handle, SWIPT_LOCAL_APPS_INVALID, [NSString stringWithFormat:@"apps: launch %@: invalid URL %s", bundleID, payload_url]);
+                return;
             }
             values[@"__PayloadURL"] = url;
         }
         if (!animated) {
             values[@"__LaunchWithoutAnimation"] = @YES;
         }
-        if (restart && !terminateApplication(bundleID, out_error)) {
-            return SWIPT_LOCAL_APPS_FAILED;
+        if (restart) {
+            NSString *failure = terminateApplication(bundleID);
+            if (failure != nil) {
+                finishLaunch(handle, SWIPT_LOCAL_APPS_FAILED, failure);
+                return;
+            }
         }
-        id options = [(id<SWFBSOpenApplicationOptionsClass>)sOpenOptionsClass optionsWithDictionary:values];
-        id<SWFBSOpenApplicationService> service = [(id<SWFBSOpenApplicationServiceClass>)sOpenServiceClass serviceWithDefaultShellEndpoint];
-        dispatch_semaphore_t done = dispatch_semaphore_create(0);
-        __block NSError *failure = nil;
-        [service openApplication:bundleID
-                     withOptions:options
-                      completion:^(__unused id process, NSError *error) {
-                          failure = error;
-                          dispatch_semaphore_signal(done);
-                      }];
-        int64_t remaining = (int64_t)(timeout * NSEC_PER_SEC) - (int64_t)(clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - started);
-        if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, remaining)) != 0) {
-            *out_error = strdup([NSString stringWithFormat:@"apps: launch %@: FrontBoard did not answer", bundleID].UTF8String);
-            return SWIPT_LOCAL_APPS_TIMEOUT;
-        }
-        if (failure == nil) {
-            return SWIPT_LOCAL_APPS_OK;
-        }
-        *out_error = failureCause([NSString stringWithFormat:@"apps: launch %@", bundleID], failure);
-        if (errorCausedBy(failure, kOpenApplicationErrorDomain, kOpenApplicationSecurity)) {
-            return SWIPT_LOCAL_APPS_UNTRUSTED;
-        }
-        if (errorCausedBy(failure, kOpenApplicationErrorDomain, kOpenApplicationNotFound)) {
-            return SWIPT_LOCAL_APPS_NOT_FOUND;
-        }
-        return SWIPT_LOCAL_APPS_FAILED;
+        openApplication(bundleID, values, handle);
     }
 }
 
-swipt_local_apps_status swipt_local_rbs_snapshot(int32_t pid, swipt_local_rbs_process **out, size_t *count, char **out_error) {
-    *out = NULL;
-    *count = 0;
-    *out_error = NULL;
-    if (!loadServices(out_error)) {
-        return SWIPT_LOCAL_APPS_FAILED;
-    }
+swipt_local_apps_status swipt_local_process_snapshot(int32_t pid, swipt_local_process **out, size_t *count, char **out_error) {
+    loadServices();
     @autoreleasepool {
-        NSArray<id<SWRBSProcessState>> *states = processStates(pid, out_error);
+        NSError *error = nil;
+        NSArray<id<SWRBSProcessState>> *states = processStates(pid, &error);
         if (states == nil) {
+            *out_error = strdup([NSString stringWithFormat:@"apps: read the process states: %@", errorMessageOf(error)].UTF8String);
             return SWIPT_LOCAL_APPS_FAILED;
         }
-        swipt_local_rbs_process *list = calloc(states.count, sizeof(swipt_local_rbs_process));
+        swipt_local_process *list = calloc(states.count, sizeof(swipt_local_process));
         size_t listed = 0;
         for (id<SWRBSProcessState> state in states) {
-            id<SWRBSProcessHandle> process = state.process;
-            list[listed++] = (swipt_local_rbs_process){
-                .pid = process.pid,
-                .bundle_id = copyString(process.bundle.identifier),
-                .task_state = state.taskState,
-                .visible = [state.endowmentNamespaces containsObject:kVisibilityNamespace],
+            swipt_local_process_state processState = processStateOf(state);
+            if (processState == SWIPT_LOCAL_PROCESS_EXITED) {
+                continue;
+            }
+            list[listed++] = (swipt_local_process){
+                .pid = state.process.pid,
+                .bundle_id = copyString(state.process.bundle.identifier),
+                .state = processState,
             };
         }
         *out = list;
@@ -419,7 +377,7 @@ swipt_local_apps_status swipt_local_rbs_snapshot(int32_t pid, swipt_local_rbs_pr
     return SWIPT_LOCAL_APPS_OK;
 }
 
-void swipt_local_rbs_snapshot_free(swipt_local_rbs_process *list, size_t count) {
+void swipt_local_process_snapshot_free(swipt_local_process *list, size_t count) {
     for (size_t index = 0; index < count; index++) {
         free(list[index].bundle_id);
     }
@@ -438,11 +396,8 @@ void swipt_local_rbs_snapshot_free(swipt_local_rbs_process *list, size_t count) 
 @implementation SWLocalProcessWatch
 @end
 
-void *swipt_local_rbs_watch_start(uintptr_t handle, char **out_error) {
-    *out_error = NULL;
-    if (!loadServices(out_error)) {
-        return NULL;
-    }
+void *swipt_local_process_watch_start(uintptr_t handle) {
+    loadServices();
     @autoreleasepool {
         SWLocalProcessWatch *watch = [SWLocalProcessWatch new];
         watch->lock = OS_UNFAIR_LOCK_INIT;
@@ -455,12 +410,9 @@ void *swipt_local_rbs_watch_start(uintptr_t handle, char **out_error) {
                 if (state == nil && update.exitEvent == nil) {
                     return;
                 }
-                uint8_t taskState = state == nil ? kTaskStateNone : state.taskState;
-                bool visible = [state.endowmentNamespaces containsObject:kVisibilityNamespace];
-                NSString *bundleID = process.bundle.identifier ?: @"";
                 os_unfair_lock_lock(&watch->lock);
                 if (!watch->stopped) {
-                    goSwiptLocalRBSUpdate(watch->handle, process.pid, (char *)bundleID.UTF8String, taskState, visible);
+                    goSwiptLocalProcessUpdate(watch->handle, process.pid, (char *)(process.bundle.identifier ?: @"").UTF8String, processStateOf(state));
                 }
                 os_unfair_lock_unlock(&watch->lock);
             }
@@ -474,21 +426,16 @@ void *swipt_local_rbs_watch_start(uintptr_t handle, char **out_error) {
             [config setStateDescriptor:descriptor];
             [config setUpdateHandler:handler];
         }];
-        if (watch.monitor == nil) {
-            *out_error = strdup("apps: monitor the application processes");
-            return NULL;
-        }
         return (void *)CFBridgingRetain(watch);
     }
 }
 
-void swipt_local_rbs_watch_stop(void *monitor) {
+void swipt_local_process_watch_stop(void *pointer) {
     @autoreleasepool {
-        SWLocalProcessWatch *watch = CFBridgingRelease(monitor);
+        SWLocalProcessWatch *watch = CFBridgingRelease(pointer);
         os_unfair_lock_lock(&watch->lock);
         watch->stopped = true;
         os_unfair_lock_unlock(&watch->lock);
         [watch.monitor invalidate];
-        watch.monitor = nil;
     }
 }

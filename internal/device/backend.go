@@ -8,6 +8,7 @@ import (
 	"github.com/swipt-automation/swipt/internal/coredevice"
 	"github.com/swipt-automation/swipt/internal/coredevice/accessibility"
 	"github.com/swipt-automation/swipt/internal/coredevice/apps"
+	"github.com/swipt-automation/swipt/internal/coredevice/debugserver"
 	"github.com/swipt-automation/swipt/internal/coredevice/display"
 	"github.com/swipt-automation/swipt/internal/coredevice/hid"
 	"github.com/swipt-automation/swipt/internal/coredevice/instruments"
@@ -50,6 +51,10 @@ type foregroundDriver interface {
 	close()
 }
 
+type axDaemon interface {
+	AXDaemon(ctx context.Context) (uint64, error)
+}
+
 type backend interface {
 	Info() coredevice.DeviceInfo
 	Language(ctx context.Context) (string, error)
@@ -65,8 +70,11 @@ type backend interface {
 
 	NewHID(display func() int, mode hid.KeyboardMode) hidInput
 	NewPasteboard(ctx context.Context) pasteboardClient
-	OpenAX(ctx context.Context, display func() int, pushed func(accessibility.Push)) (*accessibility.RemoteClient, error)
+	OpenAX(ctx context.Context, display func() int, pushed func(accessibility.Push)) (*accessibility.Client, error)
 	CaptureScreenshot(ctx context.Context, shown display.DisplayInfo) ([]byte, error)
+	OpenScreenStream(ctx context.Context, streams *screenStreams, options screen.Options, consumer screen.Consumer) (screen.Stream, error)
+	StartVideo(ctx context.Context, options display.StreamOptions) (*display.Stream, error)
+	StartAudio(ctx context.Context, options display.StreamOptions) (*display.Stream, error)
 
 	ListApps(ctx context.Context) ([]apps.App, error)
 	AppIcon(ctx context.Context, bundleID string) ([]byte, error)
@@ -76,12 +84,8 @@ type backend interface {
 	ListProcesses(ctx context.Context) ([]apps.Process, error)
 	SignalProcess(ctx context.Context, pid uint64, signal syscall.Signal) (running bool, err error)
 	OpenSysmon(ctx context.Context, interval time.Duration, processAttributes, systemAttributes []string) (sysmonStream, error)
+	AttachJIT(ctx context.Context, pid uint64) (*debugserver.JIT, error)
 
 	SetLocation(ctx context.Context, latitude, longitude float64) error
 	ClearLocation(ctx context.Context) error
-}
-
-type localBackend interface {
-	backend
-	OpenScreenStream(ctx context.Context, options screen.Options, consumer screen.Consumer, release func()) (screen.Stream, error)
 }

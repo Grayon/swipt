@@ -12,31 +12,46 @@ import "C"
 import (
 	"context"
 	"net"
+	"sync"
+	"unsafe"
 )
 
-func (b *iosLocalBackend) SetLocation(_ context.Context, latitude, longitude float64) error {
-	b.locationAccess.Lock()
-	defer b.locationAccess.Unlock()
-	if b.Closed() {
+type localLocation struct {
+	access  sync.Mutex
+	closed  bool
+	manager unsafe.Pointer
+}
+
+func (l *localLocation) SetLocation(_ context.Context, latitude, longitude float64) error {
+	l.access.Lock()
+	defer l.access.Unlock()
+	if l.closed {
 		return net.ErrClosed
 	}
-	if b.location == nil {
-		b.location = C.swipt_local_location_create()
+	if l.manager == nil {
+		l.manager = C.swipt_local_location_create()
 	}
-	C.swipt_local_location_set(b.location, C.double(latitude), C.double(longitude))
+	C.swipt_local_location_set(l.manager, C.double(latitude), C.double(longitude))
 	return nil
 }
 
-func (b *iosLocalBackend) ClearLocation(context.Context) error {
-	b.locationAccess.Lock()
-	defer b.locationAccess.Unlock()
-	b.closeLocation()
+func (l *localLocation) ClearLocation(context.Context) error {
+	l.access.Lock()
+	defer l.access.Unlock()
+	l.release()
 	return nil
 }
 
-func (b *iosLocalBackend) closeLocation() {
-	if b.location != nil {
-		C.swipt_local_location_destroy(b.location)
-		b.location = nil
+func (l *localLocation) closeLocation() {
+	l.access.Lock()
+	defer l.access.Unlock()
+	l.closed = true
+	l.release()
+}
+
+func (l *localLocation) release() {
+	if l.manager != nil {
+		C.swipt_local_location_destroy(l.manager)
+		l.manager = nil
 	}
 }

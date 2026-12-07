@@ -14,7 +14,6 @@ import (
 	"context"
 	"runtime/cgo"
 	"strconv"
-	"time"
 	"unsafe"
 
 	E "github.com/sagernet/sing/common/exceptions"
@@ -30,7 +29,6 @@ type localHID struct {
 	touches  []hid.Touch
 	edge     hid.Edge
 	keyboard unsafe.Pointer
-	attached cgo.Handle
 	pressed  [C.SWIPT_LOCAL_KEYBOARD_REPORT_SIZE]byte
 }
 
@@ -62,38 +60,61 @@ func (h *localHID) PrepareKeyboard(ctx context.Context) error {
 	}
 	attached := make(chan struct{})
 	handle := cgo.NewHandle(attached)
+	defer handle.Delete()
 	product, manufacturer := C.CString(hid.KeyboardProduct), C.CString(hid.KeyboardManufacturer)
 	defer C.free(unsafe.Pointer(product))
 	defer C.free(unsafe.Pointer(manufacturer))
 	var cErr *C.char
 	keyboard := C.swipt_local_keyboard_create(C.uintptr_t(handle), C.bool(h.mode == hid.HardwareKeyboard), hid.KeyboardVendorID, hid.KeyboardProductID, product, manufacturer, &cErr)
 	if keyboard == nil {
-		handle.Delete()
 		return E.New(takeCString(cErr))
 	}
 	select {
 	case <-attached:
 	case <-ctx.Done():
 		C.swipt_local_keyboard_close(keyboard)
-		handle.Delete()
 		return ctx.Err()
 	}
-	h.keyboard, h.attached = keyboard, handle
+	h.keyboard = keyboard
 	return nil
 }
 
 func (h *localHID) SetTouches(_ context.Context, touches []hid.Touch, edge hid.Edge) error {
-	gestureEdge := h.edge
 	if len(h.touches) == 0 {
 		if display := h.display(); display != localTouchDisplay {
 			return E.Extend(fault.ErrUnsupported, "hid: display ", display, " has no touchscreen")
 		}
-		gestureEdge = edge
+		h.edge = edge
 	}
+	h.sendTouches(touches, false)
+	h.touches = append(h.touches[:0], touches...)
+	return nil
+}
+
+func (h *localHID) LiftTouches(_ context.Context, touches []hid.Touch) error {
+	h.lift(touches)
+	return nil
+}
+
+func (h *localHID) lift(touches []hid.Touch) {
+	if len(h.touches) == 0 {
+		return
+	}
+	if len(touches) == 0 {
+		touches = h.touches
+	}
+	h.sendTouches(touches, true)
+	h.touches = nil
+	h.edge = hid.EdgeNone
+}
+
+func (h *localHID) sendTouches(touches []hid.Touch, lift bool) {
 	points := make([]C.swipt_local_touch_point, 0, max(len(touches), len(h.touches)))
 	for index, touch := range touches {
 		phase := C.uint32_t(C.SWIPT_LOCAL_TOUCH_MOVED)
-		if index >= len(h.touches) {
+		if lift {
+			phase = C.SWIPT_LOCAL_TOUCH_ENDED
+		} else if index >= len(h.touches) {
 			phase = C.SWIPT_LOCAL_TOUCH_BEGAN
 		}
 		points = append(points, localTouchPoint(touch, phase))
@@ -103,46 +124,11 @@ func (h *localHID) SetTouches(_ context.Context, touches []hid.Touch, edge hid.E
 			points = append(points, localTouchPoint(touch, C.SWIPT_LOCAL_TOUCH_ENDED))
 		}
 	}
-	sendLocalTouches(points, gestureEdge)
-	h.edge = gestureEdge
-	h.touches = append(h.touches[:0], touches...)
-	if len(h.touches) == 0 {
-		h.edge = hid.EdgeNone
-	}
-	return nil
-}
-
-func (h *localHID) LiftTouches(_ context.Context, touches []hid.Touch) error {
-	if len(h.touches) == 0 {
-		return nil
-	}
-	if len(touches) == 0 {
-		touches = h.touches
-	}
-	points := make([]C.swipt_local_touch_point, 0, max(len(touches), len(h.touches)))
-	for _, touch := range touches {
-		points = append(points, localTouchPoint(touch, C.SWIPT_LOCAL_TOUCH_ENDED))
-	}
-	if len(h.touches) > len(touches) {
-		for _, touch := range h.touches[len(touches):] {
-			points = append(points, localTouchPoint(touch, C.SWIPT_LOCAL_TOUCH_ENDED))
-		}
-	}
-	sendLocalTouches(points, h.edge)
-	h.touches = nil
-	h.edge = hid.EdgeNone
-	return nil
+	C.swipt_local_hid_send_touches(&points[0], C.size_t(len(points)), C.uint32_t(h.edge))
 }
 
 func localTouchPoint(touch hid.Touch, phase C.uint32_t) C.swipt_local_touch_point {
 	return C.swipt_local_touch_point{x: C.double(touch.X), y: C.double(touch.Y), phase: phase}
-}
-
-func sendLocalTouches(points []C.swipt_local_touch_point, edge hid.Edge) {
-	if len(points) == 0 {
-		return
-	}
-	C.swipt_local_hid_send_touches(&points[0], C.size_t(len(points)), C.uint32_t(edge))
 }
 
 func (h *localHID) KeyDown(ctx context.Context, usage uint8) error {
@@ -176,19 +162,14 @@ func (h *localHID) sendKeys(ctx context.Context, pressed [C.SWIPT_LOCAL_KEYBOARD
 
 func (h *localHID) PressButton(ctx context.Context, button hid.Button) error {
 	C.swipt_local_hid_send_key(C.uint16_t(button.UsagePage), C.uint16_t(button.Usage), true)
-	timer := time.NewTimer(button.Hold)
-	select {
-	case <-timer.C:
-	case <-ctx.Done():
-		timer.Stop()
-	}
+	err := sleep(ctx, button.Hold)
 	C.swipt_local_hid_send_key(C.uint16_t(button.UsagePage), C.uint16_t(button.Usage), false)
-	return ctx.Err()
+	return err
 }
 
 func (h *localHID) ReleaseAll(ctx context.Context) error {
-	_ = h.LiftTouches(ctx, nil)
-	if h.keyboard == nil || h.pressed == [C.SWIPT_LOCAL_KEYBOARD_REPORT_SIZE]byte{} {
+	h.lift(nil)
+	if h.pressed == [C.SWIPT_LOCAL_KEYBOARD_REPORT_SIZE]byte{} {
 		return nil
 	}
 	return h.sendKeys(ctx, [C.SWIPT_LOCAL_KEYBOARD_REPORT_SIZE]byte{})
@@ -198,7 +179,6 @@ func (h *localHID) Close() error {
 	err := h.ReleaseAll(context.Background())
 	if h.keyboard != nil {
 		C.swipt_local_keyboard_close(h.keyboard)
-		h.attached.Delete()
 		h.keyboard = nil
 	}
 	return err

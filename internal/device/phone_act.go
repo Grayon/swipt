@@ -23,7 +23,7 @@ const launchLimit = 3500 * time.Millisecond
 
 const focusLimit = 500 * time.Millisecond
 
-func (p *Phone) readApplication(ctx context.Context, c *conn, client *accessibility.RemoteClient, geometry phoneGeometry, options accessibility.ApplicationOptions, base *PhoneNode) (*PhoneModel, error) {
+func (p *Phone) readApplication(ctx context.Context, c *conn, client *accessibility.Client, geometry phoneGeometry, options accessibility.ApplicationOptions, base *PhoneNode) (*PhoneModel, error) {
 	started := time.Now()
 	screen, err := client.ReadApplication(ctx, options)
 	if err != nil {
@@ -42,7 +42,7 @@ func (p *Phone) readApplication(ctx context.Context, c *conn, client *accessibil
 type axSession struct {
 	phone    *Phone
 	conn     *conn
-	client   *accessibility.RemoteClient
+	client   *accessibility.Client
 	geometry phoneGeometry
 	grant    *hidGrant
 	acted    bool

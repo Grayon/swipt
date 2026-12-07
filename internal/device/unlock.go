@@ -217,7 +217,7 @@ func (t *deviceUnlockTarget) prepare(ctx context.Context) error {
 			return ctx.Err()
 		}
 	}
-	_, synchronized := t.conn.localBacklight()
+	synchronized := t.connection.options.BacklightState != nil
 	if !synchronized {
 		if err := t.conn.darwin.waitReady(ctx); err != nil {
 			return E.Cause(err, "observe SpringBoard following the display")

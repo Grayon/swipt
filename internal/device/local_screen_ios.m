@@ -17,6 +17,7 @@
 #include <string.h>
 #include <time.h>
 
+extern void goSwiptLocalScreenDisplayChanged(uintptr_t handle);
 extern void goSwiptLocalScreenFrame(uintptr_t handle, void *buffer, int64_t arrival, int32_t turns, bool changed);
 extern void goSwiptLocalScreenHEVC(uintptr_t handle, void *packed, size_t length, int64_t presented, int64_t arrival, int32_t turns);
 extern void goSwiptLocalScreenError(uintptr_t handle, char *message);
@@ -33,13 +34,81 @@ static NSString *SWLSStatus(NSString *operation, OSStatus status) {
     return [NSString stringWithFormat:@"%@: OSStatus %d", operation, (int)status];
 }
 
-static NSString *SWLSDisplayName(uint32_t displayID) {
-    for (id<SWLSDisplay> display in [(Class<SWLSDisplay>)NSClassFromString(@"CADisplay") displays]) {
+static NSObject<SWLSDisplay> *SWLSFindDisplay(uint32_t displayID) {
+    for (NSObject<SWLSDisplay> *display in [(Class<SWLSDisplay>)NSClassFromString(@"CADisplay") displays]) {
         if ([display displayId] == displayID) {
-            return [display name] ?: @"LCD";
+            return display;
         }
     }
-    return @"LCD";
+    return nil;
+}
+
+static NSString *SWLSDisplayName(uint32_t displayID) {
+    return [SWLSFindDisplay(displayID) name];
+}
+
+// CADisplay posts willChange and didChange for these keys by hand, though
+// automaticallyNotifiesObserversForKey: answers NO (QuartzCore, iOS 16.4 20E247
+// through 27.0.1 24A446), and on iOS 16.4 20E247 it posts didChange while
+// holding its own lock.
+static NSArray<NSString *> *SWLSDisplayKeys(void) {
+    return @[@"currentOrientation", @"currentMode", @"pointScale"];
+}
+
+@interface SWLocalDisplayWatch : NSObject
+@end
+
+@implementation SWLocalDisplayWatch {
+    uintptr_t _handle;
+    NSObject<SWLSDisplay> *_display;
+    dispatch_queue_t _queue;
+    bool _stopped;
+}
+
+- (instancetype)initWithHandle:(uintptr_t)handle display:(NSObject<SWLSDisplay> *)display {
+    self = [super init];
+    _handle = handle;
+    _display = display;
+    _queue = dispatch_queue_create("io.nekohasekai.swipt.display", DISPATCH_QUEUE_SERIAL);
+    for (NSString *key in SWLSDisplayKeys()) {
+        [display addObserver:self forKeyPath:key options:NSKeyValueObservingOptionInitial context:NULL];
+    }
+    return self;
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
+    dispatch_async(_queue, ^{
+        if (!self->_stopped) {
+            goSwiptLocalScreenDisplayChanged(self->_handle);
+        }
+    });
+}
+
+- (void)stop {
+    for (NSString *key in SWLSDisplayKeys()) {
+        [_display removeObserver:self forKeyPath:key];
+    }
+    dispatch_sync(_queue, ^{
+        self->_stopped = true;
+    });
+}
+
+@end
+
+void *swipt_local_display_watch(uintptr_t handle, uint32_t display_id, char **out_error) {
+    @autoreleasepool {
+        NSObject<SWLSDisplay> *display = SWLSFindDisplay(display_id);
+        if (display == nil) {
+            *out_error = strdup([NSString stringWithFormat:@"find display %u", display_id].UTF8String);
+            return NULL;
+        }
+        return (__bridge_retained void *)[[SWLocalDisplayWatch alloc] initWithHandle:handle display:display];
+    }
+}
+
+void swipt_local_display_unwatch(void *pointer) {
+    SWLocalDisplayWatch *watch = (__bridge_transfer SWLocalDisplayWatch *)pointer;
+    [watch stop];
 }
 
 static NSData *SWLSEncodePNG(const vImage_Buffer *image) {
@@ -75,12 +144,16 @@ bool swipt_local_screenshot(uint32_t display_id, int32_t width, int32_t height, 
             (__bridge NSString *)kIOSurfaceAllocSize: @(rowBytes * (size_t)height),
             (__bridge NSString *)kIOSurfacePixelFormat: @(kCVPixelFormatType_32BGRA),
         };
+        NSString *name = SWLSDisplayName(display_id);
+        if (name == nil) {
+            *out_error = strdup([NSString stringWithFormat:@"find display %u", display_id].UTF8String);
+            return false;
+        }
         IOSurfaceRef surface = IOSurfaceCreate((__bridge CFDictionaryRef)properties);
         if (surface == NULL) {
             *out_error = strdup([NSString stringWithFormat:@"create a %dx%d screen surface", width, height].UTF8String);
             return false;
         }
-        NSString *name = SWLSDisplayName(display_id);
         if (!CARenderServerRenderDisplay(0, (__bridge CFStringRef)name, surface, 0, 0)) {
             CFRelease(surface);
             *out_error = strdup([NSString stringWithFormat:@"render display %@", name].UTF8String);
@@ -183,6 +256,10 @@ static void SWLSReleaseCropped(void *source, const void *base) {
     self = [super init];
     _handle = handle;
     _name = SWLSDisplayName(displayID);
+    if (_name == nil) {
+        *error = strdup([NSString stringWithFormat:@"find display %u", displayID].UTF8String);
+        return nil;
+    }
     _width = width;
     _height = height;
     _turns = turns;

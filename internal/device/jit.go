@@ -7,7 +7,6 @@ import (
 
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/swipt-automation/swipt/internal/coredevice/apps"
-	"github.com/swipt-automation/swipt/internal/coredevice/debugserver"
 	"github.com/swipt-automation/swipt/internal/fault"
 )
 
@@ -17,9 +16,6 @@ type jitSession struct {
 }
 
 func (p *Phone) EnableJIT(ctx context.Context, bundleID string, pid uint64) error {
-	if p.connection.options.Local {
-		return E.Extend(fault.ErrUnsupported, "JIT cannot be enabled in local mode")
-	}
 	c, ctx, done, err := p.begin(ctx)
 	if err != nil {
 		return err
@@ -43,7 +39,7 @@ func (p *Phone) EnableJIT(ctx context.Context, bundleID string, pid uint64) erro
 	if err := p.cancelJITSession(ctx, pid); err != nil {
 		return err
 	}
-	jit, err := debugserver.AttachJIT(ctx, c.backend.(*remoteBackend).Device, pid)
+	jit, err := c.backend.AttachJIT(ctx, pid)
 	if err != nil {
 		return err
 	}

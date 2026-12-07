@@ -18,8 +18,9 @@ final class BackgroundAssertion {
         subsystem: Bundle.main.bundleIdentifier ?? "Swipt", category: "background")
 
     static let isSupported: Bool = {
+        guard !UnsandboxedPlatform.isActive else { return true }
         do {
-            try Assertion().invalidate()
+            try Assertion { _ in }.invalidate()
             return true
         } catch {
             BackgroundAssertion.logger.info("\(Assertion.attribute.name, privacy: .public) is unavailable: \(error, privacy: .public)")
@@ -60,10 +61,12 @@ final class BackgroundAssertion {
         guard observer != nil else { return }
         renewal?.invalidate()
         renewal = nil
-        if UnsandboxedPlatform.isActive, assertion?.isValid == true { return }
+        if UnsandboxedPlatform.isActive, assertion != nil { return }
         let delay: TimeInterval?
         do {
-            let next = try Assertion()
+            let next = try Assertion { [weak self] id in
+                DispatchQueue.main.async { self?.invalidated(id) }
+            }
             assertion?.invalidate()
             assertion = next
             isActive = true
@@ -86,9 +89,16 @@ final class BackgroundAssertion {
         RunLoop.main.add(timer, forMode: .common)
     }
 
+    private func invalidated(_ id: ObjectIdentifier) {
+        guard let assertion, ObjectIdentifier(assertion.object) == id else { return }
+        Self.logger.notice("The background assertion was invalidated")
+        self.assertion = nil
+        isActive = false
+        renew()
+    }
+
     private final class Assertion {
         private typealias Invalidate = @convention(c) (AnyObject, Selector) -> Void
-        private typealias IsValid = @convention(c) (AnyObject, Selector) -> Bool
 
         // com.apple.webkit/MediaPlayback grants unbounded background CPU, Jetsam band 100, Active base memory limit,
         // background GPU access, and idle-sleep prevention without an expiration timer
@@ -100,13 +110,11 @@ final class BackgroundAssertion {
         private static let framework = dlopen(
             "/System/Library/PrivateFrameworks/RunningBoardServices.framework/RunningBoardServices",
             RTLD_NOW)
-        private let object: AnyObject
+        let object: AnyObject
         private let invalidateSelector: Selector
         private let invalidateMethod: Invalidate
-        private let isValidSelector: Selector
-        private let isValidMethod: IsValid
 
-        init() throws {
+        init(onInvalidate: @escaping @Sendable (ObjectIdentifier) -> Void) throws {
             guard Self.framework != nil,
                 let targetClass = NSClassFromString("RBSTarget"),
                 let attributeClass = NSClassFromString("RBSDomainAttribute"),
@@ -121,6 +129,8 @@ final class BackgroundAssertion {
                 @convention(c) (AnyObject, Selector, AnyObject, AnyObject, AnyObject) -> Unmanaged<
                     AnyObject
                 >?
+            typealias InvalidationHandler = @Sendable @convention(block) (AnyObject, NSError?) -> Void
+            typealias SetInvalidationHandler = @convention(c) (AnyObject, Selector, InvalidationHandler) -> Void
             typealias Acquire =
                 @convention(c) (AnyObject, Selector, AutoreleasingUnsafeMutablePointer<NSError?>?) -> Bool
 
@@ -131,9 +141,10 @@ final class BackgroundAssertion {
             let (allocSelector, allocIMP) = try Self.method(assertionClass, "alloc", classMethod: true)
             let (initSelector, initIMP) = try Self.method(
                 assertionClass, "initWithExplanation:target:attributes:")
+            let (setInvalidationHandlerSelector, setInvalidationHandlerIMP) = try Self.method(
+                assertionClass, "setInvalidationHandler:")
             let (acquireSelector, acquireIMP) = try Self.method(assertionClass, "acquireWithError:")
             let (invalidateSelector, invalidateIMP) = try Self.method(assertionClass, "invalidate")
-            let (isValidSelector, isValidIMP) = try Self.method(assertionClass, "isValid")
 
             guard
                 let target = unsafeBitCast(targetIMP, to: Target.self)(
@@ -149,6 +160,8 @@ final class BackgroundAssertion {
                     [attribute] as NSArray)?.takeRetainedValue()
             else { throw MessageError("RunningBoardServices returned no assertion") }
 
+            unsafeBitCast(setInvalidationHandlerIMP, to: SetInvalidationHandler.self)(
+                object, setInvalidationHandlerSelector, { assertion, _ in onInvalidate(ObjectIdentifier(assertion)) })
             var failure: NSError?
             guard unsafeBitCast(acquireIMP, to: Acquire.self)(object, acquireSelector, &failure) else {
                 throw failure ?? MessageError("RBSAssertion.acquireWithError: returned false")
@@ -156,12 +169,6 @@ final class BackgroundAssertion {
             self.object = object
             self.invalidateSelector = invalidateSelector
             invalidateMethod = unsafeBitCast(invalidateIMP, to: Invalidate.self)
-            self.isValidSelector = isValidSelector
-            isValidMethod = unsafeBitCast(isValidIMP, to: IsValid.self)
-        }
-
-        var isValid: Bool {
-            isValidMethod(object, isValidSelector)
         }
 
         func invalidate() {

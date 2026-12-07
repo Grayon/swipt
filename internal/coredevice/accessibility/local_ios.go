@@ -39,11 +39,11 @@ const errorTimedOut = 10
 // several synchronous AX operations (21H16 AXRuntime 0x1b9defcd8..0x1b9defd3c).
 var localTranslator = make(chan struct{}, 1)
 
-type iosLocalTransport struct {
+type localTransport struct {
 	pushed func(Push)
 }
 
-var activeLocalTransport atomic.Pointer[iosLocalTransport]
+var activeLocalTransport atomic.Pointer[localTransport]
 
 //export goSwiptAXNotification
 func goSwiptAXNotification(notification C.uint64_t, pid C.int32_t) {
@@ -54,25 +54,13 @@ func goSwiptAXNotification(notification C.uint64_t, pid C.int32_t) {
 	transport.pushed(Push{Notification: uint64(notification), PID: uint64(pid)})
 }
 
-func OpenLocal(ctx context.Context, display func() int, pushed func(Push)) *RemoteClient {
-	operation, cancel := context.WithCancelCause(ctx)
-	transport := &iosLocalTransport{pushed: pushed}
+func OpenLocal(ctx context.Context, display func() int, pushed func(Push)) *Client {
+	transport := &localTransport{pushed: pushed}
 	activeLocalTransport.Store(transport)
-	c := &RemoteClient{
-		local:                transport,
-		ctx:                  operation,
-		cancel:               cancel,
-		screenViewingPending: make(chan struct{}, 1),
-		display:              display,
-		pushed:               pushed,
-	}
-	c.mu.Lock()
-	c.stopContext = context.AfterFunc(operation, func() { c.Close() })
-	c.mu.Unlock()
-	return c
+	return newClient(ctx, transport, display, pushed)
 }
 
-func (t *iosLocalTransport) exchange(ctx context.Context, requests []remoteRequest) ([]remoteResponse, error) {
+func (t *localTransport) exchange(ctx context.Context, requests []remoteRequest) ([]remoteResponse, error) {
 	responses := make([]remoteResponse, len(requests))
 	for i, request := range requests {
 		wait := localWait
@@ -95,7 +83,7 @@ func (t *iosLocalTransport) exchange(ctx context.Context, requests []remoteReque
 	return responses, nil
 }
 
-func (t *iosLocalTransport) await(ctx context.Context, request remoteRequest, wait time.Duration) (remoteResponse, error) {
+func (t *localTransport) await(ctx context.Context, request remoteRequest, wait time.Duration) (remoteResponse, error) {
 	limit, cancel := context.WithTimeout(ctx, wait)
 	defer cancel()
 	deadline, _ := limit.Deadline()
@@ -129,7 +117,7 @@ func (t *iosLocalTransport) await(ctx context.Context, request remoteRequest, wa
 	}
 }
 
-func (t *iosLocalTransport) process(request remoteRequest, wait time.Duration) (remoteResponse, error) {
+func (t *localTransport) process(request remoteRequest, wait time.Duration) (remoteResponse, error) {
 	// For request type 2, objectWithAXAttribute: drops the AX error, so a messaging
 	// timeout answers error 0. Type 5 maps attribute 6 to 3003 for the batch read and
 	// converts its AX error, -25216 to 10 (21H16 AccessibilityPlatformTranslation
@@ -140,7 +128,7 @@ func (t *iosLocalTransport) process(request remoteRequest, wait time.Duration) (
 			"attributes": []any{int64(attributeBundleIdentifier)},
 		}}
 	}
-	data, err := marshalRequest(request)
+	data, err := request.marshal()
 	if err != nil {
 		return remoteResponse{}, err
 	}
@@ -166,6 +154,7 @@ func (t *iosLocalTransport) process(request remoteRequest, wait time.Duration) (
 	return remoteResponse{value: value, code: code}, nil
 }
 
-func (t *iosLocalTransport) close() {
+func (t *localTransport) close() error {
 	activeLocalTransport.CompareAndSwap(t, nil)
+	return nil
 }

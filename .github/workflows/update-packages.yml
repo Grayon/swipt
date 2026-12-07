@@ -38,21 +38,10 @@ jobs:
           rm -rf "$DEST"
           mkdir -p "$DEST"
 
-          RELEASES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -s 'add // [] | map(select(.draft | not))')
-          ICON_URL=$(jq -r '[.[] | (.assets[] | select(.name == "icon.png") | .browser_download_url)][0] // ""' <<< "$RELEASES")
-          if [ -n "$ICON_URL" ]; then
-            curl -fsSL --retry 3 "$ICON_URL" -o "$DEST/icon.png"
-          fi
-
-          while IFS= read -r rel; do
-            TAG=$(jq -r .tag_name <<< "$rel")
-            PRERELEASE=$(jq -r .prerelease <<< "$rel")
-            META_URL=$(jq -r '.assets[] | select(.name == "metadata.json") | .browser_download_url' <<< "$rel")
-            META=$(curl -fsSL --retry 3 "$META_URL")
-            if [ "$(jq '.packages | length' <<< "$META")" -eq 0 ]; then
-              continue
-            fi
-            jq \
+          RELEASES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -s 'add | map(select(.draft | not))')
+          curl -fsSL --retry 3 "$(jq -r 'first(.[].assets[] | select(.name == "icon.png")).browser_download_url' <<< "$RELEASES")" -o "$DEST/icon.png"
+          while IFS=$'\t' read -r TAG PRERELEASE META_URL; do
+            curl -fsSL --retry 3 "$META_URL" | jq \
               --arg repo "$GITHUB_REPOSITORY" \
               --arg tag "$TAG" \
               --argjson prerelease "$PRERELEASE" \
@@ -61,8 +50,8 @@ jobs:
                 tag: $tag,
                 prerelease: $prerelease,
                 packages: .packages
-              }' <<< "$META" > "$DEST/$TAG.json"
-          done < <(jq -c '.[] | select(any(.assets[]; .name == "metadata.json"))' <<< "$RELEASES")
+              }' > "$DEST/$TAG.json"
+          done < <(jq -r '.[] | [.tag_name, .prerelease, (.assets[] | select(.name == "metadata.json")).browser_download_url] | @tsv' <<< "$RELEASES")
 
           git add -A "$DEST"
           git diff --cached --quiet && exit 0

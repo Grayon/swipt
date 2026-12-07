@@ -136,27 +136,18 @@ func buildDebs() error {
 }
 
 func codesignApp(app string) error {
-	frameworksDir := filepath.Join(app, "Frameworks")
-	frameworks, err := os.ReadDir(frameworksDir)
+	frameworks, err := filepath.Glob(filepath.Join(app, "Frameworks", "*"))
 	if err != nil {
 		return err
 	}
-	for _, framework := range frameworks {
-		err = codesign(filepath.Join(frameworksDir, framework.Name()))
+	for _, args := range [][]string{frameworks, {"--entitlements", entitlementsPath, app}} {
+		command := exec.Command("/usr/bin/codesign", append([]string{"--force", "--sign", "-", "--timestamp=none"}, args...)...)
+		command.Stdout = os.Stdout
+		command.Stderr = os.Stderr
+		err = command.Run()
 		if err != nil {
-			return err
+			return E.Cause(err, "codesign")
 		}
-	}
-	return codesign("--entitlements", entitlementsPath, app)
-}
-
-func codesign(args ...string) error {
-	command := exec.Command("/usr/bin/codesign", append([]string{"--force", "--sign", "-", "--timestamp=none"}, args...)...)
-	command.Stdout = os.Stdout
-	command.Stderr = os.Stderr
-	err := command.Run()
-	if err != nil {
-		return E.Cause(err, "codesign ", args[len(args)-1])
 	}
 	return nil
 }
@@ -164,8 +155,65 @@ func codesign(args ...string) error {
 func writeDeb(app string, info map[string]any, version string, target debTarget, modTime time.Time, outputPath string) (debPackage, error) {
 	bundleID := info["CFBundleIdentifier"].(string)
 	installedApp := target.installPrefix + "/Applications/" + filepath.Base(app)
-	var data bytes.Buffer
-	installedSize, err := writeDataTarGz(&data, app, installedApp, modTime)
+	var installedSize int64
+	data, err := writeTarGz(func(tarWriter *tar.Writer) error {
+		directories := []string{"./"}
+		for segment := range strings.SplitSeq(strings.Trim(filepath.Dir(installedApp), "/"), "/") {
+			directories = append(directories, directories[len(directories)-1]+segment+"/")
+		}
+		for _, directory := range directories {
+			err := tarWriter.WriteHeader(tarHeader(tar.TypeDir, directory, 0o755, modTime))
+			if err != nil {
+				return err
+			}
+		}
+		return filepath.WalkDir(app, func(path string, entry fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			relativePath, err := filepath.Rel(app, path)
+			if err != nil {
+				return err
+			}
+			name := "." + installedApp
+			if relativePath != "." {
+				name += "/" + filepath.ToSlash(relativePath)
+			}
+			fileInfo, err := entry.Info()
+			if err != nil {
+				return err
+			}
+			mode := fileInfo.Mode()
+			switch {
+			case mode.IsDir():
+				return tarWriter.WriteHeader(tarHeader(tar.TypeDir, name+"/", 0o755, modTime))
+			case mode&fs.ModeSymlink != 0:
+				header := tarHeader(tar.TypeSymlink, name, 0o755, modTime)
+				header.Linkname, err = os.Readlink(path)
+				if err != nil {
+					return err
+				}
+				return tarWriter.WriteHeader(header)
+			}
+			header := tarHeader(tar.TypeReg, name, 0o644, modTime)
+			if mode&0o111 != 0 {
+				header.Mode = 0o755
+			}
+			header.Size = fileInfo.Size()
+			installedSize += header.Size
+			err = tarWriter.WriteHeader(header)
+			if err != nil {
+				return err
+			}
+			file, err := os.Open(path)
+			if err != nil {
+				return err
+			}
+			defer file.Close()
+			_, err = io.Copy(tarWriter, file)
+			return err
+		})
+	})
 	if err != nil {
 		return debPackage{}, err
 	}
@@ -192,7 +240,6 @@ Description: The universal automation platform for iOS and Android.
 		info["MinimumOSVersion"].(string),
 		(installedSize+1023)/1024,
 	)
-	uicache := fmt.Sprintf(`UICACHE=$(command -v uicache || echo %s/usr/bin/uicache)`, target.installPrefix)
 	// Dopamine refuses to jailbreak while an app in /var/containers/Bundle/Application has the
 	// CFBundleIdentifier of an app in the jailbreak's /Applications, reading each Info.plist from disk
 	// (Dopamine 5b1d2c1, Application/Dopamine/Jailbreak/DOJailbreaker.m:466-505). AltStore and
@@ -201,29 +248,46 @@ Description: The universal automation platform for iOS and Android.
 	// MCMMetadataIdentifier in the container's binary .com.apple.mobile_container_manager.metadata.plist.
 	postinst := fmt.Sprintf(`#!/bin/sh
 if [ "$1" = configure ]; then
-	%[1]s
-	for app in %[2]s/private/var/containers/Bundle/Application/*/*.app; do
-		if LC_ALL=C grep -qsF "$(printf '%[3]s')%[4]s" "${app%%/*}/.com.apple.mobile_container_manager.metadata.plist"; then
-			"$UICACHE" -u "$app" >/dev/null 2>&1 || true
+	for app in %[1]s/private/var/containers/Bundle/Application/*/*.app; do
+		if LC_ALL=C grep -qsF "$(printf '%[2]s')%[3]s" "${app%%/*}/.com.apple.mobile_container_manager.metadata.plist"; then
+			uicache -u "$app"
 			rm -rf "${app%%/*}"
 		fi
 	done
-	"$UICACHE" -p %[5]s
+	uicache -p %[4]s
 fi
-exit 0
-`, uicache, target.rootfsPrefix, binaryPlistStringMarker(len(bundleID)), bundleID, installedApp)
+`, target.rootfsPrefix, binaryPlistStringMarker(len(bundleID)), bundleID, installedApp)
 	prerm := fmt.Sprintf(`#!/bin/sh
 if [ "$1" = remove ] || [ "$1" = deconfigure ]; then
-	%s
-	"$UICACHE" -u %s
+	uicache -u %s
 fi
-exit 0
-`, uicache, installedApp)
-	var controlArchive bytes.Buffer
-	err = writeControlTarGz(&controlArchive, modTime, []controlFile{
-		{name: "control", mode: 0o644, content: control},
-		{name: "postinst", mode: 0o755, content: postinst},
-		{name: "prerm", mode: 0o755, content: prerm},
+`, installedApp)
+	controlArchive, err := writeTarGz(func(tarWriter *tar.Writer) error {
+		err := tarWriter.WriteHeader(tarHeader(tar.TypeDir, "./", 0o755, modTime))
+		if err != nil {
+			return err
+		}
+		for _, file := range []struct {
+			name    string
+			mode    int64
+			content string
+		}{
+			{"control", 0o644, control},
+			{"postinst", 0o755, postinst},
+			{"prerm", 0o755, prerm},
+		} {
+			header := tarHeader(tar.TypeReg, "./"+file.name, file.mode, modTime)
+			header.Size = int64(len(file.content))
+			err = tarWriter.WriteHeader(header)
+			if err != nil {
+				return err
+			}
+			_, err = io.WriteString(tarWriter, file.content)
+			if err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		return debPackage{}, err
@@ -231,8 +295,8 @@ exit 0
 	var deb bytes.Buffer
 	deb.WriteString("!<arch>\n")
 	writeArMember(&deb, "debian-binary", modTime, []byte("2.0\n"))
-	writeArMember(&deb, "control.tar.gz", modTime, controlArchive.Bytes())
-	writeArMember(&deb, "data.tar.gz", modTime, data.Bytes())
+	writeArMember(&deb, "control.tar.gz", modTime, controlArchive)
+	writeArMember(&deb, "data.tar.gz", modTime, data)
 	content := deb.Bytes()
 	err = os.WriteFile(outputPath, content, 0o644)
 	if err != nil {
@@ -260,112 +324,26 @@ func binaryPlistStringMarker(length int) string {
 	return fmt.Sprintf(`_\020\%03o`, length)
 }
 
-func writeDataTarGz(output io.Writer, app, installedApp string, modTime time.Time) (int64, error) {
-	gzipWriter, err := gzip.NewWriterLevel(output, gzip.BestCompression)
+func writeTarGz(write func(tarWriter *tar.Writer) error) ([]byte, error) {
+	var output bytes.Buffer
+	gzipWriter, err := gzip.NewWriterLevel(&output, gzip.BestCompression)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	tarWriter := tar.NewWriter(gzipWriter)
-	directories := []string{"./"}
-	for segment := range strings.SplitSeq(strings.Trim(filepath.Dir(installedApp), "/"), "/") {
-		directories = append(directories, directories[len(directories)-1]+segment+"/")
-	}
-	for _, directory := range directories {
-		err = tarWriter.WriteHeader(tarHeader(tar.TypeDir, directory, 0o755, modTime))
-		if err != nil {
-			return 0, err
-		}
-	}
-	var installedSize int64
-	err = filepath.WalkDir(app, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		relativePath, err := filepath.Rel(app, path)
-		if err != nil {
-			return err
-		}
-		name := "." + installedApp
-		if relativePath != "." {
-			name += "/" + filepath.ToSlash(relativePath)
-		}
-		fileInfo, err := entry.Info()
-		if err != nil {
-			return err
-		}
-		mode := fileInfo.Mode()
-		switch {
-		case mode.IsDir():
-			return tarWriter.WriteHeader(tarHeader(tar.TypeDir, name+"/", 0o755, modTime))
-		case mode&fs.ModeSymlink != 0:
-			header := tarHeader(tar.TypeSymlink, name, 0o755, modTime)
-			header.Linkname, err = os.Readlink(path)
-			if err != nil {
-				return err
-			}
-			return tarWriter.WriteHeader(header)
-		}
-		header := tarHeader(tar.TypeReg, name, 0o644, modTime)
-		if mode&0o111 != 0 {
-			header.Mode = 0o755
-		}
-		header.Size = fileInfo.Size()
-		installedSize += header.Size
-		err = tarWriter.WriteHeader(header)
-		if err != nil {
-			return err
-		}
-		file, err := os.Open(path)
-		if err != nil {
-			return err
-		}
-		defer file.Close()
-		_, err = io.Copy(tarWriter, file)
-		return err
-	})
+	err = write(tarWriter)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	err = tarWriter.Close()
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
-	return installedSize, gzipWriter.Close()
-}
-
-type controlFile struct {
-	name    string
-	mode    int64
-	content string
-}
-
-func writeControlTarGz(output io.Writer, modTime time.Time, files []controlFile) error {
-	gzipWriter, err := gzip.NewWriterLevel(output, gzip.BestCompression)
+	err = gzipWriter.Close()
 	if err != nil {
-		return err
+		return nil, err
 	}
-	tarWriter := tar.NewWriter(gzipWriter)
-	err = tarWriter.WriteHeader(tarHeader(tar.TypeDir, "./", 0o755, modTime))
-	if err != nil {
-		return err
-	}
-	for _, file := range files {
-		header := tarHeader(tar.TypeReg, "./"+file.name, file.mode, modTime)
-		header.Size = int64(len(file.content))
-		err = tarWriter.WriteHeader(header)
-		if err != nil {
-			return err
-		}
-		_, err = io.WriteString(tarWriter, file.content)
-		if err != nil {
-			return err
-		}
-	}
-	err = tarWriter.Close()
-	if err != nil {
-		return err
-	}
-	return gzipWriter.Close()
+	return output.Bytes(), nil
 }
 
 func tarHeader(typeFlag byte, name string, mode int64, modTime time.Time) *tar.Header {
