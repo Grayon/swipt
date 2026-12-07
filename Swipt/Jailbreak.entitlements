@@ -99,10 +99,6 @@
 	<true/>
 	<key>com.apple.private.security.storage.tmp</key>
 	<true/>
-	<key>com.apple.private.usernotifications.bundle-identifiers</key>
-	<array>
-		<string>io.nekohasekai.swipt</string>
-	</array>
 	<key>com.apple.runningboard.assertions.webkit</key>
 	<true/>
 	<key>com.apple.runningboard.listallprocesses</key>

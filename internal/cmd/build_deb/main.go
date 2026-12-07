@@ -92,9 +92,22 @@ func buildDebs() error {
 	if err != nil {
 		return E.Cause(err, "read Info.plist")
 	}
-	// Notification authorization does not persist for the jailbreak app without
-	// SBAppUsesLocalNotifications.
-	info["SBAppUsesLocalNotifications"] = true
+	// For System apps, UserNotificationsServer/UserNotificationsCore only creates a default data provider
+	// when SBAppUsesLocalNotifications or UNUserNotificationCenter is present, and with KettleTCC enabled
+	// (iOS 16.4+) suppresses the authorization prompt only when UNSuppressUserAuthorizationPrompt is true
+	// (UserNotificationsServer 20E247, +[UNSNotificationSourceDescription applicationSourceDescriptionWithApplication:]
+	// 0x1f0ec0fb4, -[UNSNotificationSourceDescription setSystemPropertiesFromDictionary:bundle:] 0x1f0ec042c;
+	// UserNotificationsCore 24A446, 0x20321ae9c, 0x20321b850).
+	info["UNUserNotificationCenter"] = map[string]any{
+		"UNSuppressUserAuthorizationPrompt": true,
+		"UNAutomaticallyShowSettings":       true,
+		"UNDefaultSettings": map[string]any{
+			"UNSettingAlerts":             true,
+			"UNSettingSounds":             true,
+			"UNSettingLockScreen":         true,
+			"UNSettingNotificationCenter": true,
+		},
+	}
 	content, err = plist.Marshal(info, plist.BinaryFormat)
 	if err != nil {
 		return err
