@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/swipt-automation/swipt/internal/coredevice/apps"
-	"github.com/swipt-automation/swipt/internal/coredevice/springboard"
 )
 
 func (p *Phone) Apps(ctx context.Context) ([]apps.App, error) {
@@ -13,7 +12,7 @@ func (p *Phone) Apps(ctx context.Context) ([]apps.App, error) {
 		return nil, err
 	}
 	defer done()
-	return apps.List(ctx, c.device)
+	return c.backend.ListApps(ctx)
 }
 
 func (p *Phone) AppIcon(ctx context.Context, bundleID string) ([]byte, error) {
@@ -22,5 +21,5 @@ func (p *Phone) AppIcon(ctx context.Context, bundleID string) ([]byte, error) {
 		return nil, err
 	}
 	defer done()
-	return springboard.IconPNG(ctx, c.device, bundleID)
+	return c.backend.AppIcon(ctx, bundleID)
 }

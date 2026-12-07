@@ -11,6 +11,7 @@ import (
 	"time"
 
 	E "github.com/sagernet/sing/common/exceptions"
+	"github.com/swipt-automation/swipt/internal/coredevice"
 	"github.com/swipt-automation/swipt/internal/coredevice/apps"
 	"github.com/swipt-automation/swipt/internal/coredevice/instruments"
 	"github.com/swipt-automation/swipt/internal/coredevice/ostrace"
@@ -79,7 +80,8 @@ type frontApplication struct {
 }
 
 type foreground struct {
-	conn *conn
+	conn   *conn
+	driver foregroundDriver
 
 	access    sync.Mutex
 	current   frontApplication
@@ -88,6 +90,145 @@ type foreground struct {
 	next      int
 	stop      context.CancelFunc
 	stopped   chan struct{}
+}
+
+func newForeground(c *conn) *foreground {
+	f := &foreground{conn: c, listeners: make(map[int]func(ForegroundApp))}
+	f.driver = c.backend.NewForeground(f)
+	return f
+}
+
+func (f *foreground) get(ctx context.Context) (frontApplication, error) {
+	f.access.Lock()
+	current, tracked := f.current, f.tracked
+	f.access.Unlock()
+	if tracked && current.bundleID != "" || time.Since(current.at) < recentFront {
+		return current, nil
+	}
+	return f.read(ctx)
+}
+
+func (f *foreground) read(ctx context.Context) (frontApplication, error) {
+	front, err := f.driver.readFrontmost(ctx)
+	if err != nil {
+		return frontApplication{}, err
+	}
+	return f.saw(front), nil
+}
+
+func (f *foreground) saw(front frontApplication) frontApplication {
+	f.access.Lock()
+	defer f.access.Unlock()
+	if !front.at.After(f.current.at) {
+		return f.current
+	}
+	pid := front.pid
+	changed := pid != f.current.pid || front.bundleID != f.current.bundleID
+	f.current = front
+	if !changed {
+		return front
+	}
+	f.conn.connection.trace(front.at, "foreground", front.bundleID+" pid "+strconv.FormatUint(pid, 10)+" via "+front.via, time.Since(front.at))
+	app := ForegroundApp{BundleID: front.bundleID, PID: pid, At: front.at}
+	f.conn.events.publish(Event{Kind: EventForeground, PID: app.PID, BundleID: app.BundleID})
+	for _, listener := range f.listeners {
+		listener(app)
+	}
+	return front
+}
+
+func (f *foreground) launched(bundleID string, pid uint64) {
+	f.access.Lock()
+	defer f.access.Unlock()
+	app := ForegroundApp{BundleID: bundleID, PID: pid, Launched: true, At: time.Now()}
+	f.conn.connection.trace(app.At, "launch", app.BundleID+" pid "+strconv.FormatUint(app.PID, 10), 0)
+	for _, listener := range f.listeners {
+		listener(app)
+	}
+}
+
+func (f *foreground) confirmed() {
+	f.access.Lock()
+	f.tracked = f.stop != nil
+	f.access.Unlock()
+}
+
+func (f *foreground) watch(listener func(ForegroundApp)) (cancel func()) {
+	f.access.Lock()
+	f.next++
+	id := f.next
+	f.listeners[id] = listener
+	f.access.Unlock()
+	return func() {
+		f.access.Lock()
+		delete(f.listeners, id)
+		f.access.Unlock()
+	}
+}
+
+func (f *foreground) start() {
+	ctx, stop := context.WithCancel(f.conn.ctx)
+	stopped := make(chan struct{})
+	f.access.Lock()
+	f.stop, f.stopped = stop, stopped
+	f.access.Unlock()
+	go func() {
+		defer close(stopped)
+		f.driver.track(ctx)
+	}()
+}
+
+func (f *foreground) acted() {
+	f.access.Lock()
+	if !f.tracked {
+		f.current.at = time.Time{}
+	}
+	f.access.Unlock()
+}
+
+func (f *foreground) waitFor(ctx context.Context, bundleID string, deadline time.Time) (string, error) {
+	changed := make(chan struct{}, 1)
+	cancel := f.watch(func(ForegroundApp) {
+		select {
+		case changed <- struct{}{}:
+		default:
+		}
+	})
+	defer cancel()
+	for {
+		front, err := f.get(ctx)
+		if err != nil || front.bundleID == bundleID {
+			return front.bundleID, err
+		}
+		timer := time.NewTimer(time.Until(deadline))
+		select {
+		case <-changed:
+		case <-timer.C:
+			return front.bundleID, nil
+		case <-ctx.Done():
+			timer.Stop()
+			return front.bundleID, ctx.Err()
+		}
+		timer.Stop()
+	}
+}
+
+func (f *foreground) close() {
+	f.access.Lock()
+	stop, stopped := f.stop, f.stopped
+	f.stop = nil
+	f.access.Unlock()
+	if stop != nil {
+		stop()
+		<-stopped
+	}
+	f.driver.close()
+}
+
+type remoteForeground struct {
+	*foreground
+	device *coredevice.Device
+
 	bundles   map[string]string
 	listed    map[string]bool
 	unlisted  map[string]bool
@@ -106,36 +247,16 @@ type foreground struct {
 	list       *instruments.DeviceInfo
 }
 
-func newForeground(c *conn) *foreground {
-	return &foreground{
-		conn: c, listeners: make(map[int]func(ForegroundApp)), paths: make(map[uint64]string), focal: make(map[uint64]focalApp),
-		roles: make(map[uint64]uint64), wake: make(chan struct{}, 1),
-	}
-}
-
-func (f *foreground) get(ctx context.Context) (frontApplication, error) {
-	f.access.Lock()
-	current, tracked := f.current, f.tracked
-	f.access.Unlock()
-	if tracked && current.bundleID != "" || time.Since(current.at) < recentFront {
-		return current, nil
-	}
-	return f.read(ctx)
-}
-
 // SpringBoard held foregroundRunning throughout, and so did unlisted system
 // apps such as InputUI; an app held it in the app switcher and under Control
 // Center, but not under Notification Center, and both apps held it while
 // one replaced the other (iOS 27.3 24C5037i).
-func (f *foreground) read(ctx context.Context) (frontApplication, error) {
+func (f *remoteForeground) readFrontmost(ctx context.Context) (frontApplication, error) {
 	front, _, err := f.readShown(ctx)
-	if err != nil {
-		return frontApplication{}, err
-	}
-	return f.saw(front), nil
+	return front, err
 }
 
-func (f *foreground) readShown(ctx context.Context) (frontApplication, map[uint64]string, error) {
+func (f *remoteForeground) readShown(ctx context.Context) (frontApplication, map[uint64]string, error) {
 	if err := f.loadBundles(ctx); err != nil {
 		return frontApplication{}, nil, E.Cause(err, "list the apps")
 	}
@@ -197,7 +318,15 @@ func (f *foreground) readShown(ctx context.Context) (frontApplication, map[uint6
 	return front, shown, nil
 }
 
-func (f *foreground) deviceInfo(ctx context.Context, slot **instruments.DeviceInfo) (*instruments.DeviceInfo, error) {
+func (f *remoteForeground) isForeground(ctx context.Context, pid uint64) (bool, error) {
+	info, err := f.deviceInfo(ctx, &f.info)
+	if err != nil {
+		return false, err
+	}
+	return info.Foreground(ctx, pid)
+}
+
+func (f *remoteForeground) deviceInfo(ctx context.Context, slot **instruments.DeviceInfo) (*instruments.DeviceInfo, error) {
 	f.infoAccess.Lock()
 	defer f.infoAccess.Unlock()
 	if *slot != nil && (*slot).Err() != nil {
@@ -205,7 +334,7 @@ func (f *foreground) deviceInfo(ctx context.Context, slot **instruments.DeviceIn
 		*slot = nil
 	}
 	if *slot == nil {
-		info, err := instruments.DialDeviceInfo(ctx, f.conn.ctx, f.conn.device)
+		info, err := instruments.DialDeviceInfo(ctx, f.conn.ctx, f.device)
 		if err != nil {
 			return nil, err
 		}
@@ -214,7 +343,7 @@ func (f *foreground) deviceInfo(ctx context.Context, slot **instruments.DeviceIn
 	return *slot, nil
 }
 
-func (f *foreground) closeInfo() {
+func (f *remoteForeground) close() {
 	f.infoAccess.Lock()
 	defer f.infoAccess.Unlock()
 	for _, info := range []*instruments.DeviceInfo{f.info, f.list} {
@@ -225,7 +354,7 @@ func (f *foreground) closeInfo() {
 	f.info, f.list = nil, nil
 }
 
-func (f *foreground) bundleOf(pid uint64) string {
+func (f *remoteForeground) bundleOf(pid uint64) string {
 	f.access.Lock()
 	defer f.access.Unlock()
 	if f.bundles == nil {
@@ -234,65 +363,14 @@ func (f *foreground) bundleOf(pid uint64) string {
 	return f.bundles[f.paths[pid]]
 }
 
-func (f *foreground) saw(front frontApplication) frontApplication {
-	f.access.Lock()
-	defer f.access.Unlock()
-	if !front.at.After(f.current.at) {
-		return f.current
-	}
-	pid := front.pid
-	changed := pid != f.current.pid || front.bundleID != f.current.bundleID
-	f.current = front
-	if !changed {
-		return front
-	}
-	f.conn.connection.trace(front.at, "foreground", front.bundleID+" pid "+strconv.FormatUint(pid, 10)+" via "+front.via, time.Since(front.at))
-	app := ForegroundApp{BundleID: front.bundleID, PID: pid, At: front.at}
-	f.conn.events.publish(Event{Kind: EventForeground, PID: app.PID, BundleID: app.BundleID})
-	for _, listener := range f.listeners {
-		listener(app)
-	}
-	return front
-}
-
-func (f *foreground) watch(listener func(ForegroundApp)) (cancel func()) {
-	f.access.Lock()
-	f.next++
-	id := f.next
-	f.listeners[id] = listener
-	f.access.Unlock()
-	return func() {
-		f.access.Lock()
-		delete(f.listeners, id)
-		f.access.Unlock()
-	}
-}
-
-func (f *foreground) start() {
-	ctx, stop := context.WithCancel(f.conn.ctx)
-	f.access.Lock()
-	f.stop, f.stopped = stop, make(chan struct{})
-	f.access.Unlock()
-	go f.track(ctx, f.stopped)
-}
-
-func (f *foreground) acted() {
-	f.access.Lock()
-	if !f.tracked {
-		f.current.at = time.Time{}
-	}
-	f.access.Unlock()
-}
-
-func (f *foreground) poke() {
+func (f *remoteForeground) poke() {
 	select {
 	case f.wake <- struct{}{}:
 	default:
 	}
 }
 
-func (f *foreground) track(ctx context.Context, stopped chan struct{}) {
-	defer close(stopped)
+func (f *remoteForeground) track(ctx context.Context) {
 	_, _, unwatch := f.conn.darwin.watch()
 	defer unwatch()
 	notified, unsubscribe := f.conn.events.subscribe(func(event Event) bool {
@@ -304,7 +382,7 @@ func (f *foreground) track(ctx context.Context, stopped chan struct{}) {
 	}
 	var pushes <-chan instruments.AppState
 	var pushesDone <-chan struct{}
-	states, err := instruments.DialAppStates(ctx, ctx, f.conn.device)
+	states, err := instruments.DialAppStates(ctx, ctx, f.device)
 	if err != nil {
 		if ctx.Err() != nil {
 			return
@@ -329,8 +407,8 @@ func (f *foreground) track(ctx context.Context, stopped chan struct{}) {
 			}
 			f.conn.events.publish(Event{Kind: EventAppState, PID: state.PID, Name: state.State})
 			f.conn.connection.trace(state.At, "appState", "pid "+strconv.FormatUint(state.PID, 10)+" "+state.State+" "+f.bundleOf(state.PID), time.Since(state.At))
-			if launched {
-				f.launched(state)
+			if launched != "" {
+				f.launched(launched, state.PID)
 			}
 			f.poke()
 			f.refresh(ctx)
@@ -346,7 +424,7 @@ func (f *foreground) track(ctx context.Context, stopped chan struct{}) {
 	}
 }
 
-func (f *foreground) refresh(ctx context.Context) {
+func (f *remoteForeground) refresh(ctx context.Context) {
 	if f.following.Load() {
 		return
 	}
@@ -369,19 +447,17 @@ func (f *foreground) refresh(ctx context.Context) {
 	}()
 }
 
-func (f *foreground) confirm(ctx context.Context) {
+func (f *remoteForeground) confirm(ctx context.Context) {
 	if _, err := f.read(ctx); err != nil {
 		if ctx.Err() == nil {
 			f.conn.logger.Debug(E.Cause(err, "read the frontmost application"))
 		}
 		return
 	}
-	f.access.Lock()
-	f.tracked = f.stop != nil
-	f.access.Unlock()
+	f.confirmed()
 }
 
-func (f *foreground) follow(ctx context.Context) {
+func (f *remoteForeground) follow(ctx context.Context) {
 	for ctx.Err() == nil {
 		err := f.followRoles(ctx)
 		if ctx.Err() != nil {
@@ -395,10 +471,10 @@ func (f *foreground) follow(ctx context.Context) {
 	}
 }
 
-func (f *foreground) followRoles(ctx context.Context) error {
+func (f *remoteForeground) followRoles(ctx context.Context) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	tap, err := instruments.DialLogStream(ctx, ctx, f.conn.device, rolePredicate)
+	tap, err := instruments.DialLogStream(ctx, ctx, f.device, rolePredicate)
 	if err != nil {
 		f.conn.logger.Debug(E.Cause(err, "tap the roles"))
 	}
@@ -420,7 +496,7 @@ func (f *foreground) followRoles(ctx context.Context) error {
 		tap, tapReady, tapEntries, tapDone = nil, nil, nil, nil
 	}
 	defer closeTap()
-	processes, err := apps.Processes(ctx, f.conn.device)
+	processes, err := apps.Processes(ctx, f.device)
 	if err != nil {
 		return err
 	}
@@ -428,7 +504,7 @@ func (f *foreground) followRoles(ctx context.Context) error {
 	if service < 0 {
 		return E.New("runningboardd is not running")
 	}
-	relay, err := ostrace.Dial(ctx, f.conn.device, processes[service].PID)
+	relay, err := ostrace.Dial(ctx, f.device, processes[service].PID)
 	if err != nil {
 		return err
 	}
@@ -500,7 +576,7 @@ func (f *foreground) followRoles(ctx context.Context) error {
 	}
 }
 
-func (f *foreground) seed(ctx context.Context) error {
+func (f *remoteForeground) seed(ctx context.Context) error {
 	front, shown, err := f.readShown(ctx)
 	if err != nil {
 		return err
@@ -518,7 +594,7 @@ func (f *foreground) seed(ctx context.Context) error {
 	return nil
 }
 
-func (f *foreground) role(ctx context.Context, entry roleEntry) {
+func (f *remoteForeground) role(ctx context.Context, entry roleEntry) {
 	head, found := strings.CutPrefix(entry.message, "[app<")
 	head, role, changed := strings.Cut(head, roleChange)
 	end := strings.IndexAny(head, "(>")
@@ -571,7 +647,7 @@ func (f *foreground) role(ctx context.Context, entry roleEntry) {
 	f.saw(front)
 }
 
-func (f *foreground) loadBundles(ctx context.Context) error {
+func (f *remoteForeground) loadBundles(ctx context.Context) error {
 	f.access.Lock()
 	loaded := f.bundles != nil
 	f.access.Unlock()
@@ -581,7 +657,7 @@ func (f *foreground) loadBundles(ctx context.Context) error {
 	return f.listApps(ctx, nil)
 }
 
-func (f *foreground) relist(ctx context.Context, bundleIDs ...string) error {
+func (f *remoteForeground) relist(ctx context.Context, bundleIDs ...string) error {
 	f.access.Lock()
 	unknown := slices.DeleteFunc(slices.Clone(bundleIDs), func(it string) bool { return f.listed[it] || f.unlisted[it] })
 	f.access.Unlock()
@@ -591,8 +667,8 @@ func (f *foreground) relist(ctx context.Context, bundleIDs ...string) error {
 	return f.listApps(ctx, unknown)
 }
 
-func (f *foreground) listApps(ctx context.Context, unknown []string) error {
-	installed, err := apps.List(ctx, f.conn.device)
+func (f *remoteForeground) listApps(ctx context.Context, unknown []string) error {
+	installed, err := apps.List(ctx, f.device)
 	if err != nil {
 		return err
 	}
@@ -618,7 +694,7 @@ func (f *foreground) listApps(ctx context.Context, unknown []string) error {
 	return nil
 }
 
-func (f *foreground) record(state instruments.AppState) (launched bool) {
+func (f *remoteForeground) record(state instruments.AppState) (launched string) {
 	f.access.Lock()
 	defer f.access.Unlock()
 	_, known := f.paths[state.PID]
@@ -626,61 +702,15 @@ func (f *foreground) record(state instruments.AppState) (launched bool) {
 		delete(f.paths, state.PID)
 		delete(f.focal, state.PID)
 		delete(f.roles, state.PID)
-		return false
+		return ""
 	}
 	if state.Path != "" {
 		f.paths[state.PID] = state.Path
 	}
-	return state.State == "Running" && !known && f.bundles[state.Path] != ""
-}
-
-func (f *foreground) launched(state instruments.AppState) {
-	f.access.Lock()
-	defer f.access.Unlock()
-	app := ForegroundApp{BundleID: f.bundles[state.Path], PID: state.PID, Launched: true, At: time.Now()}
-	f.conn.connection.trace(app.At, "launch", app.BundleID+" pid "+strconv.FormatUint(app.PID, 10), 0)
-	for _, listener := range f.listeners {
-		listener(app)
+	if state.State != "Running" || known {
+		return ""
 	}
-}
-
-func (f *foreground) waitFor(ctx context.Context, bundleID string, deadline time.Time) (string, error) {
-	changed := make(chan struct{}, 1)
-	cancel := f.watch(func(ForegroundApp) {
-		select {
-		case changed <- struct{}{}:
-		default:
-		}
-	})
-	defer cancel()
-	for {
-		front, err := f.get(ctx)
-		if err != nil || front.bundleID == bundleID {
-			return front.bundleID, err
-		}
-		timer := time.NewTimer(time.Until(deadline))
-		select {
-		case <-changed:
-		case <-timer.C:
-			return front.bundleID, nil
-		case <-ctx.Done():
-			timer.Stop()
-			return front.bundleID, ctx.Err()
-		}
-		timer.Stop()
-	}
-}
-
-func (f *foreground) close() {
-	f.access.Lock()
-	stop, stopped := f.stop, f.stopped
-	f.stop = nil
-	f.access.Unlock()
-	if stop != nil {
-		stop()
-		<-stopped
-	}
-	f.closeInfo()
+	return f.bundles[state.Path]
 }
 
 type AppEvent struct {

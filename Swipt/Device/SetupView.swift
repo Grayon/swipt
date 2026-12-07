@@ -9,7 +9,8 @@ enum SetupStep {
 
 struct SetupView: View {
     static var isNeeded: Bool {
-        !PairingStore.shared.isPaired || Platform.shared.device.tunnelFound == false || !AutoUnlockSettings.shared.isDecided
+        let device = Platform.shared.device
+        return !AutoUnlockSettings.shared.isDecided || !device.isLocal && (!PairingStore.shared.isPaired || device.tunnelFound == false)
     }
 
     @State private var path: [SetupStep] = []
@@ -18,6 +19,16 @@ struct SetupView: View {
     private let device = Platform.shared.device
 
     var body: some View {
+        if device.isLocal {
+            NavigationStack {
+                AutoUnlockSetupView {}
+            }
+        } else {
+            pairingSetup
+        }
+    }
+
+    private var pairingSetup: some View {
         WithPerceptionTracking {
             NavigationStack(path: $path) {
                 PairingSetupView { path.append(device.tunnelFound == true ? .autoUnlock : .loopback) }

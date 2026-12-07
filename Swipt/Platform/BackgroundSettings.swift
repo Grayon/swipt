@@ -22,7 +22,7 @@ final class BackgroundSettings {
 
     init() {
         isEnabled = store.value(Bool.self, for: Key.isEnabled) ?? true
-        let mode = store.value(BackgroundMode.self, for: Key.mode) ?? .system
+        let mode = UnsandboxedPlatform.isActive ? .system : store.value(BackgroundMode.self, for: Key.mode) ?? .system
         self.mode = mode == .system && !BackgroundAssertion.isSupported ? .location : mode
     }
 }

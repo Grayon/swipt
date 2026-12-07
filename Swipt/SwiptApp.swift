@@ -25,6 +25,7 @@ final class AppLaunch {
     init() {
         _ = AppDatabase.shared
         #if os(iOS)
+        UnsandboxedPlatform.start()
         BadgeDots.install()
         if Platform.isSupported {
             Platform.shared.start()

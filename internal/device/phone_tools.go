@@ -5,38 +5,7 @@ import (
 	"time"
 
 	E "github.com/sagernet/sing/common/exceptions"
-	"github.com/swipt-automation/swipt/internal/coredevice/instruments"
 )
-
-func (c *conn) closeLocation() {
-	if c.location == nil {
-		return
-	}
-	if err := c.location.Close(); err != nil {
-		c.logger.Debug(E.Cause(err, "close the location simulation"))
-	}
-	c.location = nil
-}
-
-func (c *conn) setLocation(ctx context.Context, latitude, longitude float64) error {
-	c.locationAccess.Lock()
-	defer c.locationAccess.Unlock()
-	if c.location != nil && c.location.Err() != nil {
-		c.closeLocation()
-	}
-	if c.location == nil {
-		location, err := instruments.DialLocation(ctx, c.owner, c.device)
-		if err != nil {
-			return err
-		}
-		c.location = location
-	}
-	if err := c.location.Set(ctx, latitude, longitude); err != nil {
-		c.closeLocation()
-		return err
-	}
-	return nil
-}
 
 func (p *Phone) SetLocation(ctx context.Context, latitude, longitude float64) error {
 	c, ctx, done, err := p.begin(ctx)
@@ -46,7 +15,7 @@ func (p *Phone) SetLocation(ctx context.Context, latitude, longitude float64) er
 	defer done()
 	p.locationAccess.Lock()
 	defer p.locationAccess.Unlock()
-	if err = c.setLocation(ctx, latitude, longitude); err != nil {
+	if err = c.backend.SetLocation(ctx, latitude, longitude); err != nil {
 		p.attached(c)
 		return err
 	}
@@ -77,23 +46,13 @@ func (p *Phone) ClearLocation(ctx context.Context) error {
 		defer p.location.release()
 		p.location = nil
 	}
-	// DTLocationSimulationService stops the simulation when its channel disconnects
-	// (DVTInstrumentsFoundation 24B5110a, -[DTLocationSimulationService initWithChannel:]).
 	c := p.connection.currentConn()
 	if c == nil {
 		return nil
 	}
 	ctx, cancel := c.operation(ctx)
 	defer cancel()
-	c.locationAccess.Lock()
-	defer c.locationAccess.Unlock()
-	if c.location == nil || c.location.Err() != nil {
-		c.closeLocation()
-		return nil
-	}
-	err := c.location.Clear(ctx)
-	c.closeLocation()
-	return err
+	return c.backend.ClearLocation(ctx)
 }
 
 func (p *Phone) attached(c *conn) {
@@ -105,7 +64,7 @@ func (p *Phone) attached(c *conn) {
 		if p.location == nil {
 			return
 		}
-		if err := c.setLocation(ctx, p.location.latitude, p.location.longitude); err != nil && c.ctx.Err() == nil {
+		if err := c.backend.SetLocation(ctx, p.location.latitude, p.location.longitude); err != nil && c.ctx.Err() == nil {
 			p.logger.Warn(E.Cause(err, "simulate the location again"))
 		}
 	}()

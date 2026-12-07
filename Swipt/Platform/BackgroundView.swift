@@ -12,7 +12,7 @@ struct BackgroundView: View {
                 } footer: {
                     Text("Swipt needs to stay running in the background to keep automating this device.")
                 }
-                if settings.isEnabled {
+                if settings.isEnabled, !UnsandboxedPlatform.isActive {
                     Section("Keep Running With") {
                         Picker("Keep Running With", selection: $settings.mode) {
                             VStack(alignment: .leading, spacing: 2) {

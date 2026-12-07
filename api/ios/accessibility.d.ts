@@ -1,4 +1,7 @@
-/** @available apiLevel 4, iOS 26 */
+/**
+ * @available apiLevel 4, iOS 26
+ * @available apiLevel 5, jailbroken
+ */
 import type { CallOptions, Point, Rect } from "../index";
 
 export type AccessibilityTrait =

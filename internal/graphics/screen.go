@@ -277,15 +277,15 @@ func (s *screenStream) removeRecording(recording *recordingSession) {
 }
 
 func (s *screenStream) encodedInfo() screen.Info {
-	if local, isLocal := s.device.(screen.LocalStream); isLocal {
-		return local.EncodedInfo()
+	if encoded, isEncoded := s.device.(screen.EncodedStream); isEncoded {
+		return encoded.EncodedInfo()
 	}
 	return s.info
 }
 
 func (s *screenStream) encodeLocked() {
-	if local, isLocal := s.device.(screen.LocalStream); isLocal {
-		local.Encode(len(s.recordings) > 0)
+	if encoded, isEncoded := s.device.(screen.EncodedStream); isEncoded {
+		encoded.Encode(len(s.recordings) > 0)
 	}
 }
 
@@ -295,6 +295,21 @@ func (s *screenStream) closeFrames() {
 	if s.frames != nil {
 		s.frames.close()
 		s.frames = nil
+	}
+}
+
+func (s *screenStream) framesFailed(frames liveFrames, err error) {
+	s.decoding.Lock()
+	defer s.decoding.Unlock()
+	if s.frames != frames {
+		return
+	}
+	s.access.Lock()
+	s.undecodable = failure(nameUnavailable, "graphics: the screen stopped delivering its frames: ", err)
+	latest := s.takeLatestLocked()
+	s.access.Unlock()
+	if latest != nil {
+		latest.release()
 	}
 }
 

@@ -251,7 +251,7 @@ func (s *axSession) aim(ctx context.Context, target *PhoneNode) (Point, string, 
 
 func (s *axSession) process(ctx context.Context, pid uint64) string {
 	text := "process " + strconv.FormatUint(pid, 10)
-	bundleID := s.conn.front.bundleOf(pid)
+	bundleID := s.conn.front.driver.bundleOf(pid)
 	if springboard, err := s.conn.springboardPID(ctx); bundleID == "" && err == nil && pid == springboard {
 		bundleID = springboardBundleID
 	}

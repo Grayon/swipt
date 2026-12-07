@@ -32,7 +32,7 @@ const UpdateGuide = "https://swipt.io/"
 
 var (
 	ErrNotFound        = fault.ErrNotFound
-	ErrNotAllowed      = E.New("not allowed")
+	ErrNotAllowed      = fault.ErrNotAllowed
 	ErrInvalid         = fault.ErrInvalid
 	ErrOutdated        = E.New("Swipt is outdated")
 	ErrSwipletOutdated = E.New("the swiplet is outdated")

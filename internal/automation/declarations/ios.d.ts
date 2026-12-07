@@ -912,7 +912,10 @@ declare module "expo-sqlite/localStorage/install" {
 }
 
 declare module "@swipt/api/ios/accessibility" {
-  /** @available apiLevel 4, iOS 26 */
+  /**
+   * @available apiLevel 4, iOS 26
+   * @available apiLevel 5, jailbroken
+   */
   import type { CallOptions, Point, Rect } from "@swipt/api";
 
   export type AccessibilityTrait =

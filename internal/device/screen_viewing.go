@@ -146,7 +146,7 @@ func (c *conn) watchScreenViewing(received <-chan Event, stop func()) {
 			if event.Kind != EventDevice || event.Name != keybagLockStatus {
 				continue
 			}
-			locked, err := c.lockState.locked(c.ctx, c.device)
+			locked, err := c.lockState.locked(c.ctx)
 			if err != nil {
 				if c.ctx.Err() == nil {
 					c.logger.Warn(E.Cause(err, "read the lock state for the screen-viewing notification"))

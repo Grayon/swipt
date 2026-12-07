@@ -9,7 +9,6 @@ import (
 	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
-	"github.com/swipt-automation/swipt/internal/coredevice"
 	"github.com/swipt-automation/swipt/internal/coredevice/hid"
 )
 
@@ -60,7 +59,7 @@ type deviceUnlockTarget struct {
 	connection *Connection
 	settings   *Settings
 	conn       *conn
-	input      *hid.Client
+	input      hidInput
 	keys       *keyboard
 	logger     logger.ContextLogger
 }
@@ -73,7 +72,7 @@ func (t *deviceUnlockTarget) unlock(parent context.Context) (consumed bool, err 
 			err = E.Cause(err, "the device was not unlocked with an active display within ", unlockLimit)
 		}
 	}()
-	locked, err := t.conn.lockState.locked(ctx, t.conn.device)
+	locked, err := t.conn.lockState.locked(ctx)
 	if err != nil {
 		return false, err
 	}
@@ -92,7 +91,7 @@ func (t *deviceUnlockTarget) unlock(parent context.Context) (consumed bool, err 
 		strokes = append(strokes, asciiKeystroke{usage: usageReturn})
 	}
 	for _, stroke := range strokes {
-		if locked, err = t.conn.lockState.locked(ctx, t.conn.device); err != nil || !locked {
+		if locked, err = t.conn.lockState.locked(ctx); err != nil || !locked {
 			return true, err
 		}
 		if err = t.key(ctx, stroke); err != nil {
@@ -106,7 +105,7 @@ func (t *deviceUnlockTarget) unlock(parent context.Context) (consumed bool, err 
 			return true, err
 		}
 		polled = time.Now()
-		if locked, err = t.conn.lockState.locked(ctx, t.conn.device); err != nil || !locked {
+		if locked, err = t.conn.lockState.locked(ctx); err != nil || !locked {
 			return true, err
 		}
 	}
@@ -118,7 +117,6 @@ const lockStateLife = 30 * time.Second
 
 type lockStateReader struct {
 	access sync.Mutex
-	conn   *coredevice.LockStateConn
 
 	owner    *conn
 	value    bool
@@ -155,7 +153,7 @@ func (r *lockStateReader) recent(ctx context.Context) (bool, error) {
 		return value, nil
 	}
 	r.access.Unlock()
-	return r.locked(ctx, r.owner.device)
+	return r.locked(ctx)
 }
 
 func (r *lockStateReader) forget() {
@@ -164,47 +162,27 @@ func (r *lockStateReader) forget() {
 	r.access.Unlock()
 }
 
-func (r *lockStateReader) locked(ctx context.Context, device *coredevice.Device) (bool, error) {
+func (r *lockStateReader) locked(ctx context.Context) (bool, error) {
 	if err := ctx.Err(); err != nil {
 		return false, err
 	}
 	r.access.Lock()
 	defer r.access.Unlock()
-	for {
-		reused := r.conn != nil
-		if !reused {
-			conn, err := device.DialLockState(ctx)
-			if err != nil {
-				return false, err
-			}
-			r.conn = conn
-		}
-		state, err := r.conn.LockState(ctx)
-		if err == nil {
-			r.value, r.readAt = state.PasscodeRequired, time.Now()
-			return state.PasscodeRequired, nil
-		}
-		r.conn.Close()
-		r.conn = nil
-		if !reused || ctx.Err() != nil {
-			return false, err
-		}
+	locked, err := r.owner.backend.Locked(ctx)
+	if err != nil {
+		return false, err
 	}
+	r.value, r.readAt = locked, time.Now()
+	return locked, nil
 }
 
-func (r *lockStateReader) close() error {
+func (r *lockStateReader) close() {
 	r.access.Lock()
 	defer r.access.Unlock()
 	if r.unwatch != nil {
 		r.unwatch()
 		r.unwatch, r.watching = nil, false
 	}
-	if r.conn == nil {
-		return nil
-	}
-	err := r.conn.Close()
-	r.conn = nil
-	return err
 }
 
 func (t *deviceUnlockTarget) prepare(ctx context.Context) error {
@@ -295,7 +273,7 @@ func (t *deviceUnlockTarget) prepare(ctx context.Context) error {
 			home.Hold = 0
 			wake = func() error { return t.input.PressButton(ctx, home) }
 		}
-		if locked, err := t.conn.lockState.locked(ctx, t.conn.device); err != nil || !locked {
+		if locked, err := t.conn.lockState.locked(ctx); err != nil || !locked {
 			return err
 		}
 		if err = wake(); err != nil {
@@ -307,7 +285,7 @@ func (t *deviceUnlockTarget) prepare(ctx context.Context) error {
 	if err := join(keyboardPrepared, &keyboardErr); err != nil {
 		return err
 	}
-	if locked, err := t.conn.lockState.locked(ctx, t.conn.device); err != nil || !locked {
+	if locked, err := t.conn.lockState.locked(ctx); err != nil || !locked {
 		return err
 	}
 	if err := t.key(ctx, asciiKeystroke{usage: usageBackspace}); err != nil {
@@ -333,7 +311,7 @@ func (t *deviceUnlockTarget) wake(ctx context.Context) (consumed, locked bool, e
 			return true, false, err
 		}
 		polled = time.Now()
-		if locked, err = t.conn.lockState.locked(ctx, t.conn.device); err != nil || locked {
+		if locked, err = t.conn.lockState.locked(ctx); err != nil || locked {
 			return true, locked, err
 		}
 		active, err := t.activeDisplay(ctx)

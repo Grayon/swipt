@@ -29,7 +29,7 @@ type TouchSample struct {
 	T    time.Duration
 }
 
-func tap(ctx context.Context, geometry phoneGeometry, input *hid.Client, at Point, count int, hold time.Duration) error {
+func tap(ctx context.Context, geometry phoneGeometry, input hidInput, at Point, count int, hold time.Duration) error {
 	if hold <= 0 {
 		hold = tapHold
 	}
@@ -141,7 +141,7 @@ func checkFingers(geometry phoneGeometry, fingers [][]TouchSample) error {
 	return nil
 }
 
-func play(ctx context.Context, geometry phoneGeometry, input *hid.Client, fingers [][]TouchSample) error {
+func play(ctx context.Context, geometry phoneGeometry, input hidInput, fingers [][]TouchSample) error {
 	end := fingers[0][len(fingers[0])-1].T
 	edge := hid.EdgeNone
 	if len(fingers) == 1 {
@@ -232,7 +232,7 @@ func parseKeyCombo(combo string) ([]uint8, error) {
 // dtuhidd hands each event to the keyboard's own queue and clears the events
 // not yet handled when it removes the keyboard (DDI 27B5028f dtuhidd
 // 0x10003023c).
-func pressKeys(ctx context.Context, input *hid.Client, usages []uint8) error {
+func pressKeys(ctx context.Context, input hidInput, usages []uint8) error {
 	for _, usage := range usages {
 		if err := input.KeyDown(ctx, usage); err != nil {
 			return err

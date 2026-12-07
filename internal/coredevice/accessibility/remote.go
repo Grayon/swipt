@@ -85,8 +85,14 @@ const (
 	traitSecureTextField = 0x01000000
 )
 
+type localTransport interface {
+	exchange(ctx context.Context, requests []remoteRequest) ([]remoteResponse, error)
+	close()
+}
+
 type RemoteClient struct {
 	conn                 *dtx.Conn
+	local                localTransport
 	ctx                  context.Context
 	owner                context.Context
 	cancel               context.CancelCauseFunc
@@ -176,6 +182,10 @@ func (c *RemoteClient) Close() error {
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		c.stopContext()
+		if c.local != nil {
+			c.local.close()
+			return
+		}
 		// clientNeedsAccessibility: false clears the server's cache manager and
 		// cancels the connection (24B5110a AccessibilityAudit
 		// 0x253f9c578..0x253f9c5a8, 0x253f9be80..0x253f9be90), while a lost
@@ -262,6 +272,21 @@ func (c *RemoteClient) query(ctx context.Context, kind uint64, obj *translationO
 	return responses[0], nil
 }
 
+func marshalRequest(request remoteRequest) ([]byte, error) {
+	var translation any
+	if request.object != nil {
+		translation = request.object.archiveObject()
+	} else if request.kind == requestFrontmost || request.kind == requestHitTest {
+		translation = dtx.Object{ClassName: "AXPTranslationObject", Fields: map[string]any{
+			"pid": int64(0), "objectID": int64(0), "isApplicationElement": false, "didPopuldateAppInfo": false,
+		}, PrimitiveFields: []string{"pid", "isApplicationElement", "didPopuldateAppInfo"}}
+	}
+	return dtx.MarshalArchive(dtx.Object{ClassName: "AXPTranslatorRequest", Fields: map[string]any{
+		"requestType": request.kind, "attributeType": request.attribute, "actionType": request.action, "clientType": int64(2),
+		"translation": translation, "parameters": request.params,
+	}, PrimitiveFields: []string{"requestType", "attributeType", "actionType", "clientType"}})
+}
+
 // AXP responses carry the request type but no identifier (24A446
 // AccessibilityPlatformTranslation -[AXPTranslatorResponse encodeWithCoder:]
 // 0x24fe59764), and axauditd serves requests one after another on its main
@@ -277,34 +302,20 @@ func (c *RemoteClient) exchange(ctx context.Context, requests []remoteRequest) (
 	defer cancel(nil)
 	stop := context.AfterFunc(c.ctx, func() { cancel(context.Cause(c.ctx)) })
 	defer stop()
+	if c.local != nil {
+		return c.local.exchange(ctx, requests)
+	}
 	wait := exchangeWait(requests)
 	if err := c.drain(ctx, wait); err != nil {
 		return nil, err
 	}
 	reads := make([]*pendingRead, 0, len(requests))
 	for _, request := range requests {
-		var translation any
-		if request.object != nil {
-			translation = request.object.archiveObject()
-		} else if request.kind == requestFrontmost || request.kind == requestHitTest {
-			translation = dtx.Object{ClassName: "AXPTranslationObject", Fields: map[string]any{
-				"pid": int64(0), "objectID": int64(0), "isApplicationElement": false, "didPopuldateAppInfo": false,
-			}, PrimitiveFields: []string{"pid", "isApplicationElement", "didPopuldateAppInfo"}}
-		}
-		data, err := dtx.MarshalArchive(dtx.Object{ClassName: "AXPTranslatorRequest", Fields: map[string]any{
-			"requestType": request.kind, "attributeType": request.attribute, "actionType": request.action, "clientType": int64(2),
-			"translation": translation, "parameters": request.params,
-		}, PrimitiveFields: []string{"requestType", "attributeType", "actionType", "clientType"}})
+		data, err := marshalRequest(request)
 		if err != nil {
 			return nil, err
 		}
-		read := &pendingRead{kind: request.kind, attribute: request.attribute, sent: time.Now(), response: make(chan remoteResponse, 1)}
-		if request.object != nil {
-			read.pid = request.object.pid
-		}
-		if params, isMap := request.params.(map[string]any); isMap && request.attribute == attributeNative {
-			read.native, _ = unsigned(params["parameter"])
-		}
+		read := &pendingRead{request: request, sent: time.Now(), response: make(chan remoteResponse, 1)}
 		reads = append(reads, read)
 		c.stateMu.Lock()
 		c.pending = append(c.pending, read)
@@ -329,7 +340,7 @@ func (c *RemoteClient) exchange(ctx context.Context, requests []remoteRequest) (
 			c.stateMu.Lock()
 			queued := len(c.pending)
 			c.stateMu.Unlock()
-			return nil, &StallError{PID: read.pid, Reason: F.ToString("no answer to ", len(reads)-index, " of ", len(reads), " requests within ", wait,
+			return nil, &StallError{PID: read.request.pid(), Reason: F.ToString("no answer to ", len(reads)-index, " of ", len(reads), " requests within ", wait,
 				"; the first unanswered is ", read.describe(), "; ", queued, " requests of this connection are unanswered")}
 		}
 	}
@@ -357,7 +368,7 @@ func (c *RemoteClient) drain(ctx context.Context, wait time.Duration) error {
 	case <-ctx.Done():
 		return context.Cause(ctx)
 	case <-timer.C:
-		return &StallError{PID: head.pid, Reason: F.ToString("the ", queued, " requests an earlier read left unanswered got no answer within ", wait,
+		return &StallError{PID: head.request.pid(), Reason: F.ToString("the ", queued, " requests an earlier read left unanswered got no answer within ", wait,
 			" more; the first of them is ", head.describe())}
 	}
 }
@@ -380,27 +391,37 @@ func (r remoteRequest) heavy() bool {
 	return false
 }
 
-type pendingRead struct {
-	kind      uint64
-	attribute uint64
-	native    uint64
-	pid       uint64
-	sent      time.Time
-	response  chan remoteResponse
+func (r remoteRequest) pid() uint64 {
+	if r.object == nil {
+		return 0
+	}
+	return r.object.pid
 }
 
-func (r *pendingRead) describe() string {
+func (r remoteRequest) describe() string {
 	text := F.ToString("request type ", r.kind)
 	if r.kind == requestAttribute {
 		text += F.ToString(" for attribute ", r.attribute)
 	}
-	if r.native != 0 {
-		text += F.ToString(" of native attribute ", r.native)
+	if params, isMap := r.params.(map[string]any); isMap && r.attribute == attributeNative {
+		if native, _ := unsigned(params["parameter"]); native != 0 {
+			text += F.ToString(" of native attribute ", native)
+		}
 	}
-	if r.pid != 0 {
-		text += F.ToString(" to process ", r.pid)
+	if pid := r.pid(); pid != 0 {
+		text += F.ToString(" to process ", pid)
 	}
-	return text + ", sent " + time.Since(r.sent).Round(time.Millisecond).String() + " ago"
+	return text
+}
+
+type pendingRead struct {
+	request  remoteRequest
+	sent     time.Time
+	response chan remoteResponse
+}
+
+func (r *pendingRead) describe() string {
+	return r.request.describe() + ", sent " + time.Since(r.sent).Round(time.Millisecond).String() + " ago"
 }
 
 func (c *RemoteClient) readLoop() {
@@ -457,10 +478,10 @@ func (c *RemoteClient) receive(event dtx.Event) error {
 				return E.New("accessibility: a response of request type ", kind, " came with no request pending")
 			}
 			head := c.pending[0]
-			if head.kind != kind || kind == requestAttribute && head.attribute != attribute {
+			if head.request.kind != kind || kind == requestAttribute && head.request.attribute != attribute {
 				c.stateMu.Unlock()
 				return E.New("accessibility: a response of request type ", kind, " and attribute ", attribute,
-					" came for request type ", head.kind, " and attribute ", head.attribute)
+					" came for request type ", head.request.kind, " and attribute ", head.request.attribute)
 			}
 			c.pending = c.pending[1:]
 			if len(c.pending) == 0 && c.drained != nil {

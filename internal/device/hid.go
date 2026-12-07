@@ -45,7 +45,7 @@ type hidQueue struct {
 	wake     chan struct{}
 
 	conn          *conn
-	client        *hid.Client
+	client        hidInput
 	generation    uint64
 	touch         touchMapper
 	keys          *keyboard
@@ -203,10 +203,10 @@ func (g *hidGrant) release() {
 	g.once.Do(func() { close(g.done) })
 }
 
-func (g *hidGrant) software() *hid.Client {
+func (g *hidGrant) software() hidInput {
 	c := g.conn
 	if c.software == nil {
-		c.software = hid.New(c.owner, c.device, g.queue.logger, c.connection.displayID, hid.SoftwareKeyboard)
+		c.software = c.backend.NewHID(c.connection.displayID, hid.SoftwareKeyboard)
 	}
 	return c.software
 }
@@ -221,7 +221,7 @@ func (g *hidGrant) closeSoftware() error {
 	return err
 }
 
-func (g *hidGrant) send(send func(input *hid.Client) error) error {
+func (g *hidGrant) send(send func(input hidInput) error) error {
 	err := send(g.software())
 	if err != nil {
 		return E.Append(err, g.closeSoftware(), func(err error) error { return E.Cause(err, "close the device input") })
@@ -229,13 +229,13 @@ func (g *hidGrant) send(send func(input *hid.Client) error) error {
 	return nil
 }
 
-func (g *hidGrant) hardware() *hid.Client {
+func (g *hidGrant) hardware() hidInput {
 	q := g.queue
 	if q.client != nil && q.conn != g.conn {
 		q.closeClient()
 	}
 	if q.client == nil {
-		q.client = hid.New(g.conn.owner, g.conn.device, q.logger, q.connection.displayID, hid.HardwareKeyboard)
+		q.client = g.conn.backend.NewHID(q.connection.displayID, hid.HardwareKeyboard)
 		q.conn = g.conn
 		_, _, q.generation = q.connection.streams.inputState()
 	}
@@ -386,7 +386,7 @@ func (q *hidQueue) handle(ctx context.Context, item hidItem) {
 		return
 	}
 	if q.client == nil {
-		q.client = hid.New(c.owner, c.device, q.logger, q.connection.displayID, hid.HardwareKeyboard)
+		q.client = c.backend.NewHID(q.connection.displayID, hid.HardwareKeyboard)
 		q.conn = c
 		q.generation = generation
 	}

@@ -13,9 +13,11 @@ import (
 	"math"
 	"runtime/cgo"
 	"sync"
+	"time"
 	"unsafe"
 
 	"github.com/swipt-automation/swipt/internal/rfb/media"
+	"github.com/swipt-automation/swipt/internal/screen"
 )
 
 type pixelBuffer struct {
@@ -58,9 +60,32 @@ type videoDecoder struct {
 	stream  cgo.Handle
 }
 
+type surfaceFrames struct {
+	stream *screenStream
+	scale  float64
+	stop   func()
+}
+
 func newLiveFrames(stream *screenStream) (liveFrames, error) {
+	if surface, isSurface := stream.device.(screen.SurfaceStream); isSurface {
+		frames := &surfaceFrames{stream: stream, scale: stream.info.Scale}
+		frames.stop = surface.WatchFrames(frames.frame, func(err error) { stream.framesFailed(frames, err) })
+		return frames, nil
+	}
 	handle := cgo.NewHandle(stream)
 	return &videoDecoder{pointer: C.swipt_decoder_create(C.uintptr_t(handle)), stream: handle}, nil
+}
+
+func (f *surfaceFrames) frame(buffer unsafe.Pointer, arrival time.Time, turns int) {
+	f.stream.deliver(frameNode(&pixelBuffer{pointer: buffer}, screen.Info{Scale: f.scale}, turns, math.NaN(), milliseconds(arrival)))
+}
+
+func (f *surfaceFrames) unit(*media.AccessUnit, *hevcFormat, bool, bool) bool {
+	return false
+}
+
+func (f *surfaceFrames) close() {
+	f.stop()
 }
 
 func bytesOf(data []byte) C.swipt_graphics_bytes {

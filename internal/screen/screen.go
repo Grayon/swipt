@@ -2,6 +2,8 @@ package screen
 
 import (
 	"context"
+	"time"
+	"unsafe"
 
 	"github.com/swipt-automation/swipt/internal/rfb/media"
 )
@@ -30,12 +32,21 @@ type Stream interface {
 	Close()
 }
 
-type LocalStream interface {
+type EncodedStream interface {
 	Stream
-	Draw(window uintptr, drawn func(nanoseconds int64, turns int), failed func(error))
-	StopDrawing(window uintptr)
 	Encode(enabled bool)
 	EncodedInfo() Info
+}
+
+type LocalStream interface {
+	EncodedStream
+	Draw(window uintptr, drawn func(nanoseconds int64, turns int), failed func(error))
+	StopDrawing(window uintptr)
+}
+
+type SurfaceStream interface {
+	EncodedStream
+	WatchFrames(frame func(pixelBuffer unsafe.Pointer, arrival time.Time, turns int), failed func(error)) (stop func())
 }
 
 type Source interface {

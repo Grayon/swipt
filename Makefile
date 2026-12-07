@@ -73,7 +73,7 @@ build_ios_ipa: lib
 	$(MAKE) archive_ios_ipa
 
 archive_ios_ipa: runtime_bundle
-	rm -rf build/Swipt-iOS.xcarchive build/Payload build/Swipt.ipa
+	rm -rf build/Swipt-iOS.xcarchive build/Payload build/Swipt.ipa build/Swipt-iphoneos-arm64.deb build/Swipt-iphoneos-arm64e.deb build/metadata.json
 	xcodebuild archive -skipMacroValidation -derivedDataPath build/DerivedData $(XCODEBUILD_FLAGS) -scheme Swipt -configuration Release -destination 'generic/platform=iOS' -archivePath build/Swipt-iOS.xcarchive \
 		CODE_SIGNING_ALLOWED=NO | xcbeautify
 	mkdir build/Payload
@@ -85,6 +85,7 @@ archive_ios_ipa: runtime_bundle
 		find Payload/Swipt.app/Assets.car Payload/Swipt.app/Frameworks/LibSwipt.framework -mindepth 0 2>/dev/null | LC_ALL=C sort; \
 		find Payload ! -path 'Payload/Swipt.app/DeveloperDiskImage*' ! -path 'Payload/Swipt.app/Frameworks*' ! -path 'Payload/Swipt.app/Assets.car' | LC_ALL=C sort; \
 	} | zip -qy Swipt.ipa -@
+	go run ./internal/cmd/build_deb
 	rm -rf build/Payload
 
 altstore_icon:

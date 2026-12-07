@@ -244,7 +244,7 @@ func (k *keyboard) comboHeld() bool {
 		k.holding(usageLeftGUI, usageRightGUI)
 }
 
-func (k *keyboard) press(ctx context.Context, input *hid.Client, usage uint8) error {
+func (k *keyboard) press(ctx context.Context, input hidInput, usage uint8) error {
 	k.held[usage]++
 	if k.held[usage] > 1 {
 		return nil
@@ -252,7 +252,7 @@ func (k *keyboard) press(ctx context.Context, input *hid.Client, usage uint8) er
 	return input.KeyDown(ctx, usage)
 }
 
-func (k *keyboard) release(ctx context.Context, input *hid.Client, usage uint8) error {
+func (k *keyboard) release(ctx context.Context, input hidInput, usage uint8) error {
 	if k.held[usage] == 0 {
 		return nil
 	}
@@ -264,7 +264,7 @@ func (k *keyboard) release(ctx context.Context, input *hid.Client, usage uint8) 
 	return input.KeyUp(ctx, usage)
 }
 
-func (k *keyboard) handle(ctx context.Context, input *hid.Client, event rfb.ViewerKey) error {
+func (k *keyboard) handle(ctx context.Context, input hidInput, event rfb.ViewerKey) error {
 	if event.HasKeyCode {
 		if event.KeyCode == keyCodeCapsLock {
 			return k.capsLockKey(ctx, input, event.Down)
@@ -293,7 +293,7 @@ func (k *keyboard) handle(ctx context.Context, input *hid.Client, event rfb.View
 	})
 }
 
-func (k *keyboard) key(ctx context.Context, input *hid.Client, id keyID, down bool, lookup func() (pressedKey, *hid.Button, bool)) error {
+func (k *keyboard) key(ctx context.Context, input hidInput, id keyID, down bool, lookup func() (pressedKey, *hid.Button, bool)) error {
 	if !down {
 		pressed, found := k.pressed[id]
 		if !found {
@@ -333,7 +333,7 @@ func (k *keyboard) key(ctx context.Context, input *hid.Client, id keyID, down bo
 // sub_1000350fc 0x1000350fc..0x100035128, 0x1000351a4..0x1000351ac, 0x100035298..0x1000352a4;
 // ScreensharingAgent, macOS 27.3 26C5035r, UUID 868B12DB-A6D8-3667-80D7-45F925D58C5E,
 // sub_100036674 0x100036674..0x1000366a0, 0x10003671c..0x100036724, 0x100036810..0x10003681c).
-func (k *keyboard) capsLockKey(ctx context.Context, input *hid.Client, on bool) error {
+func (k *keyboard) capsLockKey(ctx context.Context, input hidInput, on bool) error {
 	if on == k.capsLock {
 		return nil
 	}

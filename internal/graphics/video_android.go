@@ -112,24 +112,8 @@ func newLiveFrames(stream *screenStream) (liveFrames, error) {
 		return nil, failed(nameUnavailable, message)
 	}
 	f.window = uintptr(window)
-	local.Draw(f.window, f.drawn, f.failed)
+	local.Draw(f.window, f.drawn, func(err error) { stream.framesFailed(f, err) })
 	return f, nil
-}
-
-func (f *drawnFrames) failed(err error) {
-	s := f.stream
-	s.decoding.Lock()
-	defer s.decoding.Unlock()
-	if s.frames != f {
-		return
-	}
-	s.access.Lock()
-	s.undecodable = failure(nameUnavailable, "graphics: the screen stopped drawing its frames: ", err)
-	latest := s.takeLatestLocked()
-	s.access.Unlock()
-	if latest != nil {
-		latest.release()
-	}
 }
 
 func (f *drawnFrames) drawn(nanoseconds int64, turns int) {

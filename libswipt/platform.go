@@ -12,6 +12,7 @@ import (
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/swipt-automation/swipt/internal/api"
 	"github.com/swipt-automation/swipt/internal/automation"
+	"github.com/swipt-automation/swipt/internal/device"
 	"github.com/swipt-automation/swipt/internal/graphics"
 	"github.com/swipt-automation/swipt/internal/log"
 )
@@ -27,12 +28,15 @@ const (
 	CallerShortcuts = string(automation.CallerShortcuts)
 )
 
+func IsJailbroken() bool {
+	return device.LocalAvailable()
+}
+
 type PlatformOptions struct {
 	SwipletDirectory      string
 	SwipletCacheDirectory string
 	Languages             StringIterator
 	OSVersion             string
-	Jailbroken            bool
 	AppBundleID           string
 	AppVersion            string
 	AppBuild              string
@@ -80,13 +84,15 @@ func NewPlatform(options *PlatformOptions, handler PlatformHandler, deviceOption
 	}}
 	languages := iteratorToArray[string](options.Languages)
 	osVersion := func() string { return p.device.connection.Phone().Environment().OSVersion }
-	jailbroken := func() bool { return p.device.connection.Phone().Environment().Jailbroken }
 	if runtime.GOOS == "ios" {
 		osVersion = func() string { return options.OSVersion }
-		jailbroken = func() bool { return options.Jailbroken || p.device.connection.Phone().Environment().Jailbroken }
 	}
 	environment := func() automation.Environment {
-		return automation.Environment{OSVersion: osVersion(), Jailbroken: jailbroken(), Languages: languages}
+		return automation.Environment{
+			OSVersion:  osVersion(),
+			Jailbroken: IsJailbroken() || p.device.connection.Phone().Environment().Jailbroken,
+			Languages:  languages,
+		}
 	}
 	p.host = automation.New(automation.Options{
 		Device:      automation.NewDevice(p.device.connection.Phone(), options.AppBundleID),

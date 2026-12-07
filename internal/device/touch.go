@@ -54,7 +54,7 @@ type point struct {
 }
 
 type touchMapper struct {
-	input    *hid.Client
+	input    hidInput
 	geometry screenGeometry
 
 	finger *buttonFinger

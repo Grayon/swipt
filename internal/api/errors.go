@@ -7,6 +7,7 @@ import (
 
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/swipt-automation/swipt/internal/automation"
+	"github.com/swipt-automation/swipt/internal/fault"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -31,7 +32,7 @@ func StatusError(err error) error {
 		code = codes.NotFound
 	case errors.Is(err, automation.ErrNotAllowed):
 		code = codes.PermissionDenied
-	case E.IsMulti(err, automation.ErrOutdated, automation.ErrSwipletOutdated),
+	case E.IsMulti(err, automation.ErrOutdated, automation.ErrSwipletOutdated, fault.ErrUnsupported),
 		errors.As(err, new(*automation.UnsupportedOSError)), errors.As(err, new(*automation.PlatformIncompatibleError)):
 		code = codes.FailedPrecondition
 	}

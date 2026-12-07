@@ -78,6 +78,7 @@ type Observer interface {
 
 type Options struct {
 	Name      string
+	Local     bool
 	Connect   func(ctx context.Context) (*coredevice.Device, error)
 	Reachable func(ctx context.Context) error
 	Logger    logger.ContextLogger
@@ -202,7 +203,7 @@ func (s *Connection) Start() error {
 	s.started = true
 	s.access.Unlock()
 	go s.run()
-	if !s.options.DeferAccessibilityRestart {
+	if !s.options.Local && !s.options.DeferAccessibilityRestart {
 		go func() {
 			_, release, err := s.acquire(s.ctx)
 			if err != nil {
@@ -254,7 +255,7 @@ func (s *Connection) release() {
 	s.access.Lock()
 	defer s.access.Unlock()
 	s.leases--
-	if s.leases > 0 || s.closed {
+	if s.leases > 0 || s.closed || s.options.Local {
 		return
 	}
 	var timer *time.Timer
@@ -294,7 +295,7 @@ func (s *Connection) waitConn(ctx context.Context, persistent bool) (*conn, erro
 		var err error
 		s.access.Lock()
 		c, wake := s.attached, s.deviceWake
-		if c != nil && (c.ctx.Err() != nil || c.device.Closed()) {
+		if c != nil && (c.ctx.Err() != nil || c.backend.Closed()) {
 			c = nil
 		}
 		switch {
@@ -341,6 +342,9 @@ func (s *Connection) SetUnavailable(err error) {
 	s.availability = make(chan struct{})
 	if err != nil {
 		s.wakeWaitersLocked()
+		if s.options.Local && s.endSession != nil {
+			s.endSession()
+		}
 	}
 	s.access.Unlock()
 	s.wakeLoop()
@@ -483,7 +487,7 @@ func (s *Connection) run() {
 		var session context.Context
 		var end context.CancelFunc
 		s.access.Lock()
-		if !s.closed && s.leases > 0 && s.unavailable == nil && s.failure == nil {
+		if !s.closed && (s.leases > 0 || s.options.Local) && s.unavailable == nil && s.failure == nil {
 			session, end = context.WithCancel(s.ctx)
 			s.endSession = end
 		}
@@ -496,7 +500,11 @@ func (s *Connection) run() {
 			}
 			continue
 		}
-		s.serveSession(session)
+		if s.options.Local {
+			s.serveLocal(session)
+		} else {
+			s.serveSession(session)
+		}
 		s.access.Lock()
 		s.endSession = nil
 		s.access.Unlock()
@@ -614,8 +622,9 @@ func (s *Connection) wait(session context.Context, delay time.Duration) bool {
 }
 
 func (s *Connection) serveDevice(session context.Context, device *coredevice.Device) error {
-	defer device.Close()
 	owner, cancelOwner := context.WithCancelCause(context.Background())
+	b := newRemoteBackend(owner, device, s.logger)
+	defer b.Close()
 	defer cancelOwner(context.Canceled)
 	go func() {
 		select {
@@ -624,51 +633,24 @@ func (s *Connection) serveDevice(session context.Context, device *coredevice.Dev
 		case <-owner.Done():
 		}
 	}()
-	info := device.Info()
-	s.logger.Info("device connected: ", info.UDID, ", ", info.ProductType, ", ", info.OSVersion, " (", info.BuildVersion, ")")
-	language, err := device.Language(session)
-	if err != nil {
-		s.logger.Warn(err)
-	}
-	timeZone, err := device.TimeZone(session)
-	if err != nil {
-		s.logger.Warn(err)
-	}
-	s.access.Lock()
-	s.info = info
-	if language != "" {
-		s.language = language
-	}
-	if timeZone != "" {
-		s.timeZone = timeZone
-	}
-	s.access.Unlock()
-	s.syncEnvironment()
-	s.setModel(info.ProductType)
+	info := s.describe(session, b)
 	if current, ok := version.Parse(info.OSVersion); ok && !current.AtLeast(version.Version{17}) {
 		return newError(ProblemUnsupported, "iOS ", info.OSVersion, " cannot share its screen; it needs iOS 17 or later")
 	}
 	s.access.Lock()
 	s.setStateLocked(StatePreparing, nil)
 	s.access.Unlock()
-	err = s.images.prepare(session, device)
+	err := s.images.prepare(session, device)
 	if err != nil {
 		return lostOr(device, err)
 	}
 	if !device.HasService(displayService) {
 		return newError(ProblemUnsupported, "the device does not offer ", displayService, " although its disk image is mounted")
 	}
-	displayClient := display.New(owner, device, s.logger)
-	state, err := displayClient.Displays(session)
-	if err != nil {
-		return lostOr(device, E.Cause(err, "read the device's displays"))
+	if _, err = s.activeDisplay(session, b); err != nil {
+		return lostOr(device, err)
 	}
-	active, found := display.Active(state)
-	if !found {
-		return lostOr(device, E.New("the device lists no usable screen among its ", len(state), " displays"))
-	}
-	s.updateDisplay(active)
-	c := s.attach(session, device, displayClient, owner)
+	c := s.attach(session, b)
 	s.setRunning()
 	rerouted := s.watchRoute(session, device)
 	if err := s.detach(c); err != nil {
@@ -690,6 +672,72 @@ func (s *Connection) serveDevice(session context.Context, device *coredevice.Dev
 		return rerouted
 	}
 	return &Error{Problem: ProblemNoTunnel, Err: E.Cause(device.Err(), "device connection lost")}
+}
+
+func (s *Connection) serveLocal(session context.Context) {
+	s.access.Lock()
+	s.setStateLocked(StatePreparing, nil)
+	s.access.Unlock()
+	b := openLocalBackend(s.logger)
+	defer b.Close()
+	s.describe(session, b)
+	if _, err := s.activeDisplay(session, b); err != nil {
+		s.fail(err)
+		return
+	}
+	c := s.attach(session, b)
+	s.setRunning()
+	<-session.Done()
+	if err := s.detach(c); err != nil {
+		s.access.Lock()
+		if s.closed {
+			s.closeErr = err
+		}
+		s.access.Unlock()
+	}
+	if s.ctx.Err() == nil {
+		s.access.Lock()
+		s.setStateLocked(StateStopped, nil)
+		s.access.Unlock()
+	}
+}
+
+func (s *Connection) describe(ctx context.Context, b backend) coredevice.DeviceInfo {
+	info := b.Info()
+	s.logger.Info("device connected: ", info.UDID, ", ", info.ProductType, ", ", info.OSVersion, " (", info.BuildVersion, ")")
+	language, err := b.Language(ctx)
+	if err != nil {
+		s.logger.Warn(err)
+	}
+	timeZone, err := b.TimeZone(ctx)
+	if err != nil {
+		s.logger.Warn(err)
+	}
+	s.access.Lock()
+	s.info = info
+	if language != "" {
+		s.language = language
+	}
+	if timeZone != "" {
+		s.timeZone = timeZone
+	}
+	s.access.Unlock()
+	s.syncEnvironment()
+	s.setModel(info.ProductType)
+	return info
+}
+
+func (s *Connection) activeDisplay(ctx context.Context, b backend) (display.DisplayInfo, error) {
+	displays, err := b.Displays(ctx)
+	if err != nil {
+		return display.DisplayInfo{}, E.Cause(err, "read the device's displays")
+	}
+	active, found := display.Active(displays)
+	if !found {
+		return display.DisplayInfo{}, E.New("the device lists no usable screen among its ", len(displays), " displays")
+	}
+	s.updateDisplay(active)
+	return active, nil
 }
 
 func (s *Connection) routeChanged(local, remote netip.AddrPort) bool {
@@ -792,8 +840,8 @@ func (s *Connection) setVideoProblem(err error) {
 	}
 }
 
-func (s *Connection) attach(session context.Context, device *coredevice.Device, displayClient *display.Client, owner context.Context) *conn {
-	c := newConn(s, session, device, displayClient, owner)
+func (s *Connection) attach(session context.Context, b backend) *conn {
+	c := newConn(s, session, b)
 	s.access.Lock()
 	s.attached = c
 	s.attemptErr = nil
@@ -811,14 +859,15 @@ func (s *Connection) detach(c *conn) error {
 	s.access.Lock()
 	s.attached = nil
 	s.detachedAt = time.Now()
-	s.detachCause = c.device.Err()
+	s.detachCause = c.backend.Err()
 	s.wakeWaitersLocked()
 	s.access.Unlock()
 	c.cancel()
 	s.clip.update()
 	inputErr := s.input.forgetAndWait(c)
-	streamErr := s.streams.stopDevice(c.device)
-	return E.Errors(inputErr, streamErr, c.close())
+	streamErr := s.streams.stopDevice(c.backend)
+	c.close()
+	return E.Errors(inputErr, streamErr)
 }
 
 func (s *Connection) currentConn() *conn {
@@ -862,7 +911,7 @@ func (s *Connection) watchDisplay(c *conn) {
 				continue
 			}
 		}
-		if _, err := c.activeDisplay(c.ctx); err != nil && c.ctx.Err() == nil {
+		if _, err := s.activeDisplay(c.ctx, c.backend); err != nil && c.ctx.Err() == nil {
 			s.logger.Debug(err)
 		}
 	}

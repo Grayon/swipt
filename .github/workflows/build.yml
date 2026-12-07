@@ -21,7 +21,7 @@ concurrency:
 env:
   PACKAGE_PATHS: >-
     .github/publish_packages.sh api builder cli cmd/swipt cmd/swipt-driver internal go.mod go.sum Swipt/Resources/DeveloperDiskImage
-    :!internal/automation/runtime :!internal/cmd/build_altstore_source :!internal/cmd/build_android_strings :!internal/cmd/build_libswipt :!internal/cmd/build_material_icons :!internal/cmd/check_cli_strings :!internal/cmd/dev_install :!internal/cmd/format_xcstrings :!internal/cmd/with_toolchain :!*_test.go
+    :!internal/automation/runtime :!internal/cmd/build_altstore_source :!internal/cmd/build_android_strings :!internal/cmd/build_deb :!internal/cmd/build_libswipt :!internal/cmd/build_material_icons :!internal/cmd/check_cli_strings :!internal/cmd/dev_install :!internal/cmd/format_xcstrings :!internal/cmd/with_toolchain :!*_test.go
 
 jobs:
   calculate_version:
@@ -178,6 +178,25 @@ jobs:
           bun-version: 1.4.4
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Get Go version
+        id: go
+        run: echo "version=$(sed -n 's/^go //p' go.mod)" >> "$GITHUB_OUTPUT"
+      - name: Cache Go toolchain
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.tool_cache }}/go/${{ steps.go.outputs.version }}
+          key: go-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ steps.go.outputs.version }}
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: go-mod-${{ hashFiles('go.sum') }}
+          restore-keys: go-mod-
       - name: Get Xcode version
         id: xcode
         run: echo "build=$(xcodebuild -version | tail -1 | cut -d ' ' -f 3)" >> "$GITHUB_OUTPUT"
@@ -233,18 +252,14 @@ jobs:
           XCODEBUILD_FLAGS: -clonedSourcePackagesDirPath ${{ runner.temp }}/SourcePackages SWIPT_VERSION=${{ needs.calculate_version.outputs.version }} SWIPT_BUILD=${{ needs.calculate_version.outputs.build_number }} COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=${{ runner.temp }}/CompilationCache COMPILATION_CACHE_LIMIT_SIZE=2G
       - name: Package dSYMs
         run: ditto -c -k --keepParent build/Swipt-iOS.xcarchive/dSYMs build/Swipt-iOS.dSYMs.zip
-      - name: Write metadata
-        run: |-
-          INFO_PLIST=build/Swipt-iOS.xcarchive/Products/Applications/Swipt.app/Info.plist
-          VERSION=$(plutil -extract CFBundleShortVersionString raw "$INFO_PLIST")
-          BUILD=$(plutil -extract CFBundleVersion raw "$INFO_PLIST")
-          printf '{"version":"%s","build":%s}\n' "$VERSION" "$BUILD" > build/metadata.json
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
           name: Swipt-iOS-IPA
           path: |-
             build/Swipt.ipa
+            build/Swipt-iphoneos-arm64.deb
+            build/Swipt-iphoneos-arm64e.deb
             build/Swipt-iOS.dSYMs.zip
             build/metadata.json
             build/altstore
@@ -579,7 +594,7 @@ jobs:
           else
             NOTES=$(git log --format='* %s')
           fi
-          ASSETS=(build/Swipt.ipa build/Swipt-iOS.dSYMs.zip build/metadata.json build/altstore/altstore.json build/altstore/icon.png)
+          ASSETS=(build/Swipt.ipa build/Swipt-iphoneos-arm64.deb build/Swipt-iphoneos-arm64e.deb build/Swipt-iOS.dSYMs.zip build/metadata.json build/altstore/altstore.json build/altstore/icon.png)
           if [ -f build/Swipt.apk ]; then
             ASSETS+=(build/Swipt.apk)
           fi
@@ -593,6 +608,16 @@ jobs:
         env:
           BUILD_NUMBER: ${{ needs.calculate_version.outputs.build_number }}
           GH_TOKEN: ${{ github.token }}
+  update_packages:
+    name: Update packages
+    if: github.ref == 'refs/heads/main' && !cancelled() && needs.publish_nightly.result == 'success'
+    needs:
+      - publish_nightly
+    permissions:
+      contents: read
+    uses: ./.github/workflows/update-packages.yml
+    secrets:
+      PACKAGES_DEPLOY_KEY: ${{ secrets.PACKAGES_DEPLOY_KEY }}
   move_nightly:
     name: Move nightly
     if: github.ref == 'refs/heads/main' && !cancelled() && !failure() && needs.calculate_version.outputs.app_changed == 'false'
@@ -781,11 +806,13 @@ jobs:
             echo "$TAG already exists" >&2
             exit 1
           fi
-          unzip -q build/Swipt.ipa Payload/Swipt.app/Info.plist -d build/stable
-          plutil -replace SwiptChannel -string stable build/stable/Payload/Swipt.app/Info.plist
-          (cd build/stable && zip -q ../Swipt.ipa Payload/Swipt.app/Info.plist)
+          git checkout -q --detach 'nightly^{commit}'
+          unzip -q build/Swipt.ipa -d build
+          plutil -replace SwiptChannel -string stable build/Payload/Swipt.app/Info.plist
+          (cd build && zip -q Swipt.ipa Payload/Swipt.app/Info.plist)
+          go run ./internal/cmd/build_deb
           go run ./internal/cmd/build_altstore_source -tag "$TAG"
-          ASSETS=(build/Swipt.ipa build/Swipt-iOS.dSYMs.zip build/metadata.json build/icon.png build/altstore/altstore.json)
+          ASSETS=(build/Swipt.ipa build/Swipt-iphoneos-arm64.deb build/Swipt-iphoneos-arm64e.deb build/Swipt-iOS.dSYMs.zip build/metadata.json build/icon.png build/altstore/altstore.json)
           if [ -f build/Swipt.apk ]; then
             ASSETS+=(build/Swipt.apk)
           fi

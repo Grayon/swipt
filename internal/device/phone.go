@@ -104,8 +104,8 @@ func (p *Phone) DropCause() error {
 	s := p.connection
 	s.access.Lock()
 	defer s.access.Unlock()
-	if s.attached != nil && s.attached.device.Err() != nil {
-		return s.attached.device.Err()
+	if s.attached != nil && s.attached.backend.Err() != nil {
+		return s.attached.backend.Err()
 	}
 	return s.detachCause
 }
@@ -121,7 +121,7 @@ func (p *Phone) Disconnected(since time.Time) bool {
 }
 
 func (s *Connection) interruptedLocked(since time.Time) bool {
-	return s.detachedAt.After(since) || s.attached != nil && s.attached.device.Closed()
+	return s.detachedAt.After(since) || s.attached != nil && s.attached.backend.Closed()
 }
 
 func (p *Phone) Availability() (<-chan struct{}, error) {
@@ -154,7 +154,7 @@ func (c *conn) readGeometry(ctx context.Context) (phoneGeometry, error) {
 		return c.geometry, nil
 	}
 	asked := time.Now()
-	active, err := c.activeDisplay(ctx)
+	active, err := c.connection.activeDisplay(ctx, c.backend)
 	if err != nil {
 		return phoneGeometry{}, err
 	}
@@ -598,7 +598,12 @@ func (p *Phone) Environment() Environment {
 }
 
 func (s *Connection) environmentLocked() Environment {
-	environment := Environment{OSVersion: s.info.OSVersion, Languages: []string{"en"}, TimeZone: s.timeZone}
+	environment := Environment{
+		OSVersion:  s.info.OSVersion,
+		Jailbroken: s.options.Local,
+		Languages:  []string{"en"},
+		TimeZone:   s.timeZone,
+	}
 	if s.language != "" {
 		environment.Languages = []string{s.language}
 	}
@@ -611,14 +616,14 @@ func (p *Phone) Info(ctx context.Context) (PhoneInfo, error) {
 		return PhoneInfo{}, err
 	}
 	defer done()
-	info := c.device.Info()
+	info := c.backend.Info()
 	out := PhoneInfo{Name: *p.connection.name.Load(), Model: info.ProductType, OSVersion: info.OSVersion, Build: info.BuildVersion}
 	geometry, err := c.readGeometry(ctx)
 	if err != nil {
 		return PhoneInfo{}, err
 	}
 	out.Screen = geometry.PhoneScreen
-	out.Language, err = c.device.Language(ctx)
+	out.Language, err = c.backend.Language(ctx)
 	if err != nil {
 		return PhoneInfo{}, err
 	}
@@ -639,7 +644,7 @@ func (p *Phone) Locked(ctx context.Context) (bool, error) {
 		return false, err
 	}
 	defer done()
-	locked, err := c.lockState.locked(ctx, c.device)
+	locked, err := c.lockState.locked(ctx)
 	if err != nil {
 		return false, E.Cause(err, "read the lock state")
 	}
@@ -730,7 +735,7 @@ func (c *conn) backlight(ctx context.Context) (string, error) {
 	if state, local := c.localBacklight(); local {
 		return state, nil
 	}
-	state, err := c.display.BacklightState(ctx)
+	state, err := c.backend.BacklightState(ctx)
 	if err != nil {
 		return "", E.Cause(err, "read the backlight state")
 	}

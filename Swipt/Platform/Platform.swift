@@ -102,6 +102,7 @@ final class Platform {
         let deviceEvents = DeviceEvents()
         let core = LibSwiptNewPlatform(options, events, deviceOptions, deviceEvents)!
         self.core = core
+        SwiptHostModule.isJailbroken = UnsandboxedPlatform.isActive
         let box = UncheckedSendable(value: core)
         SwiptHostModule.database = { client, swiplet, request in
             var failure: NSError?
@@ -129,7 +130,7 @@ final class Platform {
     var isActive: Bool { developer.isPublishing || calls > 0 || SwipletStore.shared.hasEnabledServices }
 
     var name: String {
-        if let name = PairingStore.shared.device?.name, !name.isEmpty {
+        if !device.isLocal, let name = PairingStore.shared.device?.name, !name.isEmpty {
             return name
         }
         return UIDevice.current.name

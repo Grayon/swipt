@@ -38,6 +38,7 @@ public protocol SwiptHostDelegate: AnyObject, Sendable {
 }
 
 public final class SwiptHostModule: Module {
+  nonisolated(unsafe) public static var isJailbroken = false
   nonisolated(unsafe) public static var database: (@Sendable (_ client: String, _ swiplet: String, _ request: String) throws -> String)?
   nonisolated(unsafe) public static var closeDatabases: (@Sendable (_ client: String) -> Void)?
   nonisolated(unsafe) public static var openWeb: (@Sendable (_ swiplet: String) throws -> any SwiptHostWeb)?
@@ -154,7 +155,7 @@ public final class SwiptHostModule: Module {
       return "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
     }
 
-    Constant("jailbroken") { false }
+    Constant("jailbroken") { Self.isJailbroken }
 
     Function("languages") { () -> [String] in
       Locale.preferredLanguages

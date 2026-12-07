@@ -17,6 +17,9 @@ type jitSession struct {
 }
 
 func (p *Phone) EnableJIT(ctx context.Context, bundleID string, pid uint64) error {
+	if p.connection.options.Local {
+		return E.Extend(fault.ErrUnsupported, "JIT cannot be enabled in local mode")
+	}
 	c, ctx, done, err := p.begin(ctx)
 	if err != nil {
 		return err
@@ -40,7 +43,7 @@ func (p *Phone) EnableJIT(ctx context.Context, bundleID string, pid uint64) erro
 	if err := p.cancelJITSession(ctx, pid); err != nil {
 		return err
 	}
-	jit, err := debugserver.AttachJIT(ctx, c.device, pid)
+	jit, err := debugserver.AttachJIT(ctx, c.backend.(*remoteBackend).Device, pid)
 	if err != nil {
 		return err
 	}

@@ -1,0 +1,78 @@
+name: Update packages
+
+on:
+  release:
+    types:
+      - published
+      - unpublished
+      - edited
+      - deleted
+  workflow_call:
+    secrets:
+      PACKAGES_DEPLOY_KEY:
+        required: true
+  workflow_dispatch:
+
+concurrency:
+  group: update-packages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Update
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout packages
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+        with:
+          repository: swipt-automation/swipt-packages
+          ssh-key: ${{ secrets.PACKAGES_DEPLOY_KEY }}
+      - name: Sync releases
+        run: |-
+          set -euo pipefail
+          PROJECT=${GITHUB_REPOSITORY#*/}
+          DEST="sources/$PROJECT"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+
+          RELEASES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -s 'add // [] | map(select(.draft | not))')
+          ICON_URL=$(jq -r '[.[] | (.assets[] | select(.name == "icon.png") | .browser_download_url)][0] // ""' <<< "$RELEASES")
+          if [ -n "$ICON_URL" ]; then
+            curl -fsSL --retry 3 "$ICON_URL" -o "$DEST/icon.png"
+          fi
+
+          while IFS= read -r rel; do
+            TAG=$(jq -r .tag_name <<< "$rel")
+            PRERELEASE=$(jq -r .prerelease <<< "$rel")
+            META_URL=$(jq -r '.assets[] | select(.name == "metadata.json") | .browser_download_url' <<< "$rel")
+            META=$(curl -fsSL --retry 3 "$META_URL")
+            if [ "$(jq '.packages | length' <<< "$META")" -eq 0 ]; then
+              continue
+            fi
+            jq \
+              --arg repo "$GITHUB_REPOSITORY" \
+              --arg tag "$TAG" \
+              --argjson prerelease "$PRERELEASE" \
+              '{
+                repository: $repo,
+                tag: $tag,
+                prerelease: $prerelease,
+                packages: .packages
+              }' <<< "$META" > "$DEST/$TAG.json"
+          done < <(jq -c '.[] | select(any(.assets[]; .name == "metadata.json"))' <<< "$RELEASES")
+
+          git add -A "$DEST"
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update $PROJECT"
+          for _ in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
+        env:
+          GH_TOKEN: ${{ github.token }}

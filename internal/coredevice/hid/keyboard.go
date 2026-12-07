@@ -17,15 +17,15 @@ import (
 const (
 	keyboardUsagePage = 0x01
 	keyboardUsage     = 0x06
-	keyboardVendorID  = 0x05ac
-	keyboardProductID = 0x0250
+	KeyboardVendorID  = 0x05ac
+	KeyboardProductID = 0x0250
 	// pymobiledevice3 uses 0x100002001 as its default virtual keyboard
 	// service ID (pymobiledevice3 1146717,
 	// pymobiledevice3/remote/core_device/hid_service.py:123, 445).
 	keyboardServiceID = 0x1_0000_2001
 
-	keyboardProduct      = "Swipt Keyboard"
-	keyboardManufacturer = "Swipt"
+	KeyboardProduct      = "Swipt Keyboard"
+	KeyboardManufacturer = "Swipt"
 )
 
 // backboardd attaches a keyboard of usage page 1 and usage 6 as a hardware
@@ -48,10 +48,10 @@ func createKeyboardPayload(mode KeyboardMode) map[string]any {
 		page, usage = 0, 0
 	}
 	storage := map[string]any{
-		"Manufacturer":     map[string]any{"string": keyboardManufacturer},
-		"Product":          map[string]any{"string": keyboardProduct},
-		"ProductID":        map[string]any{"int": int64(keyboardProductID)},
-		"VendorID":         map[string]any{"int": int64(keyboardVendorID)},
+		"Manufacturer":     map[string]any{"string": KeyboardManufacturer},
+		"Product":          map[string]any{"string": KeyboardProduct},
+		"ProductID":        map[string]any{"int": int64(KeyboardProductID)},
+		"VendorID":         map[string]any{"int": int64(KeyboardVendorID)},
 		"PrimaryUsage":     map[string]any{"int": usage},
 		"PrimaryUsagePage": map[string]any{"int": page},
 		"DeviceUsagePairs": map[string]any{"array": []any{
@@ -72,9 +72,9 @@ func createKeyboardPayload(mode KeyboardMode) map[string]any {
 		}},
 		"PrimaryUsage":                       uint64(usage),
 		"PrimaryUsagePage":                   uint64(page),
-		"Product":                            keyboardProduct,
-		"ProductID":                          int64(keyboardProductID),
-		"VendorID":                           int64(keyboardVendorID),
+		"Product":                            KeyboardProduct,
+		"ProductID":                          int64(KeyboardProductID),
+		"VendorID":                           int64(KeyboardVendorID),
 		"_CoreDevice_codablePropertyStorage": storage,
 		"_ServiceID":                         uint64(keyboardServiceID),
 	}}}

@@ -32,9 +32,10 @@ const (
 )
 
 var iosSystemFrameworks = []string{
-	"Accelerate", "AVFoundation", "CoreFoundation", "CoreGraphics", "CoreMedia",
-	"CoreML", "CoreVideo", "Foundation", "ImageIO", "JavaScriptCore",
-	"Security", "SystemConfiguration", "UniformTypeIdentifiers", "VideoToolbox", "Vision",
+	"Accelerate", "AVFoundation", "CoreFoundation", "CoreGraphics", "CoreLocation",
+	"CoreMedia", "CoreML", "CoreVideo", "Foundation", "ImageIO", "IOSurface",
+	"JavaScriptCore", "QuartzCore", "Security", "SystemConfiguration", "UIKit",
+	"UniformTypeIdentifiers", "VideoToolbox", "Vision",
 }
 
 func main() {

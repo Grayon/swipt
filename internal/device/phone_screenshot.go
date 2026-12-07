@@ -8,7 +8,6 @@ import (
 	"image/png"
 
 	E "github.com/sagernet/sing/common/exceptions"
-	"github.com/swipt-automation/swipt/internal/coredevice/screencapture"
 )
 
 // dtscreencaptured rejects a request made while another capture is in
@@ -25,7 +24,7 @@ func (p *Phone) Capture(ctx context.Context) ([]byte, float64, error) {
 	}
 	p.captureAccess.Lock()
 	defer p.captureAccess.Unlock()
-	data, err := screencapture.Capture(ctx, c.device, geometry.display.UniqueID)
+	data, err := c.backend.CaptureScreenshot(ctx, geometry.display)
 	if err != nil {
 		return nil, 0, err
 	}

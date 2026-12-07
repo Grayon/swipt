@@ -84,7 +84,7 @@ func (p *Phone) SignalProcess(ctx context.Context, pid uint64, signal syscall.Si
 		return err
 	}
 	defer done()
-	running, err := apps.Signal(ctx, c.device, pid, signal)
+	running, err := c.backend.SignalProcess(ctx, pid, signal)
 	if err == nil && !running {
 		err = E.Cause1(fault.ErrNotFound, E.New("there is no process ", pid))
 	}
@@ -112,11 +112,11 @@ func appDirectory(executable string) string {
 
 func (c *conn) listUsage(ctx context.Context, withApps bool) usageListing {
 	var listing usageListing
-	listing.processes, listing.err = apps.Processes(ctx, c.device)
+	listing.processes, listing.err = c.backend.ListProcesses(ctx)
 	if listing.err != nil || !withApps {
 		return listing
 	}
-	installed, err := apps.List(ctx, c.device)
+	installed, err := c.backend.ListApps(ctx)
 	if err != nil {
 		listing.err = err
 		return listing
@@ -133,7 +133,7 @@ func (c *conn) listUsage(ctx context.Context, withApps bool) usageListing {
 func (c *conn) watchUsage(
 	ctx context.Context, interval time.Duration, processAttributes, systemAttributes []string, emit func(ResourceUsage),
 ) error {
-	tap, err := instruments.DialSysmon(ctx, ctx, c.device, interval, processAttributes, systemAttributes)
+	tap, err := c.backend.OpenSysmon(ctx, interval, processAttributes, systemAttributes)
 	if err != nil {
 		return err
 	}

@@ -69,7 +69,15 @@ func (s *Connection) OpenScreenStream(ctx context.Context, options screen.Option
 	if err != nil {
 		return nil, err
 	}
-	active, err := c.activeDisplay(ctx)
+	if s.options.Local {
+		stream, err := c.backend.(localBackend).OpenScreenStream(ctx, options, consumer, release)
+		if err != nil {
+			release()
+			return nil, err
+		}
+		return stream, nil
+	}
+	active, err := s.activeDisplay(ctx, c.backend)
 	release()
 	if err != nil {
 		return nil, err
@@ -376,6 +384,7 @@ func (s *Connection) startCapture(ctx context.Context, options screen.Options) (
 		return nil, err
 	}
 	release()
+	device := a.backend.(*remoteBackend)
 	m := s.streams
 	if err = m.acquire(ctx); err != nil {
 		return nil, err
@@ -397,7 +406,7 @@ func (s *Connection) startCapture(ctx context.Context, options screen.Options) (
 		}
 		s.logger.Warn(E.Cause(err, "observe screen-viewing notifications"))
 	}
-	active, err := a.activeDisplay(ctx)
+	active, err := s.activeDisplay(ctx, device)
 	if err != nil {
 		return nil, err
 	}
@@ -405,7 +414,7 @@ func (s *Connection) startCapture(ctx context.Context, options screen.Options) (
 	if options.Mode == ScreenModeCoreDevice {
 		mode = display.ModeCoreDevice
 	}
-	video, err := a.display.StartVideo(ctx, display.StreamOptions{
+	video, err := device.display.StartVideo(ctx, display.StreamOptions{
 		SessionID:      uuid.New(),
 		DisplayID:      active.ID,
 		Mode:           mode,
@@ -419,7 +428,7 @@ func (s *Connection) startCapture(ctx context.Context, options screen.Options) (
 		}
 		return nil, E.Cause(err, "start the device's video")
 	}
-	stream := &deviceStream{ctx: a.owner, device: a.device, stream: video, display: active.ID, owner: a}
+	stream := &deviceStream{device: device, stream: video, display: active.ID, owner: a}
 	m.access.Lock()
 	m.failures = 0
 	m.open[stream] = struct{}{}

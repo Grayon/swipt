@@ -9,10 +9,6 @@ import (
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
-// The remote notification proxy relays any Darwin notification it is asked to
-// observe, such as com.apple.system.config.network_change (iOS 27.2 24B115).
-const notificationProxyService = "com.apple.mobile.notification_proxy.shim.remote"
-
 const (
 	displayStatus  = "com.apple.iokit.hid.displayStatus"
 	blankedScreen  = "com.apple.springboard.hasBlankedScreen"
@@ -165,69 +161,47 @@ func (d *darwinNotifications) observe(active *notificationRelay) {
 
 func (d *darwinNotifications) relay(active *notificationRelay) error {
 	ctx := active.ctx
-	conn, err := d.conn.device.DialShim(ctx, notificationProxyService)
-	if err != nil {
-		return err
-	}
-	stop := context.AfterFunc(ctx, func() { conn.Close() })
-	defer stop()
-	defer conn.Close()
-	for _, name := range append(slices.Clone(stateNotifications), substantialTransition) {
-		if err = conn.Send(map[string]any{"Command": "ObserveNotification", "Name": name}); err != nil {
-			return E.Cause(err, "observe ", name)
+	return d.conn.backend.ObserveNotifications(ctx, append(slices.Clone(stateNotifications), substantialTransition), func() {
+		d.access.Lock()
+		active.relayed = ctx.Err() == nil
+		active.readyOnce.Do(func() { close(active.ready) })
+		d.notifyLocked()
+		d.access.Unlock()
+	}, func(name string) {
+		d.access.Lock()
+		defer d.access.Unlock()
+		if ctx.Err() != nil {
+			return
 		}
-	}
-	d.access.Lock()
-	active.relayed = ctx.Err() == nil
-	active.readyOnce.Do(func() { close(active.ready) })
-	d.notifyLocked()
-	d.access.Unlock()
-	for {
-		message, err := conn.Receive()
-		if err != nil {
-			return err
+		// When the display went off, EventDimmed and
+		// com.apple.springboard.hasBlankedScreen came after
+		// com.apple.iokit.hid.displayStatus. When it came back on, EventUndimmed
+		// came first, then displayStatus and then hasBlankedScreen, and until then
+		// SpringBoard took key presses as requests to wake (iOS 27.3 24C5037i).
+		switch name {
+		case displayStatus:
+			d.displayPosted++
+			d.conn.connection.checkDisplay()
+		case screenDimmed:
+			d.blanked, d.undimming = true, false
+		case screenUndimmed:
+			d.undimming = true
+			// Folding or unfolding an iPhone Duo posted EventUndimmed when the
+			// transition began and again once the other display was lit, and no
+			// displayStatus (iOS 27.2 24B91020).
+			d.conn.connection.checkDisplay()
+		case blankedScreen:
+			d.displayFollowed = d.displayPosted
+			if d.undimming {
+				d.blanked, d.undimming = false, false
+			}
+			d.conn.connection.checkDisplay()
 		}
-		switch message["Command"] {
-		case "RelayNotification":
-			d.access.Lock()
-			if d.active != active || ctx.Err() != nil {
-				d.access.Unlock()
-				return context.Canceled
-			}
-			name, _ := message["Name"].(string)
-			// When the display went off, EventDimmed and
-			// com.apple.springboard.hasBlankedScreen came after
-			// com.apple.iokit.hid.displayStatus. When it came back on, EventUndimmed
-			// came first, then displayStatus and then hasBlankedScreen, and until then
-			// SpringBoard took key presses as requests to wake (iOS 27.3 24C5037i).
-			switch name {
-			case displayStatus:
-				d.displayPosted++
-				d.conn.connection.checkDisplay()
-			case screenDimmed:
-				d.blanked, d.undimming = true, false
-			case screenUndimmed:
-				d.undimming = true
-				// Folding or unfolding an iPhone Duo posted EventUndimmed when the
-				// transition began and again once the other display was lit, and no
-				// displayStatus (iOS 27.2 24B91020).
-				d.conn.connection.checkDisplay()
-			case blankedScreen:
-				d.displayFollowed = d.displayPosted
-				if d.undimming {
-					d.blanked, d.undimming = false, false
-				}
-				d.conn.connection.checkDisplay()
-			}
-			d.conn.events.publish(Event{Kind: EventDevice, Name: name})
-			if slices.Contains(stateNotifications, name) {
-				d.notifyLocked()
-			}
-			d.access.Unlock()
-		case "ProxyDeath":
-			return E.New("the notification proxy stopped")
+		d.conn.events.publish(Event{Kind: EventDevice, Name: name})
+		if slices.Contains(stateNotifications, name) {
+			d.notifyLocked()
 		}
-	}
+	})
 }
 
 func (d *darwinNotifications) displayChanges() (posted uint64, unblanked bool) {
@@ -240,9 +214,11 @@ func (d *darwinNotifications) close() {
 	d.access.Lock()
 	active := d.active
 	d.active = nil
-	d.access.Unlock()
 	if active != nil {
 		active.stop()
+	}
+	d.access.Unlock()
+	if active != nil {
 		<-active.stopped
 	}
 }
@@ -250,7 +226,7 @@ func (d *darwinNotifications) close() {
 func (p *Phone) WatchState(ctx context.Context, name string, emit func(any)) error {
 	read := func(ctx context.Context, c *conn) (any, error) {
 		if name == "locked" {
-			locked, err := c.lockState.locked(ctx, c.device)
+			locked, err := c.lockState.locked(ctx)
 			if err != nil {
 				return nil, E.Cause(err, "read the lock state")
 			}

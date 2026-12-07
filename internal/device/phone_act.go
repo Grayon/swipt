@@ -57,7 +57,7 @@ type axSession struct {
 
 func (s *axSession) tap(ctx context.Context, at Point, count int, hold time.Duration) error {
 	s.acted = true
-	return s.grant.send(func(input *hid.Client) error {
+	return s.grant.send(func(input hidInput) error {
 		return tap(ctx, s.geometry, input, at, count, hold)
 	})
 }
@@ -160,7 +160,7 @@ func (s *axSession) setText(ctx context.Context, target *PhoneNode, at Point, te
 	if !nudge {
 		return s.checkText(ctx, entry, text)
 	}
-	err = s.grant.send(func(input *hid.Client) error {
+	err = s.grant.send(func(input hidInput) error {
 		return pressKeys(ctx, input, []uint8{usageBackspace})
 	})
 	if err != nil {
@@ -367,7 +367,7 @@ func (p *Phone) act(ctx context.Context, do action) error {
 	return nil
 }
 
-func (p *Phone) gesture(ctx context.Context, c *conn, send func(input *hid.Client) error) error {
+func (p *Phone) gesture(ctx context.Context, c *conn, send func(input hidInput) error) error {
 	asked := time.Now()
 	grant, err := p.connection.input.acquire(ctx, c)
 	if err != nil {
@@ -403,7 +403,7 @@ func (p *Phone) TapPoint(ctx context.Context, at Point, count int) error {
 		if err := geometry.check(at); err != nil {
 			return err
 		}
-		return p.gesture(ctx, c, func(input *hid.Client) error {
+		return p.gesture(ctx, c, func(input hidInput) error {
 			return tap(ctx, geometry, input, at, count, 0)
 		})
 	}})
@@ -414,7 +414,7 @@ func (p *Phone) Touch(ctx context.Context, fingers [][]TouchSample) error {
 		if err := checkFingers(geometry, fingers); err != nil {
 			return err
 		}
-		return p.gesture(ctx, c, func(input *hid.Client) error {
+		return p.gesture(ctx, c, func(input hidInput) error {
 			return play(ctx, geometry, input, fingers)
 		})
 	}})
@@ -426,7 +426,7 @@ func (p *Phone) Pinch(ctx context.Context, center Point, scale float64, duration
 		if err != nil {
 			return err
 		}
-		return p.gesture(ctx, c, func(input *hid.Client) error {
+		return p.gesture(ctx, c, func(input hidInput) error {
 			return play(ctx, geometry, input, fingers)
 		})
 	}})
@@ -438,7 +438,7 @@ func (p *Phone) Key(ctx context.Context, combo string) error {
 		return E.Cause1(fault.ErrInvalid, err)
 	}
 	return p.act(ctx, action{name: "key " + combo, input: func(ctx context.Context, c *conn, _ phoneGeometry) error {
-		return p.gesture(ctx, c, func(input *hid.Client) error {
+		return p.gesture(ctx, c, func(input hidInput) error {
 			return pressKeys(ctx, input, usages)
 		})
 	}})
@@ -467,7 +467,7 @@ func (p *Phone) Button(ctx context.Context, name string) error {
 		name: "button " + name,
 		input: func(ctx context.Context, c *conn, _ phoneGeometry) error {
 			defer c.lockState.forget()
-			return p.gesture(ctx, c, func(input *hid.Client) error {
+			return p.gesture(ctx, c, func(input hidInput) error {
 				for index, button := range buttons {
 					if index > 0 {
 						if err := sleep(ctx, homeGap); err != nil {
@@ -494,11 +494,11 @@ func (p *Phone) Launch(ctx context.Context, bundleID, url string, restart, anima
 			started = time.Now()
 			launchContext, cancel := context.WithDeadline(ctx, started.Add(launchLimit))
 			defer cancel()
-			err := apps.Launch(launchContext, c.device, bundleID, url, nil, restart, animated)
+			err := c.backend.LaunchApp(launchContext, bundleID, url, restart, animated)
 			if err == nil {
 				return nil
 			}
-			list, listErr := apps.List(ctx, c.device)
+			list, listErr := c.backend.ListApps(ctx)
 			if listErr == nil && !slices.ContainsFunc(list, func(app apps.App) bool { return app.BundleID == bundleID }) {
 				return E.Cause1(fault.ErrNotFound, E.Cause(err, "no app with the bundle ID ", strconv.Quote(bundleID), " is listed"))
 			}
@@ -523,7 +523,7 @@ func (p *Phone) Unlock(ctx context.Context) error {
 		return E.New("no unlock passcode is configured")
 	}
 	return p.act(ctx, action{name: "unlock", input: func(ctx context.Context, c *conn, _ phoneGeometry) error {
-		locked, err := c.lockState.locked(ctx, c.device)
+		locked, err := c.lockState.locked(ctx)
 		if err != nil {
 			return E.Cause(err, "read the lock state")
 		}

@@ -108,7 +108,7 @@ func (o *operation) droppedError(err error, doing string) error {
 	return E.Extend(fault.ErrDisconnected, "the connection dropped ", doing, ": ", err)
 }
 
-var terseErrors = []error{ErrInvalid, ErrNotFound, ErrNotAllowed, errNetwork, fault.ErrTimeout, fault.ErrNotAnswering}
+var terseErrors = []error{ErrInvalid, ErrNotFound, ErrNotAllowed, fault.ErrUnsupported, errNetwork, fault.ErrTimeout, fault.ErrNotAnswering}
 
 func Message(err error) string {
 	message := err.Error()
@@ -137,6 +137,7 @@ var failureKinds = []failureKind{
 	{"TypeError", []error{ErrInvalid, errNetwork}},
 	{"NotFoundError", []error{ErrNotFound}},
 	{"NotAllowedError", []error{ErrNotAllowed}},
+	{"NotSupportedError", []error{fault.ErrUnsupported}},
 }
 
 func FailureName(err error) string {

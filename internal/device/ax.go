@@ -185,7 +185,7 @@ func (w *axWorker) hold() (release func()) {
 
 func (w *axWorker) run() {
 	defer close(w.done)
-	if !w.conn.connection.options.DeferAccessibilityRestart && !w.conn.connection.axClean() {
+	if !w.conn.connection.options.Local && !w.conn.connection.options.DeferAccessibilityRestart && !w.conn.connection.axClean() {
 		if err := w.restart("its state from before is not known to be clean"); err != nil {
 			w.logger.Debug(E.Cause(err, "restart axauditd"))
 		}
@@ -239,7 +239,7 @@ func (w *axWorker) execute(job *axJob) (any, error) {
 			job.retried = true
 			return w.execute(job)
 		}
-	case isSilent:
+	case isSilent && !w.conn.connection.options.Local:
 		w.silent(silent.PID)
 	}
 	return value, err
@@ -285,15 +285,17 @@ func (w *axWorker) open(ctx context.Context) (*accessibility.RemoteClient, error
 		w.ended()
 	}
 	s := w.conn.connection
-	if err := s.stallsAllowed(); err != nil {
-		return nil, err
-	}
-	if !s.axClean() {
-		if err := w.restart("its state from before is not known to be clean"); err != nil {
-			w.logger.Debug(E.Cause(err, "restart axauditd"))
+	if !s.options.Local {
+		if err := s.stallsAllowed(); err != nil {
+			return nil, err
+		}
+		if !s.axClean() {
+			if err := w.restart("its state from before is not known to be clean"); err != nil {
+				w.logger.Debug(E.Cause(err, "restart axauditd"))
+			}
 		}
 	}
-	client, err := accessibility.DialRemote(w.conn.ctx, w.conn.owner, w.conn.device, s.displayID, w.conn.pushed)
+	client, err := w.conn.backend.OpenAX(w.conn.ctx, s.displayID, w.conn.pushed)
 	if err != nil {
 		if errors.Is(err, accessibility.ErrStalled) {
 			return nil, w.stalled(&axJob{ctx: ctx}, err)
@@ -301,11 +303,13 @@ func (w *axWorker) open(ctx context.Context) (*accessibility.RemoteClient, error
 		return nil, err
 	}
 	w.client = client
-	listed, cancel := context.WithTimeout(w.conn.ctx, restartLimit)
-	w.daemon, err = w.daemonPID(listed)
-	cancel()
-	if err != nil {
-		w.logger.Debug(E.Cause(err, "find axauditd"))
+	if !s.options.Local {
+		listed, cancel := context.WithTimeout(w.conn.ctx, restartLimit)
+		w.daemon, err = w.daemonPID(listed)
+		cancel()
+		if err != nil {
+			w.logger.Debug(E.Cause(err, "find axauditd"))
+		}
 	}
 	go w.watch(client)
 	return client, nil
@@ -316,6 +320,10 @@ func (w *axWorker) open(ctx context.Context) (*accessibility.RemoteClient, error
 // of the screen, for no client, until the daemon was killed (iOS 27.3
 // 24C5037i).
 func (w *axWorker) ended() {
+	if w.conn.connection.options.Local {
+		w.dropClient()
+		return
+	}
 	served := w.daemon
 	w.logger.Debug("the connection to the device's accessibility service ended: ", w.client.Err())
 	w.dropClient()
@@ -404,7 +412,7 @@ func (w *axWorker) shown(named uint64) (pid uint64, subject, basis string, shown
 	ctx, cancel := context.WithTimeout(w.conn.ctx, restartLimit)
 	defer cancel()
 	executables := make(map[uint64]string)
-	processes, err := apps.Processes(ctx, w.conn.device)
+	processes, err := w.conn.backend.ListProcesses(ctx)
 	if err != nil {
 		w.logger.Debug(E.Cause(err, "list the processes to name a stalled one"))
 	}
@@ -416,7 +424,7 @@ func (w *axWorker) shown(named uint64) (pid uint64, subject, basis string, shown
 		if executable := executables[pid]; executable != "" {
 			text += " " + executable
 		}
-		bundleID := front.bundleOf(pid)
+		bundleID := front.driver.bundleOf(pid)
 		if bundleID == "" && pid == current.pid {
 			bundleID = current.bundleID
 		}
@@ -443,11 +451,7 @@ func (w *axWorker) shown(named uint64) (pid uint64, subject, basis string, shown
 	case pid == w.conn.springboard.Load(), strings.HasSuffix(executables[pid], "/SpringBoard.app/SpringBoard"):
 		return pid, subject, via + "it is SpringBoard, which is on the screen", true
 	}
-	info, err := front.deviceInfo(ctx, &front.info)
-	running := false
-	if err == nil {
-		running, err = info.Foreground(ctx, pid)
-	}
+	running, err := front.driver.isForeground(ctx, pid)
 	switch {
 	case err != nil:
 		return pid, subject, via + "its foreground state could not be read: " + err.Error(), true
@@ -470,7 +474,7 @@ func (w *axWorker) restart(reason string) error {
 func (w *axWorker) kill(ctx context.Context, pid uint64, reason string) error {
 	if pid != 0 {
 		w.logger.Debug("restarting axauditd, as ", reason)
-		if _, err := apps.Signal(ctx, w.conn.device, pid, syscall.SIGKILL); err != nil {
+		if _, err := w.conn.backend.SignalProcess(ctx, pid, syscall.SIGKILL); err != nil {
 			return err
 		}
 	}
@@ -481,7 +485,7 @@ func (w *axWorker) kill(ctx context.Context, pid uint64, reason string) error {
 }
 
 func (w *axWorker) daemonPID(ctx context.Context) (uint64, error) {
-	processes, err := apps.Processes(ctx, w.conn.device)
+	processes, err := w.conn.backend.ListProcesses(ctx)
 	if err != nil {
 		return 0, err
 	}
