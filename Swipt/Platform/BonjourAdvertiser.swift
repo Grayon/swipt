@@ -5,21 +5,46 @@ final class BonjourAdvertiser {
     var onRegister: ((String) -> Void)?
     var onFailure: ((DNSServiceErrorType) -> Void)?
 
+    private struct Service {
+        let name: String
+        let type: String
+        let port: Int
+        let record: Data
+    }
+
     private var reference: DNSServiceRef?
+    private var service: Service?
 
     func start(name: String, type: String, port: Int, txt: [String: String]) -> DNSServiceErrorType {
         stop()
-        let name = Self.instanceName(name)
         let record = txt.reduce(into: Data()) { record, entry in
             let item = Data("\(entry.key)=\(entry.value)".utf8)
             record.append(UInt8(item.count))
             record.append(item)
         }
+        let service = Service(name: Self.instanceName(name), type: type, port: port, record: record)
+        let error = register(service)
+        if error == kDNSServiceErr_NoError {
+            self.service = service
+        }
+        return error
+    }
+
+    func stop() {
+        if let reference {
+            DNSServiceRefDeallocate(reference)
+        }
+        reference = nil
+        service = nil
+    }
+
+    private func register(_ service: Service) -> DNSServiceErrorType {
         let context = Unmanaged.passUnretained(self).toOpaque()
         var serviceReference: DNSServiceRef?
-        let error = record.withUnsafeBytes { buffer in
+        let error = service.record.withUnsafeBytes { buffer in
             DNSServiceRegister(
-                &serviceReference, 0, 0, name, type, nil, nil, UInt16(port).bigEndian, UInt16(buffer.count), buffer.baseAddress,
+                &serviceReference, 0, 0, service.name, service.type, nil, nil, UInt16(service.port).bigEndian, UInt16(buffer.count),
+                buffer.baseAddress,
                 { _, flags, errorCode, name, _, _, context in
                     guard let context else { return }
                     let advertiser = Unmanaged<BonjourAdvertiser>.fromOpaque(context).takeUnretainedValue()
@@ -40,15 +65,14 @@ final class BonjourAdvertiser {
         return error
     }
 
-    func stop() {
-        if let reference {
-            DNSServiceRefDeallocate(reference)
-        }
-        reference = nil
-    }
-
     private func registered(errorCode: DNSServiceErrorType, name: String?, added: Bool) {
-        guard reference != nil else { return }
+        guard let reference, let service else { return }
+        var errorCode = errorCode
+        if errorCode == kDNSServiceErr_DefunctConnection {
+            DNSServiceRefDeallocate(reference)
+            self.reference = nil
+            errorCode = register(service)
+        }
         guard errorCode == kDNSServiceErr_NoError else {
             stop()
             onFailure?(errorCode)
