@@ -221,7 +221,7 @@ func (s *axSession) aim(ctx context.Context, target *PhoneNode) (Point, string, 
 	case node != nil:
 		reached = node.AX
 	default:
-		inside, known, err := s.inside(ctx, target, hit.Value)
+		inside, known, err := s.inside(ctx, target, attributes.Value.Frame, hit.Value)
 		if err != nil {
 			return Point{}, "", err
 		}
@@ -261,17 +261,25 @@ func (s *axSession) process(ctx context.Context, pid uint64) string {
 	return bundleID + " (" + text + ")"
 }
 
-func (s *axSession) inside(ctx context.Context, target *PhoneNode, hit accessibility.Element) (inside, known bool, err error) {
+// A table cell is listed as a UITableViewCellAccessibilityElement. After
+// scrollToVisible brought a cell on the screen, the hit test answered its
+// UITableTextAccessibilityElement, whose parent was the cell itself, a
+// PSTableCell of the same frame that is not listed, and then the table view
+// (iOS 17.3.1 21D61).
+func (s *axSession) inside(ctx context.Context, target *PhoneNode, frame *accessibility.LayoutFrame, hit accessibility.Element) (inside, known bool, err error) {
 	current := hit
+	var sameFrame bool
 	for range accessibility.MaxDepth + 1 {
 		if node := target.model.Node(current.Ref); node != nil {
-			return target.Contains(node) || node.AX.AccessibilityElement && node.Contains(target), true, nil
+			return target.Contains(node) || (node.AX.AccessibilityElement || sameFrame) && node.Contains(target), true, nil
 		}
 		batch := &accessibility.Batch{}
 		parent := batch.Parent(current)
+		attributes := batch.Attributes(current)
 		if err = s.client.Run(ctx, batch); err != nil {
 			return false, false, err
 		}
+		sameFrame = sameFrame || attributes.Code == 0 && nearFrame(attributes.Value.Frame, frame)
 		if parent.Code != 0 || parent.Value.Application() {
 			return false, false, nil
 		}
