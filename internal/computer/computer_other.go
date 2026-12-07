@@ -1,4 +1,4 @@
-//go:build !android && cgo && !darwin
+//go:build !android && cgo && (!darwin || ios)
 
 package computer
 
