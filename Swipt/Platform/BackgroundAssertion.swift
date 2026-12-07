@@ -130,7 +130,7 @@ final class BackgroundAssertion {
                     AnyObject
                 >?
             typealias InvalidationHandler = @Sendable @convention(block) (AnyObject, NSError?) -> Void
-            typealias SetInvalidationHandler = @convention(c) (AnyObject, Selector, InvalidationHandler) -> Void
+            typealias SetInvalidationHandler = @convention(c) (AnyObject, Selector, @escaping InvalidationHandler) -> Void
             typealias Acquire =
                 @convention(c) (AnyObject, Selector, AutoreleasingUnsafeMutablePointer<NSError?>?) -> Bool
 
