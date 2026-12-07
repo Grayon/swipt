@@ -2,7 +2,6 @@ import Perception
 import SwiftUI
 import UniformTypeIdentifiers
 
-@available(iOS 17, *)
 struct NewSwipletView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isPickingFile = false
@@ -100,7 +99,6 @@ struct NewSwipletView: View {
     }
 }
 
-@available(iOS 17, *)
 private struct ImportFromURLView: View {
     @Binding var preview: SwipletPreview?
 

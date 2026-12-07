@@ -1,7 +1,6 @@
 import Perception
 import SwiftUI
 
-@available(iOS 17, *)
 struct SwipletInfoView: View {
     let id: String
 

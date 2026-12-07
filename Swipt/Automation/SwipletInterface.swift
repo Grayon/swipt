@@ -10,7 +10,6 @@ import SwiftUI
 internal import SwiptHost
 import os
 
-@available(iOS 17, *)
 struct SwipletInterface: View {
     let name: String
     let entry: SwipletEntry
@@ -25,7 +24,6 @@ struct SwipletInterface: View {
     }
 }
 
-@available(iOS 17, *)
 private struct SwipletSurfaceView: UIViewControllerRepresentable {
     let name: String
     let entry: SwipletEntry
@@ -43,7 +41,6 @@ private struct SwipletSurfaceView: UIViewControllerRepresentable {
     }
 }
 
-@available(iOS 17, *)
 private final class SwipletViewController: UIViewController {
     private let name: String
     private var displayed: SwipletSurface
@@ -98,7 +95,6 @@ private final class SwipletViewController: UIViewController {
     }
 }
 
-@available(iOS 17, *)
 private final class SwipletRuntime: SwiptHostDelegate {
     nonisolated let swiplet: String
     let entry: SwipletEntry
@@ -230,7 +226,6 @@ private final class SwipletRuntime: SwiptHostDelegate {
     }
 }
 
-@available(iOS 17, *)
 final class SwipletSurface {
     let view: RCTSurfaceHostingProxyRootView
     fileprivate let runtime: SwipletRuntime
@@ -287,7 +282,6 @@ final class SwipletSurface {
     }
 }
 
-@available(iOS 17, *)
 final class SwipletHost {
     static let shared = SwipletHost()
 

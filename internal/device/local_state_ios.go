@@ -21,8 +21,21 @@ func goSwiptLocalNotify(handle C.uintptr_t, name *C.char) {
 	cgo.Handle(handle).Value().(func(string))(C.GoString(name))
 }
 
+// MKBGetDeviceLockState answers 0 unlocked, 1 locked, 2 locking, 3 disabled when no
+// passcode is set, 6 extended lock, and negative error codes on failure (19A346
+// MobileKeyBag 0x1978e45cc, SpringBoardFoundation).
 func (b *iosLocalBackend) Locked(context.Context) (bool, error) {
-	return bool(C.swipt_local_locked()), nil
+	switch state := int(C.swipt_local_lock_state()); state {
+	case 0, 3:
+		return false, nil
+	case 1, 2, 6:
+		return true, nil
+	default:
+		if state < 0 {
+			return false, E.New("MKBGetDeviceLockState error ", state)
+		}
+		return false, E.New("unknown lock state ", state)
+	}
 }
 
 func (b *iosLocalBackend) BacklightState(context.Context) (string, error) {

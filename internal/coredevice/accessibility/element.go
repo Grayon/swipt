@@ -20,8 +20,6 @@ const (
 	attributeRawValue          = 54
 	attributeAutomationType    = 61
 	attributeSearch            = 113
-	attributeExpanded          = 119
-	attributeURL               = 120
 )
 
 // Attribute 52 passes parameters["parameter"] to the application's
@@ -112,11 +110,15 @@ const (
 	ActionShowContextMenu   = 13
 )
 
+// AXP 119 and 120 are absent from AXPTranslator_iOS's attribute table on iOS 16
+// (AccessibilityPlatformTranslation -[AXPTranslator_iOS attributeFromRequest:]),
+// so Batch.Attributes reads expanded and URL via attributeNative (63) with
+// native 2114 and 2020.
 var elementAttributes = []any{
 	int64(attributeLabel), int64(attributeValue), int64(attributeIdentifier), int64(attributeFrame),
 	int64(attributeActivationPoint), int64(attributeTraits), int64(attributeIsEnabled), int64(attributeIsFocused),
 	int64(attributeIsSelected), int64(attributeCustomActions), int64(attributePlaceholder), int64(attributeAutomationType),
-	int64(attributeExpanded), int64(attributeContextID), int64(attributeHelp), int64(attributeURL),
+	int64(attributeContextID), int64(attributeHelp),
 	int64(attributeSelectedTextRange), int64(attributeIsElement), int64(attributeRawValue),
 }
 
@@ -205,7 +207,6 @@ func parseElement(object translationObject, values map[any]any) Element {
 		Focused:              truthy(values[uint64(attributeIsFocused)]),
 		Selected:             truthy(values[uint64(attributeIsSelected)]),
 		Help:                 textValue(values[uint64(attributeHelp)]),
-		URL:                  urlValue(values[uint64(attributeURL)]),
 		Actions:              customActions(values[uint64(attributeCustomActions)], "AXPCustomActionName", "AXPCustomActionIdentifier"),
 		object:               object,
 	}
@@ -216,13 +217,6 @@ func parseElement(object translationObject, values map[any]any) Element {
 	// WebCore.axbundle 0x24670da3c).
 	if element.TextEntry() {
 		element.Selection = decodeTextRange(values[uint64(attributeSelectedTextRange)])
-	}
-	// Attribute 119 answers 1 when expanded, 0 when collapsed, and error 3 for
-	// an element with no expanded state (24B5110a
-	// AccessibilityPlatformTranslation 0x253fda430..0x253fda578).
-	if value := values[uint64(attributeExpanded)]; value != nil {
-		expanded := truthy(value)
-		element.Expanded = &expanded
 	}
 	return element
 }
@@ -283,12 +277,20 @@ func parseSnapshotElement(object translationObject, values map[any]any) Element 
 	if element.TextEntry() {
 		element.Selection = decodeTextRange(values[uint64(nativeSelectedRange)])
 	}
-	switch status, _ := unsigned(values[uint64(nativeExpanded)]); status {
+	element.Expanded = expandedValue(values[uint64(nativeExpanded)])
+	return element
+}
+
+// Native 2114 wraps _accessibilityExpandedStatus as a long: 1 expanded, 2
+// collapsed, 0 no expanded state (19A346 UIAccessibility 0x1965e0448,
+// 0x1965cd3f0).
+func expandedValue(value any) *bool {
+	switch status, _ := unsigned(value); status {
 	case 1, 2:
 		expanded := status == 1
-		element.Expanded = &expanded
+		return &expanded
 	}
-	return element
+	return nil
 }
 
 func (e Element) TextEntry() bool {

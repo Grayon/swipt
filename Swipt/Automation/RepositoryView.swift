@@ -1,7 +1,6 @@
 import Perception
 import SwiftUI
 
-@available(iOS 17, *)
 struct RepositoryView: View {
     let url: String
 
@@ -99,7 +98,6 @@ struct RepositoryView: View {
     }
 }
 
-@available(iOS 17, *)
 struct AddRepositoryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var url = ""

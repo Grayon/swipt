@@ -1,6 +1,5 @@
 import AppIntents
 
-@available(iOS 17, *)
 extension AppIntent {
     func present(_ request: DialogRequest, value parameter: IntentParameter<String?>) async throws -> DialogAnswer {
         let dialog = request.prompt.map { IntentDialog(.verbatim($0)) }
@@ -59,7 +58,6 @@ extension DialogRequest.Choice {
     }
 }
 
-@available(iOS 17, *)
 extension DialogRequest.ActionName {
     var intentName: ConfirmationActionName {
         switch self {

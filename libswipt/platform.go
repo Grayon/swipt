@@ -3,6 +3,7 @@
 package libSwipt
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"runtime"
@@ -85,7 +86,7 @@ func NewPlatform(options *PlatformOptions, handler PlatformHandler, deviceOption
 	languages := iteratorToArray[string](options.Languages)
 	osVersion := func() string { return p.device.connection.Phone().Environment().OSVersion }
 	if runtime.GOOS == "ios" {
-		osVersion = func() string { return options.OSVersion }
+		osVersion = func() string { return cmp.Or(options.OSVersion, p.device.connection.Phone().Environment().OSVersion) }
 	}
 	environment := func() automation.Environment {
 		return automation.Environment{

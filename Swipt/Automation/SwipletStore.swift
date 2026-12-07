@@ -138,7 +138,6 @@ final class SwipletStore {
         try await Platform.shared.setServiceEnabled(id, enabled)
     }
 
-    @available(iOS 17, *)
     func open(_ picked: URL) async throws -> SwipletPreview {
         let file = try Self.temporaryFile()
         do {
@@ -152,7 +151,6 @@ final class SwipletStore {
         }
     }
 
-    @available(iOS 17, *)
     func open(downloadingFrom link: String) async throws -> SwipletPreview {
         let download = try await Self.download(link.trimmingCharacters(in: .whitespacesAndNewlines))
         do {
@@ -163,7 +161,6 @@ final class SwipletStore {
         }
     }
 
-    @available(iOS 17, *)
     func importSwiplet(_ preview: SwipletPreview) async throws {
         defer { reload() }
         let id = try await Platform.shared.installSwiplet(preview.file)
@@ -192,7 +189,6 @@ final class SwipletStore {
         return SwipletUpdate(repository: repository, swiplet: swiplet)
     }
 
-    @available(iOS 17, *)
     func addRepository(_ link: String) async throws {
         let link = link.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !repositories.contains(where: { $0.url == link }), !Repository.isOfficial(link) else {
@@ -214,7 +210,6 @@ final class SwipletStore {
         }
     }
 
-    @available(iOS 17, *)
     func refreshRepository(_ url: String, force: Bool) async throws {
         guard let stored = repository(url) else { return }
         if !force, let last = repositoriesChecked[url], Date.now.timeIntervalSince(last) < Self.updateInterval {
@@ -227,7 +222,6 @@ final class SwipletStore {
         repositories[index] = fetched
     }
 
-    @available(iOS 17, *)
     func install(_ swiplet: RepositorySwiplet, from repository: Repository) async throws {
         updating.insert(swiplet.id)
         defer {
@@ -241,14 +235,12 @@ final class SwipletStore {
         try SwipletDatabase.setRepository(repository.url, of: id)
     }
 
-    @available(iOS 17, *)
     func refreshRepositories() async {
         for repository in repositories {
             try? await refreshRepository(repository.url, force: false)
         }
     }
 
-    @available(iOS 17, *)
     func applyUpdates(_ ids: [String]) async throws {
         let pending = ids.filter { !updating.contains($0) }.compactMap(update(of:))
         updating.formUnion(pending.map(\.swiplet.id))
@@ -265,7 +257,6 @@ final class SwipletStore {
         }
     }
 
-    @available(iOS 17, *)
     private func download(_ id: String, from link: String, checksum: String) async throws -> SwipletDownload {
         let (progress, continuation) = AsyncStream.makeStream(of: SwipletDownloadProgress.self, bufferingPolicy: .bufferingNewest(1))
         async let download = Self.download(link, checksum: checksum, progress: continuation)
@@ -346,7 +337,6 @@ final class SwipletStore {
         return folder.appendingPathComponent("swiplet")
     }
 
-    @available(iOS 17, *)
     func export(_ id: String) async throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

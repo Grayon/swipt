@@ -7,7 +7,6 @@ import UIKit
 import UniformTypeIdentifiers
 import os
 
-@available(iOS 17, *)
 @Perceptible
 final class ScriptDialogs {
     static let shared = ScriptDialogs()
@@ -173,7 +172,6 @@ private nonisolated enum Metrics {
     static let exitDuration = 0.4
 }
 
-@available(iOS 17, *)
 private final class OverlayWindow: UIWindow {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard ScriptDialogs.shared.capturesTouch(at: point) || rootViewController?.presentedViewController != nil else { return nil }
@@ -181,7 +179,6 @@ private final class OverlayWindow: UIWindow {
     }
 }
 
-@available(iOS 17, *)
 private final class OverlayController: UIViewController {
     private let backdropView = UIImageView()
     private let host = UIHostingController(rootView: DialogOverlay())
@@ -211,7 +208,6 @@ private final class OverlayController: UIViewController {
     }
 }
 
-@available(iOS 17, *)
 private struct DialogOverlay: View {
     private let dialogs = ScriptDialogs.shared
 
@@ -226,10 +222,7 @@ private struct DialogOverlay: View {
                 if let presentation = dialogs.presentations.first {
                     DialogPlatter(presentation: presentation)
                         .id(presentation.id)
-                        .transition(
-                            AsymmetricTransition(
-                                insertion: DialogTransition(scale: 0.7).animation(.spring(response: 0.55, dampingFraction: 0.68)),
-                                removal: DialogTransition(scale: 0.81).animation(.spring(response: Metrics.exitDuration, dampingFraction: 1))))
+                        .dialogTransition()
                 }
             }
             .animation(.spring(response: Metrics.exitDuration, dampingFraction: 1), value: dialogs.isDimmed)
@@ -250,7 +243,23 @@ private struct DialogTransition: Transition {
     }
 }
 
-@available(iOS 17, *)
+private extension View {
+    @ViewBuilder
+    func dialogTransition() -> some View {
+        if #available(iOS 17, *) {
+            transition(
+                AsymmetricTransition(
+                    insertion: DialogTransition(scale: 0.7).animation(.spring(response: 0.55, dampingFraction: 0.68)),
+                    removal: DialogTransition(scale: 0.81).animation(.spring(response: Metrics.exitDuration, dampingFraction: 1))))
+        } else {
+            transition(
+                .asymmetric(
+                    insertion: .scale(scale: 0.7).combined(with: .opacity).animation(.spring(response: 0.55, dampingFraction: 0.68)),
+                    removal: .scale(scale: 0.81).combined(with: .opacity).animation(.spring(response: Metrics.exitDuration, dampingFraction: 1))))
+        }
+    }
+}
+
 private struct DialogPlatter: View {
     let presentation: ScriptDialogs.Presentation
     @State private var drag: CGFloat = 0
@@ -401,7 +410,6 @@ private struct DialogAction {
     }
 }
 
-@available(iOS 17, *)
 private struct DialogActions: View {
     private let actions: [DialogAction]
 
@@ -493,7 +501,6 @@ private struct DialogButtonStyle: ButtonStyle {
     }
 }
 
-@available(iOS 17, *)
 private struct DialogList: View {
     let rows: [String]
     let choose: (Int) -> Void
@@ -517,7 +524,7 @@ private struct DialogList: View {
                 .overlay(alignment: .top) {
                     if index > 0 {
                         Rectangle()
-                            .fill(.separator)
+                            .fill(Color(uiColor: .separator))
                             .frame(height: 0.5)
                             .padding(.leading, 24)
                             .padding(.trailing, 10)
@@ -529,7 +536,6 @@ private struct DialogList: View {
     }
 }
 
-@available(iOS 17, *)
 private struct ValueDialog: View {
     let prompt: String?
     let field: DialogRequest.Field
@@ -745,7 +751,6 @@ private struct DialogRow<Label: View, Accessory: View>: View {
     }
 }
 
-@available(iOS 17, *)
 private struct InputField: UIViewRepresentable {
     enum Kind: Equatable {
         case text(multiline: Bool, literal: Bool)
@@ -969,7 +974,6 @@ private struct ContactPicker: UIViewControllerRepresentable {
     }
 }
 
-@available(iOS 17, *)
 private struct PlacemarkSearch: View {
     let choose: (String, DialogAnswer) -> Void
     let dismiss: () -> Void
@@ -1006,7 +1010,7 @@ private struct PlacemarkSearch: View {
                 .navigationTitle(Text(verbatim: SystemText.workflowKit("Location")))
                 .navigationBarTitleDisplayMode(.inline)
                 .searchable(text: $query, prompt: Text(verbatim: SystemText.workflowEditor("Search or Enter Address")))
-                .onChange(of: query) { completer.search(query) }
+                .onChangeCompat(of: query) { completer.search($0) }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         if #available(iOS 26, *) {

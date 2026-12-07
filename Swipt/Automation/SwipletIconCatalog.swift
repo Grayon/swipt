@@ -1,6 +1,5 @@
 import SwiftUI
 
-@available(iOS 17, *)
 enum SwipletIconCatalog {
     static func color(_ value: String) -> Color? {
         if let named = colors[value] {

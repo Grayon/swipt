@@ -180,10 +180,22 @@ func (b *Batch) Snapshot(root Element, options SnapshotOptions) *Result[*Snapsho
 // 0x24fe47b58).
 func (b *Batch) Attributes(element Element) *Result[Element] {
 	result := &Result[Element]{}
+	expanded := b.Native(element, nativeExpanded)
+	url := b.Native(element, nativeURL)
+	applyNative := func(out *Element) {
+		if expanded.Code == 0 {
+			out.Expanded = expandedValue(expanded.Value)
+		}
+		if url.Code == 0 {
+			out.URL = urlValue(url.Value)
+		}
+	}
 	b.add(remoteRequest{kind: requestAttributes, object: &element.object, params: map[string]any{"attributes": elementAttributes}},
 		func(response remoteResponse, next *Batch) error {
 			if values, ok := response.value.(map[any]any); response.code == 0 && ok {
-				result.Value = parseElement(element.object, values)
+				parsed := parseElement(element.object, values)
+				applyNative(&parsed)
+				result.Value = parsed
 				return nil
 			}
 			values := make(map[any]any)
@@ -202,8 +214,10 @@ func (b *Batch) Attributes(element Element) *Result[Element] {
 					if pending > 0 {
 						return nil
 					}
-					result.Value = parseElement(element.object, values)
-					result.Value.unanswered = unanswered
+					parsed := parseElement(element.object, values)
+					applyNative(&parsed)
+					parsed.unanswered = unanswered
+					result.Value = parsed
 					if len(unanswered) == len(elementAttributes) {
 						result.Code = cmp.Or(response.code, errorNoElement)
 					}

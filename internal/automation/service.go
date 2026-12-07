@@ -214,7 +214,8 @@ func (r *runner) supervise(ctx context.Context, cancel context.CancelFunc, previ
 			continue
 		default:
 		}
-		if err == nil || errors.Is(err, ErrSwipletOutdated) {
+		if err == nil || E.IsMulti(err, ErrOutdated, ErrSwipletOutdated) ||
+			errors.As(err, new(*UnsupportedOSError)) || errors.As(err, new(*PlatformIncompatibleError)) {
 			r.access.Lock()
 			if r.done == done {
 				r.stop = nil
@@ -356,6 +357,11 @@ func (h *Host) SetServiceEnabled(id string, enabled bool) error {
 	r, swiplet, err := h.serviceRunner(id)
 	if err != nil {
 		return err
+	}
+	if enabled {
+		if err = h.Compatible(swiplet.Manifest); err != nil {
+			return err
+		}
 	}
 	marker := filepath.Join(swiplet.Directory, serviceFile)
 	if enabled {

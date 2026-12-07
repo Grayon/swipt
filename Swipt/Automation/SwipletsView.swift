@@ -1,7 +1,6 @@
 import Perception
 import SwiftUI
 
-@available(iOS 17, *)
 struct SwipletsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isAddingSwiplet = false
@@ -29,7 +28,7 @@ struct SwipletsView: View {
                 }
             }
             .navigationTitle("Swiplets")
-            .navigationDestination(item: $swipletInfo) { id in
+            .navigationDestinationCompat(item: $swipletInfo) { id in
                 SwipletInfoView(id: id)
             }
             .toolbar {
@@ -63,8 +62,8 @@ struct SwipletsView: View {
             .onAppear {
                 SwipletHost.shared.prepare(swiplets.interfaces)
             }
-            .onChange(of: swiplets.interfaces) {
-                SwipletHost.shared.prepare(swiplets.interfaces)
+            .onChangeCompat(of: swiplets.interfaces) { interfaces in
+                SwipletHost.shared.prepare(interfaces)
             }
             .task(id: scenePhase == .active) {
                 guard scenePhase == .active else { return }
@@ -202,7 +201,6 @@ struct SwipletsView: View {
     }
 }
 
-@available(iOS 17, *)
 struct SwipletUpdatesView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var alert: AlertState?
@@ -228,8 +226,8 @@ struct SwipletUpdatesView: View {
                     CloseButton { dismiss() }
                 }
             }
-            .onChange(of: pending.isEmpty) {
-                if pending.isEmpty {
+            .onChangeCompat(of: pending.isEmpty) { isEmpty in
+                if isEmpty {
                     dismiss()
                 }
             }

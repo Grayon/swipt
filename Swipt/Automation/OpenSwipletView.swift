@@ -8,7 +8,7 @@ struct SwipletOpener: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onOpenURL { url in
-                guard #available(iOS 17, *), url.isFileURL else { return }
+                guard Platform.isSupported, url.isFileURL else { return }
                 Task {
                     do {
                         let opened = try await SwipletStore.shared.open(url)
@@ -22,17 +22,14 @@ struct SwipletOpener: ViewModifier {
                 }
             }
             .sheet(item: $preview) { preview in
-                if #available(iOS 17, *) {
-                    NavigationStackCompat {
-                        OpenSwipletView(preview: preview)
-                    }
+                NavigationStackCompat {
+                    OpenSwipletView(preview: preview)
                 }
             }
             .alert($alert)
     }
 }
 
-@available(iOS 17, *)
 struct OpenSwipletView: View {
     let preview: SwipletPreview
     var onImported: () -> Void = {}

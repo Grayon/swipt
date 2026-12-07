@@ -155,6 +155,22 @@ extension View {
     }
 
     @ViewBuilder
+    func navigationDestinationCompat<D: Hashable>(item: Binding<D?>, @ViewBuilder destination: @escaping (D) -> some View) -> some View {
+        if #available(iOS 17, macOS 14, *) {
+            navigationDestination(item: item, destination: destination)
+        } else {
+            background {
+                NavigationLink(
+                    destination: item.wrappedValue.map(destination),
+                    isActive: Binding(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
+                ) {
+                    EmptyView()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
     func primaryActionsCompat(@ViewBuilder leading: () -> some View, @ViewBuilder trailing: () -> some View) -> some View {
         let leading = leading()
         let trailing = trailing()

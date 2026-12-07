@@ -1,7 +1,6 @@
 internal import ExpoModulesCore
 import Foundation
 import React
-import Synchronization
 
 nonisolated struct SwipletFiles: Sendable {
     private let roots: [String]

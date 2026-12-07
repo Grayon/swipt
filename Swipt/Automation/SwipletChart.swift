@@ -499,13 +499,10 @@ struct SwipletChartView: ExpoSwiftUI.View {
     }
 
     var body: some View {
-        if #available(iOS 17, *) {
-            SwipletChart(props: props)
-        }
+        SwipletChart(props: props)
     }
 }
 
-@available(iOS 17, *)
 private struct SwipletChart: View {
     @ObservedObject var props: SwipletChartProps
 
@@ -527,7 +524,7 @@ private struct SwipletChart: View {
         .modifier(SwipletChartScaleModifier(scale: props.yScale.map { SwipletChartScale($0) }, direction: .vertical))
         .modifier(SwipletChartSeriesModifier(names: props.seriesNames, colors: props.seriesColors))
         .modifier(SwipletChartLegendModifier(legend: props.legend.map { SwipletChartLegend($0) }))
-        .chartScrollableAxes(props.scrollableAxes.flatMap { SwipletChartScrollAxes(rawValue: $0) }?.axes ?? [])
+        .modifier(SwipletChartScrollableAxesModifier(axes: props.scrollableAxes.flatMap { SwipletChartScrollAxes(rawValue: $0) }?.axes ?? []))
         .modifier(SwipletChartVisibleDomainModifier(length: props.xVisibleDomain, direction: .horizontal))
         .modifier(SwipletChartVisibleDomainModifier(length: props.yVisibleDomain, direction: .vertical))
         .modifier(SwipletChartScrollPositionModifier(position: props.initialScrollX, kind: xKind, direction: .horizontal))
@@ -538,7 +535,6 @@ private struct SwipletChart: View {
     }
 }
 
-@available(iOS 17, *)
 private struct SwipletChartLayer {
     let mark: SwipletChartMark
     let xLabel: String
@@ -595,7 +591,7 @@ private struct SwipletChartLayer {
 
     private func shape(_ datum: [String: Any]) -> AnyChartContent? {
         if mark.type == .sector {
-            guard let value = datum.number("value") else { return nil }
+            guard #available(iOS 17, *), let value = datum.number("value") else { return nil }
             return AnyChartContent(
                 SectorMark(
                     angle: .value(yLabel, value), innerRadius: mark.innerRadius, outerRadius: mark.outerRadius,
@@ -700,7 +696,6 @@ private struct SwipletChartLayer {
     }
 }
 
-@available(iOS 17, *)
 private struct SwipletChartAxisModifier: ViewModifier {
     let axis: SwipletChartAxis?
     let direction: Axis
@@ -772,7 +767,6 @@ private struct SwipletChartAxisModifier: ViewModifier {
     }
 }
 
-@available(iOS 17, *)
 private struct SwipletChartScaleModifier: ViewModifier {
     let scale: SwipletChartScale?
     let direction: Axis
@@ -804,7 +798,6 @@ private struct SwipletChartScaleModifier: ViewModifier {
     }
 }
 
-@available(iOS 17, *)
 private struct SwipletChartSeriesModifier: ViewModifier {
     let names: [String]?
     let colors: [Color]?
@@ -818,7 +811,6 @@ private struct SwipletChartSeriesModifier: ViewModifier {
     }
 }
 
-@available(iOS 17, *)
 private struct SwipletChartLegendModifier: ViewModifier {
     let legend: SwipletChartLegend?
 
@@ -835,13 +827,24 @@ private struct SwipletChartLegendModifier: ViewModifier {
     }
 }
 
-@available(iOS 17, *)
+private struct SwipletChartScrollableAxesModifier: ViewModifier {
+    let axes: Axis.Set
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17, *) {
+            content.chartScrollableAxes(axes)
+        } else {
+            content
+        }
+    }
+}
+
 private struct SwipletChartVisibleDomainModifier: ViewModifier {
     let length: Double?
     let direction: Axis
 
     func body(content: Content) -> some View {
-        if let length {
+        if #available(iOS 17, *), let length {
             switch direction {
             case .horizontal: content.chartXVisibleDomain(length: length)
             case .vertical: content.chartYVisibleDomain(length: length)
@@ -852,26 +855,30 @@ private struct SwipletChartVisibleDomainModifier: ViewModifier {
     }
 }
 
-@available(iOS 17, *)
 private struct SwipletChartScrollPositionModifier: ViewModifier {
     let position: Either<Double, String>?
     let kind: SwipletChartValueKind
     let direction: Axis
 
     func body(content: Content) -> some View {
-        if let string: String = position?.get() {
-            apply(content, string)
-        } else if let number: Double = position?.get() {
-            if kind == .date {
-                apply(content, Date(timeIntervalSince1970: number / 1000))
+        if #available(iOS 17, *) {
+            if let string: String = position?.get() {
+                apply(content, string)
+            } else if let number: Double = position?.get() {
+                if kind == .date {
+                    apply(content, Date(timeIntervalSince1970: number / 1000))
+                } else {
+                    apply(content, number)
+                }
             } else {
-                apply(content, number)
+                content
             }
         } else {
             content
         }
     }
 
+    @available(iOS 17, *)
     @ViewBuilder
     private func apply(_ content: Content, _ position: some Plottable) -> some View {
         switch direction {
@@ -881,7 +888,6 @@ private struct SwipletChartScrollPositionModifier: ViewModifier {
     }
 }
 
-@available(iOS 17, *)
 private struct SwipletChartSelectionModifier: ViewModifier {
     let enabled: Bool
     let kind: SwipletChartValueKind
@@ -892,7 +898,7 @@ private struct SwipletChartSelectionModifier: ViewModifier {
     @State private var date: Date?
 
     func body(content: Content) -> some View {
-        if enabled {
+        if #available(iOS 17, *), enabled {
             switch kind {
             case .number:
                 apply(content, $number)
@@ -909,6 +915,7 @@ private struct SwipletChartSelectionModifier: ViewModifier {
         }
     }
 
+    @available(iOS 17, *)
     @ViewBuilder
     private func apply<Value: Plottable>(_ content: Content, _ value: Binding<Value?>) -> some View {
         switch direction {

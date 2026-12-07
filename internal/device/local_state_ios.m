@@ -10,16 +10,16 @@
 
 extern void goSwiptLocalNotify(uintptr_t handle, char *name);
 
-// MKBGetDeviceLockState answers 0 unlocked, 1 locked, 2 locking and 3 disabled, when no passcode is set.
-bool swipt_local_locked(void) {
+int32_t swipt_local_lock_state(void) {
     static int (*getLockState)(CFDictionaryRef);
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         void *keyBag = dlopen("/System/Library/PrivateFrameworks/MobileKeyBag.framework/MobileKeyBag", RTLD_NOW);
-        getLockState = (int (*)(CFDictionaryRef))dlsym(keyBag, "MKBGetDeviceLockState");
+        if (keyBag != NULL) {
+            getLockState = (int (*)(CFDictionaryRef))dlsym(keyBag, "MKBGetDeviceLockState");
+        }
     });
-    int state = getLockState(NULL);
-    return state == 1 || state == 2;
+    return getLockState == NULL ? -1 : getLockState(NULL);
 }
 
 @interface SWLocalNotifyObserver : NSObject

@@ -21,7 +21,7 @@ extern void goSwiptLocalScreenFrame(uintptr_t handle, void *buffer, int64_t arri
 extern void goSwiptLocalScreenHEVC(uintptr_t handle, void *packed, size_t length, int64_t presented, int64_t arrival, int32_t turns);
 extern void goSwiptLocalScreenError(uintptr_t handle, char *message);
 
-extern void CARenderServerRenderDisplay(mach_port_t port, CFStringRef name, IOSurfaceRef surface, int32_t x, int32_t y);
+extern bool CARenderServerRenderDisplay(mach_port_t port, CFStringRef name, IOSurfaceRef surface, int32_t x, int32_t y);
 
 @protocol SWLSDisplay <NSObject>
 + (NSArray *)displays;
@@ -80,7 +80,12 @@ bool swipt_local_screenshot(uint32_t display_id, int32_t width, int32_t height, 
             *out_error = strdup([NSString stringWithFormat:@"create a %dx%d screen surface", width, height].UTF8String);
             return false;
         }
-        CARenderServerRenderDisplay(0, (__bridge CFStringRef)SWLSDisplayName(display_id), surface, 0, 0);
+        NSString *name = SWLSDisplayName(display_id);
+        if (!CARenderServerRenderDisplay(0, (__bridge CFStringRef)name, surface, 0, 0)) {
+            CFRelease(surface);
+            *out_error = strdup([NSString stringWithFormat:@"render display %@", name].UTF8String);
+            return false;
+        }
         IOSurfaceLock(surface, kIOSurfaceLockReadOnly, NULL);
         vImage_Buffer source = {
             .data = IOSurfaceGetBaseAddress(surface),
@@ -238,7 +243,11 @@ static void SWLSReleaseCropped(void *source, const void *base) {
         [self fail:SWLSStatus(@"take a screen buffer", created)];
         return;
     }
-    CARenderServerRenderDisplay(0, (__bridge CFStringRef)_name, CVPixelBufferGetIOSurface(buffer), 0, 0);
+    if (!CARenderServerRenderDisplay(0, (__bridge CFStringRef)_name, CVPixelBufferGetIOSurface(buffer), 0, 0)) {
+        CVPixelBufferRelease(buffer);
+        [self fail:[NSString stringWithFormat:@"render display %@", _name]];
+        return;
+    }
     int64_t now = (int64_t)clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW);
     bool changed = _last == NULL || !SWLSSamePixels(buffer, _last, (size_t)_width, (size_t)_height);
     if (changed) {

@@ -133,7 +133,7 @@ func (h *Host) Start() {
 		h.logger.Error("start the services: ", err)
 	}
 	for _, swiplet := range swiplets {
-		if !swiplet.Manifest.Service || !swiplet.Supported {
+		if !swiplet.Manifest.Service || !swiplet.Supported || h.Compatible(swiplet.Manifest) != nil {
 			continue
 		}
 		if _, err := os.Stat(filepath.Join(swiplet.Directory, serviceFile)); err != nil {
@@ -400,7 +400,7 @@ func (h *Host) ClearData(id string) error {
 	_, markerErr := os.Stat(filepath.Join(swiplet.Directory, serviceFile))
 	r.access.Lock()
 	defer r.access.Unlock()
-	if swiplet.Manifest.Service && swiplet.Supported && markerErr == nil {
+	if swiplet.Manifest.Service && swiplet.Supported && h.Compatible(swiplet.Manifest) == nil && markerErr == nil {
 		r.startLocked()
 	}
 	return err
