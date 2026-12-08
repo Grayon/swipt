@@ -14,6 +14,7 @@ import (
 	"github.com/swipt-automation/swipt/internal/coredevice/accessibility"
 	"github.com/swipt-automation/swipt/internal/coredevice/apps"
 	"github.com/swipt-automation/swipt/internal/coredevice/debugserver"
+	"github.com/swipt-automation/swipt/internal/coredevice/diagnostics"
 	"github.com/swipt-automation/swipt/internal/coredevice/display"
 	"github.com/swipt-automation/swipt/internal/coredevice/hid"
 	"github.com/swipt-automation/swipt/internal/coredevice/instruments"
@@ -202,6 +203,10 @@ func (b *remoteBackend) OpenSysmon(ctx context.Context, interval time.Duration, 
 
 func (b *remoteBackend) AttachJIT(ctx context.Context, pid uint64) (*debugserver.JIT, error) {
 	return debugserver.AttachJIT(ctx, b.Device, pid)
+}
+
+func (b *remoteBackend) Battery(ctx context.Context) (diagnostics.BatteryInfo, error) {
+	return diagnostics.Battery(ctx, b.Device)
 }
 
 func (b *remoteBackend) SetLocation(ctx context.Context, latitude, longitude float64) error {

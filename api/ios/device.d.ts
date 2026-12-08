@@ -38,7 +38,65 @@ export interface SimulatedLocation {
   readonly longitude: number;
 }
 
+export interface UsbPowerProfile {
+  readonly index: number;
+  readonly maxVoltageMv: number;
+  readonly maxCurrentMa: number;
+  readonly maxWatts: number;
+}
+
+export interface PowerAdapterInfo {
+  readonly connected: boolean;
+  readonly wireless: boolean;
+  readonly description?: string;
+  readonly name?: string;
+  readonly manufacturer?: string;
+  readonly watts?: number;
+  readonly voltageMv?: number;
+  readonly currentMa?: number;
+  readonly powerTier?: number;
+  readonly familyCode?: number;
+  readonly activeProfileIndex?: number;
+  readonly profiles?: readonly UsbPowerProfile[];
+}
+
+export interface PowerTelemetry {
+  readonly systemPowerInMw?: number;
+  readonly systemVoltageInMv?: number;
+  readonly systemCurrentInMa?: number;
+  readonly batteryPowerMw?: number;
+  readonly systemLoadMw?: number;
+  readonly adapterEfficiencyLossMw?: number;
+  readonly wallEnergyEstimateMw?: number;
+}
+
+export interface BatteryInfo {
+  readonly level: number;
+  readonly charging: boolean;
+  readonly externalConnected: boolean;
+  readonly fullyCharged: boolean;
+  readonly voltageMv: number;
+  readonly amperageMa: number;
+  readonly instantAmperageMa: number;
+  readonly instantBatteryPowerMw: number;
+  readonly batteryDataPowerMw?: number;
+  readonly cycleCount?: number;
+  readonly currentCapacityMah?: number;
+  readonly fullChargeCapacityMah?: number;
+  readonly designCapacityMah?: number;
+  readonly nominalChargeCapacityMah?: number;
+  readonly healthPercent?: number;
+  readonly timeRemainingMinutes?: number;
+  readonly notChargingReason?: number;
+  readonly slowChargingReason?: number;
+  readonly thermallyLimitedSeconds?: number;
+  readonly updatedAt?: number;
+  readonly adapter?: PowerAdapterInfo;
+  readonly telemetry?: PowerTelemetry;
+}
+
 export declare function info(options?: CallOptions): Promise<DeviceInfo>;
+export declare function battery(options?: CallOptions): Promise<BatteryInfo>;
 export declare function screenshot(options?: CallOptions): Promise<RasterImage>;
 export declare const foregroundApplication: ObservableState<string>;
 export declare const locked: ObservableState<boolean>;

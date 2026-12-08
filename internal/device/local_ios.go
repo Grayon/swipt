@@ -12,6 +12,7 @@ import (
 	"github.com/swipt-automation/swipt/internal/coredevice"
 	"github.com/swipt-automation/swipt/internal/coredevice/accessibility"
 	"github.com/swipt-automation/swipt/internal/coredevice/debugserver"
+	"github.com/swipt-automation/swipt/internal/coredevice/diagnostics"
 	"github.com/swipt-automation/swipt/internal/fault"
 )
 
@@ -53,4 +54,8 @@ func (b *iosLocalBackend) OpenAX(ctx context.Context, display func() int, pushed
 
 func (b *iosLocalBackend) AttachJIT(context.Context, uint64) (*debugserver.JIT, error) {
 	return nil, E.Extend(fault.ErrUnsupported, "JIT cannot be enabled by Swipt running on the device itself")
+}
+
+func (b *iosLocalBackend) Battery(context.Context) (diagnostics.BatteryInfo, error) {
+	return diagnostics.BatteryInfo{}, E.Extend(fault.ErrUnsupported, "battery telemetry is not implemented on the local backend")
 }

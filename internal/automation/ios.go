@@ -38,9 +38,10 @@ var deviceFailures = map[string][]error{
 }
 
 var deviceOperations = map[string]operationFunc{
-	"dialog":       presentDialog,
-	"device.info":  deviceInfo,
-	"device.state": deviceState,
+	"dialog":         presentDialog,
+	"device.info":    deviceInfo,
+	"device.battery": deviceBattery,
+	"device.state":   deviceState,
 	"device.unlock": screenAction(func(ctx context.Context, phone *device.Phone, _ *operation) error {
 		return phone.Unlock(ctx)
 	}),
@@ -75,7 +76,7 @@ var deviceSubscriptions = map[string]subscriptionFunc{
 }
 
 var retriedOperations = []string{
-	"device.info", "device.state", "device.installedApplications", "device.applicationIcon", "device.pasteboard", "process.list",
+	"device.info", "device.battery", "device.state", "device.installedApplications", "device.applicationIcon", "device.pasteboard", "process.list",
 	"accessibility.snapshot", "accessibility.find", "accessibility.changed",
 }
 

@@ -68,6 +68,13 @@ func deviceInfo(ctx context.Context, call *operation) (any, error) {
 	}, nil
 }
 
+func deviceBattery(ctx context.Context, call *operation) (any, error) {
+	if err := call.decode(0); err != nil {
+		return nil, err
+	}
+	return call.phone().Battery(ctx)
+}
+
 func readState(ctx context.Context, phone *device.Phone, name string) (any, error) {
 	switch name {
 	case "foreground":

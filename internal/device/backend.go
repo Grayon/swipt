@@ -9,6 +9,7 @@ import (
 	"github.com/swipt-automation/swipt/internal/coredevice/accessibility"
 	"github.com/swipt-automation/swipt/internal/coredevice/apps"
 	"github.com/swipt-automation/swipt/internal/coredevice/debugserver"
+	"github.com/swipt-automation/swipt/internal/coredevice/diagnostics"
 	"github.com/swipt-automation/swipt/internal/coredevice/display"
 	"github.com/swipt-automation/swipt/internal/coredevice/hid"
 	"github.com/swipt-automation/swipt/internal/coredevice/instruments"
@@ -57,6 +58,7 @@ type axDaemon interface {
 
 type backend interface {
 	Info() coredevice.DeviceInfo
+	Battery(ctx context.Context) (diagnostics.BatteryInfo, error)
 	Language(ctx context.Context) (string, error)
 	TimeZone(ctx context.Context) (string, error)
 	Closed() bool

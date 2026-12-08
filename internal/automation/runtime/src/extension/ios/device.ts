@@ -1,6 +1,7 @@
 import type { ObservableState } from "@swipt/api";
 import type {
   ApplicationStateEvent,
+  BatteryInfo,
   DeviceInfo,
   DisplayState,
   InstalledApplication,
@@ -31,6 +32,10 @@ const bundleIdOf = (bundleId: unknown): string => {
 
 export const info = (options?: Options) =>
   invoke<DeviceInfo>("device.info", [], {
+    signal: signalOf(check(options, [])),
+  });
+export const battery = (options?: Options) =>
+  invoke<BatteryInfo>("device.battery", [], {
     signal: signalOf(check(options, [])),
   });
 export const screenshot = (options?: Options) =>
